@@ -32,6 +32,19 @@
   .wtn-phone{width:100vw!important;max-width:100vw!important;border-radius:0!important;padding:0!important;box-shadow:none!important;overflow-x:hidden!important}
   .wtn-body{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;border-radius:0!important;overflow-x:hidden!important}
   /* full-screen on every device (mobile app) */
+  .wtn-rte:empty:before{content:attr(data-ph);color:#b3a897;pointer-events:none}
+  .wtn-rte:focus{outline:none}
+  .wtn-rte p,.wtn-read p{margin:0 0 1.1em;font-size:16px;line-height:1.95;text-wrap:pretty}
+  .wtn-read{color:#2f2a24}
+  .wtn-read p{font-size:17px;line-height:2.05;color:#2f2a24}
+  .wtn-rte h3,.wtn-read h3{font-family:'Chonburi',serif;font-weight:400;font-size:20px;line-height:1.4;color:#2b241f;margin:1.4em 0 .5em}
+  .wtn-rte blockquote,.wtn-read blockquote{margin:1.2em 0;padding:6px 0 6px 16px;border-left:3px solid #d8a07f;color:#6f6558;font-style:italic}
+  .wtn-rte img,.wtn-read img{max-width:100%;border-radius:12px;display:block;margin:14px 0}
+  .wtn-read h3:first-child,.wtn-rte h3:first-child{margin-top:0}
+  .wtn-rte .wtn-embed,.wtn-read .wtn-embed{display:inline-flex;align-items:center;gap:8px;background:#2b241f;color:#f6efe2;font:600 12px 'Anuphan';padding:8px 14px;border-radius:12px;margin:4px 0}
+  .wtn-embed-ic{color:#e9b48a}
+  .wtn-read .wtn-embed-yt{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#1a1613;margin:16px 0}
+  .wtn-read .wtn-embed-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 </style>
 <script src="photo-pick.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -172,7 +185,7 @@
             <div style="font:400 12.5px 'Anuphan';color:#8a7d6f;margin-bottom:10px">{{ cur.summary }}</div>
           </div>
           <div style="padding:0 20px 14px">
-            <div onClick="{{ goCompose }}" style="display:flex;align-items:center;gap:12px;background:#fbf3e6;border:1px solid rgba(192,95,57,.22);border-radius:15px;padding:13px 15px;cursor:pointer">
+            <div onClick="{{ goDayNote }}" style="display:flex;align-items:center;gap:12px;background:#fbf3e6;border:1px solid rgba(192,95,57,.22);border-radius:15px;padding:13px 15px;cursor:pointer">
               <span style="width:38px;height:38px;border-radius:11px;background:#c05f39;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></span>
               <div style="flex:1"><div style="font:600 13.5px 'Anuphan';color:#2b241f">บันทึกเรื่องวันนี้</div><div style="font:400 11.5px 'Anuphan';color:#8a7d6f">เก็บรูป คลิป โน้ต ระหว่างเที่ยว → กลายเป็นเรื่องเล่า</div></div>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
@@ -369,23 +382,42 @@
             <button onClick="{{ sumRecapFn }}" style="{{ sumRecapStyle }}">รีแคป/คลิป</button>
           </div>
           <sc-if value="{{ sumBook }}" hint-placeholder-val="{{ true }}">
-            <sc-if value="{{ hasBookContent }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ bookExists }}" hint-placeholder-val="{{ false }}">
               <div>
-                <div style="position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 40px -14px rgba(43,36,32,.5);aspect-ratio:3/4;max-width:200px;margin:0 auto 18px"><photo-pick id="wtn-cover-kazakh" readonly fallback="uploads/20211027_071410292_iOS.jpg" style="position:absolute;inset:0"></photo-pick><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,36,32,.35),rgba(43,36,32,.05) 40%,rgba(43,36,32,.82));pointer-events:none"></div><div style="position:absolute;left:0;right:0;bottom:0;padding:18px;text-align:center;pointer-events:none"><div style="font:500 9px 'Anuphan';color:#f2d9c8;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">A nimjourney book</div><div style="font-family:'Chonburi',serif;font-size:20px;line-height:1.2;color:#fff">คาซัคสถาน<br>11 วัน</div><div style="font:500 11px 'Anuphan';color:#efe4d5;margin-top:7px">โดย {{ profName }}</div></div></div>
-                <div style="font:600 12px 'Anuphan';color:#8a7d6f;margin-bottom:8px">สารบัญ — ประกอบจากเช็คอินจริงของคุณ</div>
-                <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:14px;overflow:hidden;margin-bottom:16px">
-                  <sc-for list="{{ bookRows }}" as="bk" hint-placeholder-count="3">
-                    <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid rgba(43,36,32,.06)"><span style="font-family:'Chonburi',serif;font-size:15px;color:#c9baa4;width:18px">{{ bk.n }}</span><span style="flex:1;font:500 13px 'Anuphan';color:#2b241f">{{ bk.title }}</span><span style="font:400 11px 'Anuphan';color:#a99e8e">{{ bk.meta }}</span></div>
-                  </sc-for>
+                <div style="position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 40px -14px rgba(43,36,32,.5);aspect-ratio:3/4;max-width:210px;margin:0 auto 16px">
+                  <sc-if value="{{ bookHasCover }}" hint-placeholder-val="{{ true }}"><img src="{{ bookCover }}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></sc-if>
+                  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,36,32,.35),rgba(43,36,32,.05) 40%,rgba(43,36,32,.85));pointer-events:none"></div>
+                  <div style="position:absolute;left:0;right:0;bottom:0;padding:18px;text-align:center;pointer-events:none"><div style="font:500 9px 'Anuphan';color:#f2d9c8;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">A nimjourney book</div><div style="font-family:'Chonburi',serif;font-size:19px;line-height:1.25;color:#fff;text-wrap:pretty">{{ bookTitle }}</div><div style="font:500 11px 'Anuphan';color:#efe4d5;margin-top:7px">โดย {{ bookAuthor }}</div></div>
                 </div>
-                <div style="font:400 11px/1.5 'Anuphan';color:#a99e8e;text-align:center">export PDF/EPUB และวางขายในร้าน — มาในเวอร์ชันถัดไป</div>
+                <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:16px">
+                  <span style="font:600 12px 'Anuphan';color:#8a7d6f">{{ bookChapCount }} ตอน</span>
+                  <span style="font:600 12px 'Anuphan';color:#c05f39">เผยแพร่ {{ bookPubCount }}</span>
+                  <sc-if value="{{ bookFinished }}" hint-placeholder-val="{{ false }}"><span style="background:rgba(143,206,155,.2);color:#4e8a5c;font:600 10.5px 'Anuphan';padding:3px 10px;border-radius:20px">จบทริปแล้ว</span></sc-if>
+                </div>
+                <sc-if value="{{ bookHasSyn }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:400 14px/1.85 'Anuphan';color:#413931;white-space:pre-wrap;text-wrap:pretty;margin-bottom:18px">{{ bookSynopsis }}</div>
+                </sc-if>
+                <div style="font:600 12px 'Anuphan';color:#8a7d6f;letter-spacing:.3px;margin-bottom:10px">สารบัญ — ทุกตอนจากบันทึกแต่ละวัน</div>
+                <sc-if value="{{ bookHasChapters }}" hint-placeholder-val="{{ false }}">
+                  <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:14px;overflow:hidden;margin-bottom:16px">
+                    <sc-for list="{{ bookChapters }}" as="bk" hint-placeholder-count="3">
+                      <div onClick="{{ bk.on }}" style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid rgba(43,36,32,.06);cursor:pointer"><div style="flex:1;min-width:0"><div style="font:600 13.5px 'Anuphan';color:#2b241f;line-height:1.35">{{ bk.title }}</div><div style="font:400 11px 'Anuphan';color:#a99e8e;margin-top:2px">{{ bk.n }} · {{ bk.meta }} · {{ bk.words }}</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"/></svg></div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ bookNoChapters }}" hint-placeholder-val="{{ false }}">
+                  <div style="text-align:center;padding:26px 20px;font:400 12.5px/1.7 'Anuphan';color:#a1927c;background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:14px;margin-bottom:16px">ยังไม่มีตอน<br>กด “บันทึกเรื่องวันนี้” ในแต่ละวันจากหน้าทริป แล้วตอนจะมารวมที่นี่</div>
+                </sc-if>
+                <button onClick="{{ manageBook }}" style="width:100%;min-height:50px;border:none;background:#c05f39;color:#fff;font:600 14px 'Anuphan';border-radius:14px;cursor:pointer;margin-bottom:12px">จัดการหนังสือ · เพิ่ม / แก้ตอน</button>
+                <div style="display:flex;align-items:center;gap:12px;background:#2b241f;border-radius:14px;padding:13px 15px"><span style="width:36px;height:36px;border-radius:10px;background:rgba(233,180,138,.18);display:flex;align-items:center;justify-content:center;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e9b48a" stroke-width="1.7"><path d="M4 5h16v14H4z"></path><path d="M12 5v14M4 9h8M4 13h8"></path></svg></span><div style="flex:1;min-width:0"><div style="font:600 12.5px 'Anuphan';color:#f6efe2">รวมเป็นอีบุ๊ก / สั่งพิมพ์</div><div style="font:400 10.5px 'Anuphan';color:#c9b79b">พอครบทุกตอน ส่งออก ebook / พิมพ์เล่มได้ · เร็วๆ นี้</div></div></div>
               </div>
             </sc-if>
-            <sc-if value="{{ bookEmpty }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ bookNo }}" hint-placeholder-val="{{ true }}">
               <div style="text-align:center;padding:44px 24px 30px">
                 <div style="width:56px;height:56px;border-radius:50%;background:#efe4d3;margin:0 auto 14px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="1.6"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 10h7"/></svg></div>
                 <div style="font:600 15px 'Anuphan';color:#2b241f;margin-bottom:5px">หนังสือของทริปนี้ยังว่างอยู่</div>
-                <div style="font:400 13px/1.6 'Anuphan';color:#8a7d6f">สารบัญจะประกอบอัตโนมัติจากเช็คอิน รูป<br>และบันทึกรายวัน — เริ่มเก็บได้ตั้งแต่วันแรกของทริป</div>
+                <div style="font:400 13px/1.6 'Anuphan';color:#8a7d6f;margin-bottom:16px">บันทึกแต่ละวันจากหน้าทริป (วันละ 1 ตอน)<br>ทุกตอนจะมารวมกันเป็นหนังสือเล่มนี้</div>
+                <button onClick="{{ startBook }}" style="border:none;background:#c05f39;color:#fff;font:600 14px 'Anuphan';padding:13px 24px;border-radius:14px;cursor:pointer">เริ่มทำหนังสือเล่มนี้</button>
               </div>
             </sc-if>
           </sc-if>
@@ -426,36 +458,59 @@
       <!-- ========== FEED ========== -->
       <sc-if value="{{ sFeed }}" hint-placeholder-val="{{ false }}">
         <div class="wtn-screen" style="padding:16px 20px 30px">
-          <div style="display:flex;gap:8px;margin-bottom:16px"><span style="background:#c05f39;color:#fff;font:600 12px 'Anuphan';padding:8px 15px;border-radius:20px">ยอดนิยม</span><span style="background:#efe4d3;color:#7c7264;font:600 12px 'Anuphan';padding:8px 15px;border-radius:20px">ล่าสุด</span><span style="background:#efe4d3;color:#7c7264;font:600 12px 'Anuphan';padding:8px 15px;border-radius:20px">กำลังตาม</span></div>
-          <sc-for list="{{ stories }}" as="st" hint-placeholder-count="3">
+          <sc-for list="{{ feedStories }}" as="st" hint-placeholder-count="3">
             <div onClick="{{ st.on }}" style="border-radius:20px;overflow:hidden;background:#fffaf0;border:1px solid rgba(43,36,32,.08);box-shadow:0 3px 12px rgba(43,36,32,.06);margin-bottom:16px;cursor:pointer">
-              <img src="{{ st.photo }}" alt="" style="width:100%;height:180px;object-fit:cover;display:block">
+              <sc-if value="{{ st.hasCover }}" hint-placeholder-val="{{ false }}"><img src="{{ st.photo }}" alt="" style="width:100%;height:180px;object-fit:cover;display:block"></sc-if>
               <div style="padding:14px 16px 15px">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#d8c6a8,#b89d78)"></span><span style="font:600 12px 'Anuphan';color:#5c5347">Nim</span><span style="font:400 12px 'Anuphan';color:#a99e8e">· {{ st.place }}</span></div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#d8c6a8,#b89d78)"></span><span style="font:600 12px 'Anuphan';color:#5c5347">Nim</span><span style="font:400 12px 'Anuphan';color:#a99e8e">· {{ st.series }}</span></div>
                 <div style="font-family:'Chonburi',serif;font-size:19px;line-height:1.3;color:#2b241f;margin-bottom:5px">{{ st.title }}</div>
-                <p style="font:400 13px/1.6 'Anuphan';color:#6f6558;margin:0 0 11px">{{ st.excerpt }}</p>
-                <div style="display:flex;align-items:center;gap:16px"><span style="display:inline-flex;align-items:center;gap:5px;font:600 12.5px 'Anuphan';color:#c05f39"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 4 13.5 4 9.5 4 7 6 5 8.5 5c1.6 0 3 .8 3.5 2 .5-1.2 1.9-2 3.5-2C18 5 20 7 20 9.5c0 4-3 7.5-8 11.5z"/></svg>{{ st.likes }}</span><span style="display:inline-flex;align-items:center;gap:5px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l.8-5.5A8 8 0 1 1 21 12z"/></svg>{{ st.qa }}</span></div>
+                <p style="font:400 13px/1.6 'Anuphan';color:#6f6558;margin:0 0 11px;text-wrap:pretty">{{ st.excerpt }}</p>
+                <div style="display:flex;align-items:center;gap:16px"><span style="display:inline-flex;align-items:center;gap:5px;font:600 12.5px 'Anuphan';color:#c05f39"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 4 13.5 4 9.5 4 7 6 5 8.5 5c1.6 0 3 .8 3.5 2 .5-1.2 1.9-2 3.5-2C18 5 20 7 20 9.5c0 4-3 7.5-8 11.5z"/></svg>{{ st.likes }}</span><span style="display:inline-flex;align-items:center;gap:5px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8"/></svg>อ่านตอนนี้</span></div>
               </div>
             </div>
           </sc-for>
-          <sc-if value="{{ noStories }}" hint-placeholder-val="{{ true }}"><div style="text-align:center;padding:54px 24px"><div style="width:56px;height:56px;border-radius:50%;background:#efe4d3;margin:0 auto 14px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="1.6"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div><div style="font:600 15px 'Anuphan';color:#2b241f;margin-bottom:5px">ยังไม่มีเรื่องเล่า</div><div style="font:400 13px/1.6 'Anuphan';color:#8a7d6f">เริ่มบันทึกระหว่างทริป แล้วเรื่องของคุณจะมาอยู่ที่นี่</div></div></sc-if>
+          <sc-if value="{{ noFeed }}" hint-placeholder-val="{{ true }}"><div style="text-align:center;padding:54px 24px"><div style="width:56px;height:56px;border-radius:50%;background:#efe4d3;margin:0 auto 14px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="1.6"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></div><div style="font:600 15px 'Anuphan';color:#2b241f;margin-bottom:5px">ยังไม่มีตอนที่เผยแพร่</div><div style="font:400 13px/1.6 'Anuphan';color:#8a7d6f">เขียนบันทึกแต่ละวัน แล้วกด "เผยแพร่" ที่ตอนนั้น<br>ตอนที่เผยแพร่จะมาโผล่ที่นี่</div></div></sc-if>
         </div>
       </sc-if>
 
       <!-- ========== STORY ========== -->
       <sc-if value="{{ sStory }}" hint-placeholder-val="{{ false }}">
         <div class="wtn-screen">
-          <img src="uploads/20240619_072028.jpg" alt="" style="width:100%;height:220px;object-fit:cover;display:block">
-          <div style="padding:16px 20px 0">
-            <span style="display:inline-flex;align-items:center;gap:5px;background:#efe4d3;color:#5c5347;font:600 11px 'Anuphan';padding:5px 11px;border-radius:20px;margin-bottom:10px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="2"><path d="M12 21c5-4 8-7.5 8-11a8 8 0 1 0-16 0c0 3.5 3 7 8 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Ginzan Onsen · ญี่ปุ่น</span>
-            <h1 style="font-family:'Chonburi',serif;font-weight:400;font-size:25px;line-height:1.2;color:#2b241f;margin:0 0 12px">คืนที่ Ginzan เหมือนหลุดเข้าการ์ตูน</h1>
-            <div style="display:flex;align-items:center;gap:9px;padding-bottom:14px;border-bottom:1px solid rgba(43,36,32,.08)"><span style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#d8c6a8,#b89d78)"></span><div style="flex:1"><div style="font:600 12.5px 'Anuphan';color:#2b241f">Nim</div><div style="font:400 11px 'Anuphan';color:#a99e8e">มกราคม 2024 · อ่าน 3 นาที</div></div><span style="font:600 12px 'Anuphan';color:#c05f39">ติดตาม</span></div>
-            <p style="font:400 15px/1.85 'Anuphan';color:#413931;margin:14px 0;text-wrap:pretty">พอฟ้ามืด ไฟแก๊สริมลำธารก็ค่อยๆ ติดทีละดวง ตึกไม้เก่าสามชั้นสะท้อนแสงส้มลงบนหิมะ เราเดินช้าๆ มือถือถ้วยชาอุ่นๆ รู้สึกเหมือนหลุดเข้าไปในหนังแอนิเมชันสักเรื่อง</p>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px"><img src="uploads/542169.jpg" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:12px"><img src="uploads/20231022_131229.jpg" alt="" style="width:100%;height:110px;object-fit:cover;border-radius:12px"></div>
-            <div style="position:relative;border-radius:14px;overflow:hidden;background:#1a1613;margin-bottom:16px"><img src="uploads/20240619_072028.jpg" alt="" style="width:100%;height:150px;object-fit:cover;display:block;opacity:.7"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:46px;height:46px;border-radius:50%;background:rgba(220,50,40,.94);display:flex;align-items:center;justify-content:center"><svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span></div><span style="position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font:500 11px ui-monospace,monospace;padding:4px 9px;border-radius:7px">ดูคลิปบน YouTube</span></div>
-            <div style="display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid rgba(43,36,32,.08);border-bottom:1px solid rgba(43,36,32,.08)"><span style="display:inline-flex;align-items:center;gap:8px;background:#fbe9e0;color:#c05f39;font:700 15px 'Anuphan';padding:9px 17px;border-radius:24px"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 4 13.5 4 9.5 4 7 6 5 8.5 5c1.6 0 3 .8 3.5 2 .5-1.2 1.9-2 3.5-2C18 5 20 7 20 9.5c0 4-3 7.5-8 11.5z"/></svg>342</span><button onClick="{{ goComments }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(43,36,32,.14);background:#fff;color:#5c5347;font:600 13px 'Anuphan';padding:9px 15px;border-radius:24px;cursor:pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l.8-5.5A8 8 0 1 1 21 12z"/></svg>ถาม-ตอบ 38</button></div>
-          </div>
-          <div style="padding:16px 20px 30px"><div onClick="{{ goTrip }}" style="background:#2b241f;border-radius:18px;padding:17px;color:#f6efe2;display:flex;align-items:center;gap:14px;cursor:pointer"><div style="flex:1"><div style="font:600 10.5px 'Anuphan';color:#e9b48a;letter-spacing:.5px;margin-bottom:3px">เรื่องนี้มาจากทริปจริง</div><div style="font-family:'Chonburi',serif;font-size:16px;line-height:1.3">ยามากาตะ 8 วัน · มีแผนเต็ม</div></div><span style="background:#c05f39;color:#fff;font:600 12px 'Anuphan';padding:10px 14px;border-radius:20px;flex:none">ก็อปไปวางแผน</span></div></div>
+          <sc-if value="{{ hasOpenStory }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fdfaf3;min-height:100%">
+              <sc-if value="{{ oHasCover }}" hint-placeholder-val="{{ false }}"><div style="position:relative;height:250px"><img src="{{ oCover }}" alt="" style="width:100%;height:250px;object-fit:cover;display:block"><div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,36,32,0) 45%,rgba(43,36,32,.35))"></div></div></sc-if>
+              <div style="max-width:640px;margin:0 auto;padding:24px 26px 44px">
+                <div style="display:flex;align-items:center;gap:7px;margin-bottom:12px">
+                  <span style="font:600 11.5px 'Anuphan';color:#c05f39">{{ oCategory }}</span>
+                  <sc-if value="{{ oDraft }}" hint-placeholder-val="{{ false }}"><span style="background:#f0e2cf;color:#a4772f;font:600 10.5px 'Anuphan';padding:3px 10px;border-radius:20px">ฉบับร่าง</span></sc-if>
+                  <sc-if value="{{ oFinished }}" hint-placeholder-val="{{ false }}"><span style="background:rgba(143,206,155,.2);color:#4e8a5c;font:600 10.5px 'Anuphan';padding:3px 10px;border-radius:20px">จบแล้ว</span></sc-if>
+                </div>
+                <h1 style="font-family:'Chonburi',serif;font-weight:400;font-size:27px;line-height:1.3;color:#2b241f;margin:0 0 12px;text-wrap:pretty">{{ oTitle }}</h1>
+                <div style="display:flex;align-items:center;gap:9px;margin-bottom:6px"><span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#d8c6a8,#b89d78);flex:none"></span><div style="flex:1"><div style="font:600 13px 'Anuphan';color:#2b241f">{{ oAuthor }}</div><div style="font:400 11.5px 'Anuphan';color:#a99e8e">{{ oSubtitle }}</div></div><button onClick="{{ editOpenStory }}" style="border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 12px 'Anuphan';padding:8px 15px;border-radius:20px;cursor:pointer">จัดการ</button></div>
+                <div style="display:flex;align-items:center;gap:16px;padding:14px 0;margin-top:8px;border-top:1px solid rgba(43,36,32,.1);border-bottom:1px solid rgba(43,36,32,.1)">
+                  <span style="display:inline-flex;align-items:center;gap:6px;font:600 12.5px 'Anuphan';color:#c05f39"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 4 13.5 4 9.5 4 7 6 5 8.5 5c1.6 0 3 .8 3.5 2 .5-1.2 1.9-2 3.5-2C18 5 20 7 20 9.5c0 4-3 7.5-8 11.5z"/></svg>{{ oLikes }}</span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>{{ oViews }}</span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8"/></svg>{{ oChapCount }} ตอน</span>
+                </div>
+                <sc-if value="{{ oHasSyn }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:400 15px/1.9 'Anuphan';color:#413931;margin:20px 0 4px;white-space:pre-wrap;text-wrap:pretty">{{ oSynopsis }}</div>
+                </sc-if>
+                <div style="font:600 12px 'Anuphan';color:#8a7d6f;letter-spacing:.3px;margin:26px 0 12px">สารบัญ · {{ oChapCount }} ตอน</div>
+                <div style="display:flex;flex-direction:column;gap:2px">
+                  <sc-for list="{{ oChapters }}" as="ch" hint-placeholder-count="3">
+                    <div onClick="{{ ch.on }}" style="display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid rgba(43,36,32,.07);cursor:pointer">
+                      <div style="flex:1;min-width:0"><div style="font:600 15px 'Anuphan';color:#2b241f;line-height:1.35">{{ ch.title }}</div><div style="font:400 11.5px 'Anuphan';color:#a99e8e;margin-top:3px">{{ ch.n }} · {{ ch.meta }}</div></div>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>
+                    </div>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ oNoChapters }}" hint-placeholder-val="{{ true }}"><div style="text-align:center;padding:30px 20px;font:400 13px/1.7 'Anuphan';color:#a1927c;background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:16px">ยังไม่มีตอน<br>กด "จัดการ" เพื่อเริ่มเขียนตอนแรก</div></sc-if>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ notOpenStory }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align:center;padding:60px 30px"><div style="font:600 15px 'Anuphan';color:#2b241f;margin-bottom:5px">ยังไม่ได้เลือกเรื่อง</div><div style="font:400 13px/1.6 'Anuphan';color:#8a7d6f">กลับไปเลือกเรื่องจากแท็บ "เรื่องเล่า"</div></div>
+          </sc-if>
         </div>
       </sc-if>
 
@@ -499,8 +554,9 @@
             </div>
             <div style="background:#f6efe2;padding:12px 18px;display:flex;align-items:center;justify-content:space-between"><div style="font:500 11px 'Anuphan';color:#8a7d6f">ผู้โดยสาร</div><div style="font:600 13px 'Anuphan';color:#2b241f">Nim</div></div>
           </div>
-          <a href="uploads/airasia-ticket.pdf" target="_blank" style="display:block;text-decoration:none;margin-top:16px"><div style="display:flex;align-items:center;justify-content:center;gap:9px;background:#2b241f;color:#f6efe2;border-radius:14px;padding:15px;font:600 14px 'Anuphan'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e9b48a" stroke-width="1.7"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg>เปิดไฟล์ตั๋วจริง (PDF)</div></a>
-          <div style="font:400 11px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin-top:10px">ตั๋วต้นฉบับที่คุณอัปโหลดไว้ · เปิดดูเวลา-ที่นั่งได้เต็มๆ</div>
+          <a href="uploads/airasia-ticket.pdf" target="_blank" hidden></a>
+          <div onClick="{{ viewFlightFile }}" style="display:block;text-decoration:none;margin-top:16px;cursor:pointer"><div style="display:flex;align-items:center;justify-content:center;gap:9px;background:#2b241f;color:#f6efe2;border-radius:14px;padding:15px;font:600 14px 'Anuphan'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e9b48a" stroke-width="1.7"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg>เปิดไฟล์ตั๋วจริง (PDF)</div></div>
+          <div style="font:400 11px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin-top:10px">ตั๋วต้นฉบับที่คุณอัปโหลดไว้ · เปิดในแอป กดย้อนกลับได้ปกติ</div>
         </div>
       </sc-if>
 
@@ -508,53 +564,219 @@
       <sc-if value="{{ sDocs }}" hint-placeholder-val="{{ false }}">
         <div class="wtn-screen" style="padding:16px 20px 30px">
           <div style="font:400 12.5px 'Anuphan';color:#8a7d6f;margin-bottom:14px">เก็บตั๋ว-เอกสารไว้ที่เดียว เปิดดูได้แม้ไม่มีเน็ตระหว่างเดินทาง</div>
-          <div onClick="{{ goTicket }}" style="display:flex;align-items:center;gap:13px;background:#fffaf0;border:1px solid rgba(43,36,32,.09);border-radius:16px;padding:15px;margin-bottom:11px;cursor:pointer">
-            <span style="width:46px;height:46px;border-radius:12px;background:#fbe0d4;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.7"><path d="M4 14l16-6-3 8-5-1-3 4-1-4z"/></svg></span>
-            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#2b241f">ตั๋วเครื่องบิน AirAsia</div><div style="font:400 12px 'Anuphan';color:#8a7d6f">กรุงเทพ ⇄ อัลมาตี · PDF</div></div>
-            <span style="font:600 12px 'Anuphan';color:#c05f39">เปิด</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:13px;background:#fffaf0;border:1px solid rgba(43,36,32,.09);border-radius:16px;padding:15px;margin-bottom:11px">
-            <span style="width:46px;height:46px;border-radius:12px;background:#efe4d3;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5c5347" stroke-width="1.7"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg></span>
-            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#2b241f">โปรแกรมทัวร์ 8 วัน</div><div style="font:400 12px 'Anuphan';color:#8a7d6f">Private Jeep Tour · PDF</div></div>
-            <span style="font:600 12px 'Anuphan';color:#c05f39">เปิด</span>
-          </div>
-          <div style="display:flex;align-items:center;gap:13px;background:#fffaf0;border:1px solid rgba(43,36,32,.09);border-radius:16px;padding:15px;margin-bottom:11px">
-            <span style="width:46px;height:46px;border-radius:12px;background:#efe4d3;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5c5347" stroke-width="1.7"><path d="M4 10h13a3 3 0 0 1 3 3v5M4 7v11M4 13h16"/></svg></span>
-            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#2b241f">ที่พัก / โรงแรม</div><div style="font:400 12px 'Anuphan';color:#8a7d6f">Yurt camp, Glamping, Rancho…</div></div>
-            <span style="font:600 12px 'Anuphan';color:#c05f39">เปิด</span>
-          </div>
-          <button style="width:100%;border:1.5px dashed rgba(43,36,32,.2);background:transparent;color:#a1927c;font:600 13px 'Anuphan';padding:14px;border-radius:14px;cursor:pointer;margin-top:4px">+ เพิ่มเอกสาร (พาสปอร์ต, วีซ่า, ประกัน)</button>
+          <sc-for list="{{ docItems }}" as="d" hint-placeholder-count="3">
+            <div onClick="{{ d.on }}" style="display:flex;align-items:center;gap:13px;background:#fffaf0;border:1px solid rgba(43,36,32,.09);border-radius:16px;padding:15px;margin-bottom:11px;cursor:pointer">
+              <span style="width:46px;height:46px;border-radius:12px;background:#efe4d3;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.7"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg></span>
+              <div style="flex:1;min-width:0"><div style="font:600 14px 'Anuphan';color:#2b241f">{{ d.name }}</div><div style="font:400 12px 'Anuphan';color:#8a7d6f">{{ d.sub }}</div></div>
+              <span style="font:600 12px 'Anuphan';color:#c05f39;flex:none">เปิด</span>
+            </div>
+          </sc-for>
+          <label style="display:block;width:100%;box-sizing:border-box;border:1.5px dashed rgba(43,36,32,.2);background:transparent;color:#a1927c;font:600 13px 'Anuphan';padding:14px;border-radius:14px;cursor:pointer;margin-top:4px;text-align:center">+ เพิ่มเอกสาร (พาสปอร์ต, วีซ่า, ประกัน)<input type="file" accept="image/*,application/pdf" onChange="{{ addDocFile }}" style="display:none"></label>
         </div>
       </sc-if>
 
-      <!-- ========== COMPOSE ========== -->
-      <sc-if value="{{ sCompose }}" hint-placeholder-val="{{ false }}">
-        <div class="wtn-screen" style="padding:16px 20px 30px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-            <span style="display:inline-flex;align-items:center;gap:7px;background:#2b241f;color:#f6efe2;font:600 11px 'Anuphan';padding:6px 12px;border-radius:20px"><span style="width:7px;height:7px;border-radius:50%;background:#8fce9b;box-shadow:0 0 0 3px rgba(143,206,155,.25)"></span>กำลังเที่ยว · {{ cur.tag }}</span>
-          </div>
-          <input placeholder="ตั้งชื่อเรื่องเล่า…" style="width:100%;border:none;background:transparent;font-family:'Chonburi',serif;font-size:22px;line-height:1.25;color:#2b241f;outline:none">
-          <p style="font:400 14.5px/1.8 'Anuphan';color:#a99e8e;margin:14px 0 0">เล่าเรื่องวันนี้… เก็บความรู้สึกและสิ่งที่เจอระหว่างเที่ยว</p>
-          <div style="margin-top:18px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px"><span style="font:600 12px 'Anuphan';color:#8a7d6f">รูปในตอนนี้</span><span style="font:500 11.5px 'Anuphan';color:#a99e8e">0 / 4</span></div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
-              <div style="height:118px;border:1.5px dashed rgba(43,36,32,.2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#a99e8e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span style="font:500 11px 'Anuphan'">เพิ่มรูป</span></div>
-              <div style="height:118px;border:1.5px dashed rgba(43,36,32,.2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#a99e8e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span style="font:500 11px 'Anuphan'">เพิ่มรูป</span></div>
-              <div style="height:118px;border:1.5px dashed rgba(43,36,32,.2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#a99e8e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span style="font:500 11px 'Anuphan'">เพิ่มรูป</span></div>
-              <div style="height:118px;border:1.5px dashed rgba(43,36,32,.2);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#a99e8e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span style="font:500 11px 'Anuphan'">เพิ่มรูป</span></div>
+      <!-- ========== DOC VIEWER ========== -->
+      <sc-if value="{{ sDocView }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="display:flex;flex-direction:column;height:100%">
+          <sc-if value="{{ dvIsPdf }}" hint-placeholder-val="{{ false }}">
+            <iframe src="{{ dvUrl }}" style="flex:1;width:100%;border:0;background:#e8e2d6"></iframe>
+          </sc-if>
+          <sc-if value="{{ dvIsImg }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;overflow-y:auto;background:#2b241f;display:flex;align-items:flex-start;justify-content:center;padding:14px"><img src="{{ dvUrl }}" alt="" style="max-width:100%;border-radius:10px"></div>
+          </sc-if>
+          <sc-if value="{{ dvNoFile }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 24px;text-align:center">
+              <div style="width:60px;height:60px;border-radius:16px;background:#efe4d3;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="1.6"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg></div>
+              <div style="font:500 13.5px/1.6 'Anuphan';color:#8a7d6f">ยังไม่ได้แนบไฟล์เอกสารนี้<br>แนบ PDF หรือรูปถ่ายเอกสารไว้เปิดดูออฟไลน์ได้</div>
+              <label style="border:none;background:#c05f39;color:#fff;font:600 14px 'Anuphan';padding:13px 24px;border-radius:14px;cursor:pointer">แนบไฟล์ / ถ่ายรูป<input type="file" accept="image/*,application/pdf" onChange="{{ attachDocFile }}" style="display:none"></label>
             </div>
-            <div style="margin-top:12px"><div style="font:600 11.5px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เลือกรูปปกของตอนนี้</div><div style="display:flex;gap:7px"><sc-for list="{{ coverChips }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.on }}" style="{{ c.style }}">รูป {{ c.n }}</button></sc-for></div></div>
+          </sc-if>
+          <div style="flex:none;display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid rgba(43,36,32,.1);background:#f6efe2">
+            <sc-if value="{{ dvHasFile }}" hint-placeholder-val="{{ false }}">
+              <label style="border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 12.5px 'Anuphan';padding:10px 15px;border-radius:12px;cursor:pointer">เปลี่ยนไฟล์<input type="file" accept="image/*,application/pdf" onChange="{{ attachDocFile }}" style="display:none"></label>
+            </sc-if>
+            <span style="flex:1"></span>
+            <button onClick="{{ deleteDocFn }}" style="border:none;background:transparent;color:#b3402a;font:600 12.5px 'Anuphan';cursor:pointer;padding:10px 8px">ลบเอกสาร</button>
           </div>
-          <div style="margin-top:18px"><div style="font:600 12px 'Anuphan';color:#8a7d6f;margin-bottom:9px">คลิป YouTube (1 ต่อตอน)</div>
-            <div style="height:120px;border:1.5px dashed rgba(43,36,32,.2);border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px;color:#a99e8e"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14M5 12h14"/></svg><span style="font:500 12px 'Anuphan'">แปะลิงก์ YouTube</span></div>
+        </div>
+      </sc-if>
+
+      <!-- ========== STORY EDIT (hub) ========== -->
+      <sc-if value="{{ sStoryEdit }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="padding:16px 20px 40px">
+          <div style="font:600 12px 'Anuphan';color:#8a7d6f;letter-spacing:.3px;margin-bottom:10px">สถานะทริป</div>
+          <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;overflow:hidden;margin-bottom:8px">
+            <div onClick="{{ toggleFinished }}" style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer">
+              <span style="font:500 14px 'Anuphan';color:#2b241f">สถานะจบทริป</span>
+              <span style="display:flex;align-items:center;gap:11px"><span style="font:500 12.5px 'Anuphan';color:#8a7d6f">{{ seFinText }}</span><span style="width:48px;height:28px;border-radius:16px;position:relative;flex:none;{{ sewFinTrack }}"><span style="position:absolute;top:3px;{{ sewFinKnob }};width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span></span>
+            </div>
           </div>
-          <div style="margin-top:18px;display:flex;align-items:center;justify-content:space-between;background:#fffaf0;border:1px solid rgba(43,36,32,.09);border-radius:16px;padding:15px 16px">
-            <div><div style="font:600 14px 'Anuphan';color:#2b241f">แชร์เป็นสาธารณะ</div><div style="font:400 12px 'Anuphan';color:#8a7d6f;margin-top:2px">คนอื่นอ่านได้ · กดถูกใจ · ขึ้นแท็กสถานที่</div></div>
-            <div style="width:48px;height:28px;border-radius:16px;background:#c05f39;position:relative;flex:none"><span style="position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></div>
+          <div style="font:400 11.5px/1.5 'Anuphan';color:#a1927c;margin-bottom:18px">การเผยแพร่เป็นแบบราย "ตอน" — เลือกเผยแพร่แต่ละตอนได้เองในรายการตอนด้านล่าง</div>
+          <div style="display:flex;justify-content:center;margin-bottom:18px"><button onClick="{{ sePreview }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 13px 'Anuphan';padding:9px 18px;border-radius:22px;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>ทดลองอ่าน</button></div>
+          <label style="display:block;position:relative;width:190px;aspect-ratio:3/4;margin:0 auto 8px;border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:0 14px 30px -14px rgba(43,36,32,.5);background:#efe4d3">
+            <sc-if value="{{ seHasCover }}" hint-placeholder-val="{{ false }}"><img src="{{ seCover }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></sc-if>
+            <sc-if value="{{ seNoCover }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#a1927c"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M4 18l5-4 4 3 3-2 4 3"></path></svg><span style="font:600 11px 'Anuphan'">แตะเพิ่มรูปปก</span></span></sc-if>
+            <span style="position:absolute;right:8px;bottom:8px;background:rgba(43,36,32,.72);color:#f6efe2;font:600 10px 'Anuphan';padding:4px 9px;border-radius:12px">เปลี่ยนปก</span>
+            <input type="file" accept="image/*" onChange="{{ setStoryCover }}" style="display:none">
+          </label>
+          <div style="text-align:center;margin-bottom:16px">
+            <sc-if value="{{ seMetaView }}" hint-placeholder-val="{{ true }}">
+              <div style="font:600 12px 'Anuphan';color:#c05f39;margin-bottom:4px">{{ seCategory }}</div>
+              <div style="font-family:'Chonburi',serif;font-size:23px;line-height:1.3;color:#2b241f;text-wrap:pretty">{{ seTitle }}</div>
+            </sc-if>
+            <sc-if value="{{ seMetaEdit }}" hint-placeholder-val="{{ false }}">
+              <input value="{{ smCategory }}" onInput="{{ setSmCategory }}" placeholder="หมวด เช่น บันทึกการเดินทาง" style="width:100%;box-sizing:border-box;text-align:center;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 10px;font:600 12px 'Anuphan';color:#c05f39;outline:none;margin-bottom:8px">
+              <input value="{{ smTitle }}" onInput="{{ setSmTitle }}" placeholder="ชื่อเรื่อง" style="width:100%;box-sizing:border-box;text-align:center;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:10px 12px;font-family:'Chonburi',serif;font-size:19px;color:#2b241f;outline:none">
+            </sc-if>
           </div>
-          <div style="display:flex;gap:10px;margin-top:16px">
-            <button onClick="{{ back }}" style="border:1px solid rgba(43,36,32,.15);background:#fff;color:#2b241f;font:600 14px 'Anuphan';padding:15px 18px;border-radius:14px;cursor:pointer">เก็บไว้ก่อน</button>
-            <button onClick="{{ goStory }}" style="flex:1;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';padding:15px;border-radius:14px;cursor:pointer">เผยแพร่ตอนนี้</button>
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:10px"><span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#d8c6a8,#b89d78);flex:none"></span><div style="flex:1;min-width:0"><div style="font:600 13px 'Anuphan';color:#2b241f">{{ seAuthor }}</div><sc-if value="{{ seMetaView }}" hint-placeholder-val="{{ true }}"><div style="font:400 11.5px 'Anuphan';color:#a99e8e">{{ seSubtitle }}</div></sc-if></div><button onClick="{{ toggleStoryMeta }}" style="border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 12px 'Anuphan';padding:7px 14px;border-radius:20px;cursor:pointer;flex:none">{{ seMetaBtnLabel }}</button></div>
+          <sc-if value="{{ seMetaEdit }}" hint-placeholder-val="{{ false }}"><input value="{{ smSubtitle }}" onInput="{{ setSmSubtitle }}" placeholder="คำโปรย เช่น 11 วัน 10 คืน · 24 ก.ค.–3 ส.ค." style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:10px 12px;font:400 12.5px 'Anuphan';color:#2b241f;outline:none;margin-bottom:10px"></sc-if>
+          <div style="display:flex;align-items:center;gap:16px;padding:13px 0;border-top:1px solid rgba(43,36,32,.09);border-bottom:1px solid rgba(43,36,32,.09);margin-bottom:14px">
+            <span style="display:inline-flex;align-items:center;gap:6px;font:600 12.5px 'Anuphan';color:#c05f39"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21C7 17 4 13.5 4 9.5 4 7 6 5 8.5 5c1.6 0 3 .8 3.5 2 .5-1.2 1.9-2 3.5-2C18 5 20 7 20 9.5c0 4-3 7.5-8 11.5z"></path></svg>{{ seLikes }}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>{{ seViews }}</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h11l3 3v13H5z"></path><path d="M8 9h8M8 13h8"></path></svg>{{ seChapCount }} ตอน</span>
           </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:20px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a99e8e" stroke-width="1.8" style="flex:none"><path d="M20 12l-8 8-9-9V4h7z"></path><circle cx="7.5" cy="7.5" r="1"></circle></svg>
+            <sc-for list="{{ seTags }}" as="tg" hint-placeholder-count="2">
+              <span style="display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:500 12px 'Anuphan';padding:6px 12px;border-radius:16px">{{ tg.label }}<sc-if value="{{ tg.editable }}" hint-placeholder-val="{{ false }}"><button onClick="{{ tg.rm }}" style="border:none;background:transparent;color:#b7a992;font:700 12px 'Anuphan';cursor:pointer;padding:0;line-height:1">✕</button></sc-if></span>
+            </sc-for>
+            <sc-if value="{{ seMetaEdit }}" hint-placeholder-val="{{ false }}">
+              <input value="{{ tagDraft }}" onInput="{{ setTagDraft }}" placeholder="+ แท็ก" style="width:88px;border:1px dashed rgba(43,36,32,.24);background:transparent;border-radius:16px;padding:6px 12px;font:500 12px 'Anuphan';color:#2b241f;outline:none">
+              <button onClick="{{ addTag }}" style="border:none;background:#efe4d3;color:#5c5347;font:600 12px 'Anuphan';padding:6px 12px;border-radius:16px;cursor:pointer">เพิ่ม</button>
+            </sc-if>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span style="font-family:'Chonburi',serif;font-size:17px;color:#2b241f">แนะนำเรื่อง</span><sc-if value="{{ synView }}" hint-placeholder-val="{{ true }}"><button onClick="{{ editSyn }}" style="border:none;background:transparent;color:#c05f39;font:600 12.5px 'Anuphan';cursor:pointer">แก้ไข ›</button></sc-if></div>
+          <sc-if value="{{ synView }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ seHasSyn }}" hint-placeholder-val="{{ false }}"><div style="font:400 14px/1.85 'Anuphan';color:#413931;white-space:pre-wrap;text-wrap:pretty">{{ seSynopsis }}</div><div style="font:400 10.5px 'Anuphan';color:#b3a897;margin-top:6px">{{ seSynAt }}</div></sc-if>
+            <sc-if value="{{ seNoSyn }}" hint-placeholder-val="{{ false }}"><div onClick="{{ editSyn }}" style="font:400 13px/1.7 'Anuphan';color:#a1927c;background:#fffaf0;border:1px dashed rgba(43,36,32,.16);border-radius:14px;padding:14px 15px;cursor:pointer">เขียนเกริ่นสั้นๆ ว่าทริปนี้เกี่ยวกับอะไร ให้คนอยากอ่านต่อ…</div></sc-if>
+          </sc-if>
+          <sc-if value="{{ synEditing }}" hint-placeholder-val="{{ false }}">
+            <textarea value="{{ synDraft }}" onInput="{{ setSynDraft }}" placeholder="เล่าคร่าวๆ ว่าทริปนี้ไปไหน เจออะไร ประทับใจตรงไหน" style="width:100%;box-sizing:border-box;min-height:120px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:14px;padding:13px;font:400 14px/1.8 'Anuphan';color:#2f2a24;outline:none;resize:vertical;text-wrap:pretty"></textarea>
+            <div style="display:flex;gap:8px;margin-top:9px"><button onClick="{{ cancelSyn }}" style="flex:1;min-height:44px;border:1px solid rgba(43,36,32,.15);background:transparent;color:#2b241f;font:600 13px 'Anuphan';border-radius:12px;cursor:pointer">ยกเลิก</button><button onClick="{{ saveSyn }}" style="flex:1.4;min-height:44px;border:none;background:#c05f39;color:#fff;font:600 13px 'Anuphan';border-radius:12px;cursor:pointer">บันทึกแนะนำเรื่อง</button></div>
+          </sc-if>
+          <sc-if value="{{ seHasCheckins }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:12px;background:#fbf3e6;border:1px solid rgba(192,95,57,.2);border-radius:16px;padding:14px 15px;margin-top:20px">
+              <span style="width:40px;height:40px;border-radius:12px;background:#c05f39;display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"></path><circle cx="12" cy="10" r="2.6"></circle></svg></span>
+              <div style="flex:1;min-width:0"><div style="font:600 13.5px 'Anuphan';color:#2b241f">สร้างตอนจากบันทึกรายวัน</div><div style="font:400 11.5px/1.5 'Anuphan';color:#8a7d6f">มีเช็คอิน {{ seCheckinDays }} วัน — ดึงมาเป็นตอน แล้วเกลาต่อได้</div></div>
+              <button onClick="{{ genFromCheckins }}" style="border:none;background:#c05f39;color:#fff;font:600 12px 'Anuphan';padding:9px 14px;border-radius:12px;cursor:pointer;flex:none">ดึงมา</button>
+            </div>
+          </sc-if>
+          <div style="display:flex;align-items:center;justify-content:center;margin:24px 0 14px"><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">ตอนทั้งหมด ({{ seChapCount }})</span></div>
+          <button onClick="{{ addChapterFn }}" style="width:100%;min-height:52px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:26px;cursor:pointer;margin-bottom:16px">+ เพิ่มตอนใหม่</button>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <sc-for list="{{ seChapters }}" as="c" hint-placeholder-count="2">
+              <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:14px 15px">
+                <div onClick="{{ c.on }}" style="display:flex;align-items:flex-start;gap:9px;cursor:pointer">
+                  <span style="font:700 13px 'Anuphan';color:#c05f39;flex:none">{{ c.n }}</span>
+                  <div style="flex:1;min-width:0"><div style="font:600 14.5px 'Anuphan';color:#2b241f;line-height:1.35">{{ c.title }}</div><div style="font:400 11px 'Anuphan';color:#a99e8e;margin-top:3px">{{ c.meta }} · {{ c.words }}</div></div>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="2" style="flex:none;margin-top:2px"><path d="M4 20h4L18 10l-4-4L4 16z"></path></svg>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(43,36,32,.07)">
+                  <span onClick="{{ c.togglePub }}" style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><span style="font:600 11.5px 'Anuphan';color:#5c5347">เผยแพร่</span><span style="width:42px;height:24px;border-radius:14px;position:relative;flex:none;{{ c.pubTrack }}"><span style="position:absolute;top:3px;{{ c.pubKnob }};width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)"></span></span></span>
+                  <span style="flex:1"></span>
+                  <button onClick="{{ c.del }}" style="border:none;background:transparent;color:#b7a992;font:600 11.5px 'Anuphan';cursor:pointer;padding:4px 6px">ลบ</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <sc-if value="{{ seNoChapters }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;padding:20px;font:400 12.5px/1.7 'Anuphan';color:#a1927c">ยังไม่มีตอน — กด “เพิ่มตอนใหม่” หรือดึงจากบันทึกรายวัน</div></sc-if>
+          <div style="display:flex;align-items:center;gap:12px;background:#2b241f;border-radius:16px;padding:14px 15px;margin-top:22px">
+            <span style="width:38px;height:38px;border-radius:11px;background:rgba(233,180,138,.18);display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e9b48a" stroke-width="1.7"><path d="M4 5h16v14H4z"></path><path d="M12 5v14M4 9h8M4 13h8"></path></svg></span>
+            <div style="flex:1;min-width:0"><div style="font:600 13px 'Anuphan';color:#f6efe2">รวมเป็นอีบุ๊ก / หนังสือ</div><div style="font:400 11px 'Anuphan';color:#c9b79b">พอครบทุกตอน ส่งออกเป็น ebook หรือสั่งพิมพ์ได้ · เร็วๆ นี้</div></div>
+          </div>
+          <button onClick="{{ deleteStory }}" style="width:100%;border:none;background:transparent;color:#b3402a;font:600 12.5px 'Anuphan';cursor:pointer;padding:16px 0 0">ลบบันทึกนี้ทั้งเล่ม</button>
+        </div>
+      </sc-if>
+
+      <!-- ========== CHAPTER EDIT ========== -->
+      <sc-if value="{{ sChapterEdit }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="display:flex;flex-direction:column;height:100%">
+          <div style="flex:none;padding:14px 20px 10px">
+            <input value="{{ ceTitle }}" onInput="{{ setCeTitle }}" placeholder="ชื่อตอน" style="width:100%;box-sizing:border-box;border:none;background:transparent;font-family:'Chonburi',serif;font-size:20px;color:#2b241f;outline:none">
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:11px;padding:0 20px 10px">
+            <sc-if value="{{ chHasCover }}" hint-placeholder-val="{{ false }}"><span style="position:relative;width:56px;height:56px;flex:none"><img src="{{ chCover }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px;display:block"><button onClick="{{ clearChCover }}" style="position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;border:none;background:#2b241f;color:#f6efe2;font:700 10px 'Anuphan';cursor:pointer;line-height:1">✕</button></span></sc-if>
+            <label style="display:inline-flex;align-items:center;gap:7px;border:1px dashed rgba(43,36,32,.24);border-radius:11px;padding:9px 13px;cursor:pointer;color:#8a7d6f;font:600 12px 'Anuphan'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M4 18l5-4 4 3 3-2 4 3"></path></svg>{{ chCoverLabel }}<input type="file" accept="image/*" onChange="{{ setChCover }}" style="display:none"></label>
+            <span style="flex:1"></span>
+            <span onClick="{{ toggleChPublish }}" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;flex:none"><span style="font:600 12px 'Anuphan';color:#5c5347">เผยแพร่</span><span style="width:46px;height:26px;border-radius:15px;position:relative;flex:none;{{ cePubTrack }}"><span style="position:absolute;top:3px;{{ cePubKnob }};width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span></span>
+          </div>
+          <div class="wtn-s" style="flex:none;display:flex;align-items:center;gap:1px;overflow-x:auto;padding:7px 12px;border-top:1px solid rgba(43,36,32,.08);border-bottom:1px solid rgba(43,36,32,.08);background:#fffaf0">
+            <button onMouseDown="{{ rtUndo }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 7L4 12l5 5"></path><path d="M4 12h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+            <button onMouseDown="{{ rtRedo }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 7l5 5-5 5"></path><path d="M20 12H9a5 5 0 0 0 0 10h3"></path></svg></button>
+            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
+            <button onMouseDown="{{ rtBold }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:700 15px 'Anuphan';cursor:pointer;flex:none">B</button>
+            <button onMouseDown="{{ rtItalic }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:italic 600 15px 'Anuphan';cursor:pointer;flex:none">I</button>
+            <button onMouseDown="{{ rtUnderline }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:600 15px 'Anuphan';text-decoration:underline;cursor:pointer;flex:none">U</button>
+            <button onMouseDown="{{ rtStrike }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:600 15px 'Anuphan';text-decoration:line-through;cursor:pointer;flex:none">S</button>
+            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
+            <button onMouseDown="{{ rtHead }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:700 13px 'Anuphan';cursor:pointer;flex:none">H</button>
+            <button onMouseDown="{{ rtQuote }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7H4v6h3l-1 4h2l1-4V7zm9 0h-3v6h3l-1 4h2l1-4V7z"></path></svg></button>
+            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
+            <button onMouseDown="{{ rtLeft }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h10M4 18h13"></path></svg></button>
+            <button onMouseDown="{{ rtCenter }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M7 12h10M6 18h12"></path></svg></button>
+            <button onMouseDown="{{ rtRight }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M10 12h10M7 18h13"></path></svg></button>
+            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
+            <label style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M4 18l5-4 4 3 3-2 4 3"></path></svg><input type="file" accept="image/*" onChange="{{ insertChImage }}" style="display:none"></label>
+            <button onMouseDown="{{ insertChClip }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M10 9.5v5l4-2.5z"></path></svg></button>
+          </div>
+          <div class="wtn-s" style="flex:1;overflow-y:auto">
+            <div ref="{{ chEditorRef }}" contenteditable="true" onInput="{{ onChInput }}" class="wtn-rte" data-ph="เริ่มเขียนเรื่องราวของวันนี้…  แทรกรูป/คลิปตรงไหนก็ได้จากไอคอนบนแถบเครื่องมือ" style="min-height:calc(100% - 40px);padding:18px 22px 70px;color:#2f2a24;outline:none"></div>
+          </div>
+          <div style="flex:none;display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid rgba(43,36,32,.1);background:#f6efe2">
+            <div style="flex:1;min-width:0"><div style="font:500 11px 'Anuphan';color:#8a7d6f">{{ ceChars }} ตัวอักษร · {{ ceWords }} คำ</div><div style="font:400 10px 'Anuphan';color:#b3a897">{{ ceSavedAt }}</div></div>
+            <button onClick="{{ previewChapterFn }}" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 12.5px 'Anuphan';padding:10px 14px;border-radius:12px;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>ดูตัวอย่าง</button>
+            <button onClick="{{ saveChapterFn }}" style="border:none;background:#c05f39;color:#fff;font:600 13.5px 'Anuphan';padding:10px 20px;border-radius:12px;cursor:pointer">บันทึก</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== CHAPTER READ ========== -->
+      <sc-if value="{{ sChapterRead }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="background:#fdfaf3;min-height:100%">
+          <div style="max-width:640px;margin:0 auto;padding:30px 26px 50px">
+            <div style="text-align:center;margin-bottom:24px">
+              <div style="font:400 12px 'Anuphan';color:#a99e8e;margin-bottom:8px">เรื่อง : {{ crStoryTitle }}</div>
+              <div style="font-family:'Chonburi',serif;font-size:25px;line-height:1.35;color:#2b241f;text-wrap:pretty">{{ crChapterTitle }}</div>
+              <div style="font:400 12.5px 'Anuphan';color:#8a7d6f;margin-top:8px">โดย : {{ crAuthor }}</div>
+              <div style="width:44px;height:3px;border-radius:2px;background:#e0cbb4;margin:18px auto 0"></div>
+            </div>
+            <div ref="{{ chReaderRef }}" class="wtn-read"></div>
+            <sc-if value="{{ crHasPhotos }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:12px;margin-top:22px">
+                <sc-for list="{{ crPhotos }}" as="ph" hint-placeholder-count="0"><img src="{{ ph.src }}" alt="" style="width:100%;border-radius:14px;display:block"></sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ crHasYt }}" hint-placeholder-val="{{ false }}">
+              <div style="position:relative;border-radius:14px;overflow:hidden;margin-top:22px;aspect-ratio:16/9;background:#1a1613"><iframe src="https://www.youtube.com/embed/{{ crYtId }}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div>
+            </sc-if>
+            <sc-if value="{{ crHasClipLink }}" hint-placeholder-val="{{ false }}">
+              <a href="{{ crClipUrl }}" target="_blank" style="display:flex;align-items:center;gap:10px;background:#fffaf0;border:1px solid rgba(43,36,32,.1);border-radius:14px;padding:13px 15px;margin-top:22px;text-decoration:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.8" style="flex:none"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg><span style="flex:1;min-width:0;font:600 13px 'Anuphan';color:#c05f39;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">ดูคลิปของวันนี้</span></a>
+            </sc-if>
+            <sc-if value="{{ crLive }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;align-items:center;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(43,36,32,.1)">
+                <button onClick="{{ crLikeToggle }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(43,36,32,.14);background:#fffaf0;font:700 13px 'Anuphan';color:{{ crLikeColor }};padding:9px 15px;border-radius:22px;cursor:pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="{{ crLikeFill }}" stroke="{{ crLikeColor }}" stroke-width="1.8"><path d="M12 21C7 17 4 13.5 4 9.5 4 7 6 5 8.5 5c1.6 0 3 .8 3.5 2 .5-1.2 1.9-2 3.5-2C18 5 20 7 20 9.5c0 4-3 7.5-8 11.5z"></path></svg>{{ crLikes }}</button>
+                <button onClick="{{ crShare }}" style="display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(43,36,32,.14);background:#fffaf0;font:600 13px 'Anuphan';color:#5c5347;padding:9px 15px;border-radius:22px;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>แชร์</button>
+                <span style="flex:1"></span>
+                <span style="display:inline-flex;align-items:center;gap:6px;font:500 12.5px 'Anuphan';color:#8a7d6f"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l.8-5.5A8 8 0 1 1 21 12z"></path></svg>{{ crCommentCount }}</span>
+              </div>
+              <div style="font:600 13px 'Anuphan';color:#2b241f;margin:22px 0 12px">ความคิดเห็น ({{ crCommentCount }})</div>
+              <div style="display:flex;align-items:center;gap:9px;background:#fff;border:1px solid rgba(43,36,32,.12);border-radius:22px;padding:5px 6px 5px 15px;margin-bottom:16px">
+                <input value="{{ commentDraft }}" onInput="{{ setCommentDraft }}" placeholder="เขียนความคิดเห็น…" style="flex:1;min-width:0;border:none;background:transparent;font:400 13px 'Anuphan';color:#2b241f;outline:none;min-height:38px">
+                <button onClick="{{ addCommentFn }}" style="width:40px;height:40px;border-radius:50%;border:none;background:#c05f39;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><path d="M5 12l14-7-4 14-3-5z"></path></svg></button>
+              </div>
+              <sc-if value="{{ crHasComments }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:14px">
+                  <sc-for list="{{ crComments }}" as="cm" hint-placeholder-count="0">
+                    <div style="display:flex;gap:10px"><span style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#d8c6a8,#b89d78);flex:none"></span><div style="flex:1"><div style="font:600 12.5px 'Anuphan';color:#2b241f">{{ cm.name }} <span style="font:400 11px 'Anuphan';color:#a99e8e">· {{ cm.at }}</span></div><p style="font:400 13px/1.6 'Anuphan';color:#413931;margin:4px 0 0;text-wrap:pretty">{{ cm.text }}</p></div></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </sc-if>
+          </div>
+          <sc-if value="{{ crPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="position:sticky;bottom:0;display:flex;align-items:center;gap:10px;justify-content:center;padding:12px 18px;background:rgba(246,239,226,.96);border-top:1px solid rgba(43,36,32,.1)"><span style="font:500 12px 'Anuphan';color:#a1927c">คุณกำลังอยู่ในโหมด ดูตัวอย่าง</span><button onClick="{{ crEditFromRead }}" style="border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 12px 'Anuphan';padding:8px 14px;border-radius:16px;cursor:pointer">แก้ไขตอนนี้</button></div>
+          </sc-if>
         </div>
       </sc-if>
 
@@ -606,7 +828,7 @@
             <photo-pick id="wtn-avatar" placeholder="รูป" style="display:block;width:70px;height:70px;border:3px solid #f6efe2;border-radius:21px;box-shadow:0 4px 12px rgba(43,36,32,.2)"></photo-pick>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px"><div style="flex:1;min-width:0"><sc-if value="{{ profView }}" hint-placeholder-val="{{ true }}"><h1 style="font-family:'Chonburi',serif;font-weight:400;font-size:23px;color:#2b241f;margin:0">{{ profName }}</h1><div style="font:400 12.5px 'Anuphan';color:#8a7d6f">{{ profBio }}</div></sc-if><sc-if value="{{ profEditing }}" hint-placeholder-val="{{ false }}"><input value="{{ profNameDraft }}" onInput="{{ setProfName }}" placeholder="ชื่อที่แสดง" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.16);background:#fff;border-radius:11px;padding:0 12px;font:600 15px 'Anuphan';color:#2b241f;outline:none"><input value="{{ profBioDraft }}" onInput="{{ setProfBio }}" placeholder="แนะนำตัวสั้นๆ" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.16);background:#fff;border-radius:11px;padding:0 12px;font:400 12.5px 'Anuphan';color:#2b241f;outline:none;margin-top:6px"><input value="{{ profLinkDraft }}" onInput="{{ setProfLink }}" placeholder="ลิงก์ เช่น facebook.com/nimjourney (ไม่บังคับ)" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.16);background:#fff;border-radius:11px;padding:0 12px;font:400 12.5px 'Anuphan';color:#2b241f;outline:none;margin-top:6px"></sc-if></div><div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ toggleProfEdit }}" style="border:1px solid rgba(43,36,32,.18);background:{{ profEditBg }};color:{{ profEditColor }};font:600 12.5px 'Anuphan';padding:7px 15px;border-radius:20px;cursor:pointer;min-height:34px">{{ profEditLabel }}</button><button onClick="{{ goSettings }}" style="width:34px;height:34px;border-radius:50%;border:1px solid rgba(43,36,32,.18);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2b241f" stroke-width="1.7"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button></div></div>
             <sc-if value="{{ profHasLink }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:7px;margin-top:9px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.9" style="flex:none"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg><a href="{{ profLinkHref }}" target="_blank" style="font:600 12.5px 'Anuphan';color:#c05f39;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ profLink }}</a></div></sc-if>
-            <div style="display:flex;gap:22px;margin-top:14px;padding:14px 0;border-top:1px solid rgba(43,36,32,.08);border-bottom:1px solid rgba(43,36,32,.08)"><div><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">1</span> <span style="font:400 12px 'Anuphan';color:#8a7d6f">ทริป</span></div><div><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">0</span> <span style="font:400 12px 'Anuphan';color:#8a7d6f">เรื่องเล่า</span></div><div><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">0</span> <span style="font:400 12px 'Anuphan';color:#8a7d6f">ผู้ติดตาม</span></div></div>
+            <div style="display:flex;gap:22px;margin-top:14px;padding:14px 0;border-top:1px solid rgba(43,36,32,.08);border-bottom:1px solid rgba(43,36,32,.08)"><div><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">1</span> <span style="font:400 12px 'Anuphan';color:#8a7d6f">ทริป</span></div><div><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">{{ storyCount }}</span> <span style="font:400 12px 'Anuphan';color:#8a7d6f">เรื่องเล่า</span></div><div><span style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f">0</span> <span style="font:400 12px 'Anuphan';color:#8a7d6f">ผู้ติดตาม</span></div></div>
           </div>
           <div style="padding:14px 20px 0">
             <div style="background:#2b241f;border-radius:16px;padding:14px 15px;color:#f6efe2">
@@ -749,8 +971,8 @@ class Component extends DCLogic {
     screen: (() => { try { return localStorage.getItem('wtn-auth') ? 'myplans' : 'onboard'; } catch (e) { return 'onboard'; } })(), tab: 'plan', history: [], day: 2, sum: 'book', profileTab: 'trips', trip: 'yamagata', editing: false, added: {}, addKind: 'ที่เที่ยว', addTitle: '', addTime: '', addNote: '', coverIdx: 0, aiConnected: false, aiKey: '' };
 
   tabRoot = { plan: 'myplans', stories: 'feed', discover: 'discover', me: 'profile' };
-  tabOf = { myplans:'plan', create:'plan', trip:'plan', budget:'plan', ai:'plan', summary:'plan', map:'plan', addStop:'plan', askAi:'plan', docs:'plan', ticket:'plan', feed:'stories', story:'stories', comments:'stories', compose:'stories', discover:'discover', profile:'me' };
-  titles = { myplans:'แผนของฉัน', create:'สร้างทริปใหม่', trip:'ยามากาตะ 8 วัน', budget:'สรุปงบ', ai:'ผู้ช่วย AI', summary:'สรุปทริป', map:'แผนที่ · เส้นทาง', addStop:'เพิ่มกิจกรรม', askAi:'ถาม AI ระหว่างทาง', docs:'ตั๋ว & เอกสาร', ticket:'ตั๋วเครื่องบิน AirAsia', feed:'เรื่องเล่า', story:'เรื่องเล่า', comments:'ถาม-ตอบ', discover:'สำรวจ', profile:'โปรไฟล์' };
+  tabOf = { myplans:'plan', create:'plan', trip:'plan', budget:'plan', ai:'plan', summary:'plan', map:'plan', addStop:'plan', askAi:'plan', docs:'plan', ticket:'plan', feed:'stories', story:'stories', comments:'stories', storyEdit:'stories', chapterEdit:'stories', chapterRead:'stories', discover:'discover', profile:'me', docView:'plan' };
+  titles = { myplans:'แผนของฉัน', create:'สร้างทริปใหม่', trip:'ยามากาตะ 8 วัน', budget:'สรุปงบ', ai:'ผู้ช่วย AI', summary:'สรุปทริป', map:'แผนที่ · เส้นทาง', addStop:'เพิ่มกิจกรรม', askAi:'ถาม AI ระหว่างทาง', docs:'ตั๋ว & เอกสาร', ticket:'ตั๋วเครื่องบิน AirAsia', feed:'เรื่องเล่า', story:'เรื่องเล่า', comments:'ถาม-ตอบ', storyEdit:'สร้างบันทึก', chapterEdit:'เขียนตอน', chapterRead:'ทดลองอ่าน', discover:'สำรวจ', profile:'โปรไฟล์' };
   roots = ['myplans','feed','discover','profile'];
 
   signIn(provider, name, email) {
@@ -835,8 +1057,8 @@ class Component extends DCLogic {
     if (this._map && this._map.getContainer() !== el) { this._map.remove(); this._map = null; }
     if (!this._map) {
       const m = L.map(el, { zoomControl: false, attributionControl: true });
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18, attribution: '© OpenStreetMap' }).addTo(m);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        subdomains: 'abcd', maxZoom: 19, attribution: '© OpenStreetMap · © CARTO' }).addTo(m);
       const pts = this.kzRoute.map(r => r.ll);
       L.polyline(pts, { color: '#c05f39', weight: 3, dashArray: '6 8' }).addTo(m);
       this.kzRoute.forEach(r => {
@@ -1083,13 +1305,286 @@ class Component extends DCLogic {
     ];
   }
 
-  get storyData() {
-    return [];
-    return [
-      { title:'คืนที่ Ginzan เหมือนหลุดเข้าการ์ตูน', excerpt:'ไฟแก๊สริมลำธารติดทีละดวง ตึกไม้สะท้อนแสงส้มลงบนหิมะ…', place:'ญี่ปุ่น · Ginzan', photo:'uploads/20240619_072028.jpg', likes:'342', qa:'38' },
-      { title:'18 วันที่ลมหนาวสอนอะไรบางอย่าง', excerpt:'เดินขึ้น Everest Base Camp ครั้งแรก กับบทเรียนที่ไม่ได้อยู่บนยอดเขา…', place:'เนปาล', photo:'uploads/20190508_094537150_iOS.jpg', likes:'511', qa:'12' },
-      { title:'นอนดูดาวกลางซาฮารา', excerpt:'พระอาทิตย์ตกหลังเนินทราย แล้วท้องฟ้าก็เต็มไปด้วยดาว…', place:'โมร็อกโก', photo:'uploads/20190531_220756000_iOS.jpg', likes:'276', qa:'5' },
-    ];
+  get stories() {
+    try { return JSON.parse(localStorage.getItem('wtn-stories')) || []; } catch (e) { return []; }
+  }
+  saveStories(list) {
+    try { localStorage.setItem('wtn-stories', JSON.stringify(list)); }
+    catch (e) { alert('พื้นที่เก็บในเครื่องเต็ม — ลองลบรูปในเรื่องเก่าบางส่วน'); }
+  }
+  addStoryPhoto(ev) {
+    const files = Array.from(ev.target.files || []);
+    ev.target.value = '';
+    files.forEach(f => {
+      const rd = new FileReader();
+      rd.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const M = 1200, r = Math.min(1, M / Math.max(im.width, im.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          this.setState(s => ({ cPhotos: [...(s.cPhotos || []), c.toDataURL('image/jpeg', 0.82)] }));
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+  }
+  // ---------- Stories = travel journals with chapters (ตอน) ----------
+  normStory(s) {
+    if (!s) return s;
+    if (!Array.isArray(s.chapters)) {
+      const html = this.legacyHtml(s);
+      s.chapters = (html || (s.photos || []).length)
+        ? [{ id: 'ch' + (s.at || Date.now()), title: 'ตอนที่ 1', html,
+            createdAt: s.at || Date.now(), updatedAt: s.at || Date.now(), free: true, published: !!s.published }]
+        : [];
+    }
+    if (s.category == null) s.category = 'บันทึกการเดินทาง';
+    if (!Array.isArray(s.tags)) s.tags = [];
+    if (s.synopsis == null) s.synopsis = '';
+    if (s.finished == null) s.finished = false;
+    if (s.author == null) s.author = this.profile.name || 'Nim';
+    return s;
+  }
+  legacyHtml(s) {
+    let h = '';
+    const body = (s.body || '').trim();
+    if (body) h += body.split(/\n{2,}/).map(p => '<p>' + p.replace(/\n/g, '<br>') + '</p>').join('');
+    (s.photos || []).forEach(p => { h += '<p><img src="' + p + '"></p>'; });
+    return h;
+  }
+  tripStory() {
+    const list = this.stories;
+    let s = list.find(x => x.tripId === this.state.trip);
+    if (!s) {
+      const t = this.tripInfo;
+      s = { id: 'st' + Date.now(), tripId: this.state.trip, category: 'บันทึกการเดินทาง',
+        title: t.title || 'บันทึกการเดินทาง', author: this.profile.name || 'Nim', cover: t.hero || null,
+        subtitle: 'บันทึกการเดินทาง · ' + (t.m1 || '') + (t.m2 ? ' · ' + t.m2 : ''),
+        tags: [], synopsis: '', synopsisAt: null, published: false, finished: false,
+        at: Date.now(), likes: 0, views: 0, chapters: [] };
+      list.push(s); this.saveStories(list);
+    }
+    return this.normStory(s);
+  }
+  get tripStoryExisting() { const s = this.stories.find(x => x.tripId === this.state.trip); return s ? this.normStory(s) : null; }
+  openDayChapter() {
+    const s = this.tripStory();
+    const i = this.state.day, d = this.days[i] || {};
+    const gen = 'day' + i;
+    const list = this.stories, si = list.findIndex(x => x.id === s.id);
+    let ch = (list[si].chapters || []).find(c => c.gen === gen);
+    if (!ch) {
+      ch = { id: 'ch' + gen + Date.now(), gen, title: 'วันที่ ' + (d.n || (i + 1)) + (d.city ? ' · ' + d.city : ''),
+        html: '', createdAt: Date.now(), updatedAt: Date.now(), free: true, published: false };
+      list[si].chapters = [...(list[si].chapters || []), ch];
+      this.saveStories(list);
+    }
+    this._chLoadedId = null;
+    this.setState({ openStoryId: s.id, openChapterId: ch.id, chTitleDraft: ch.title, chPhotos: [...(ch.photos || [])], chClip: ch.clip || '', chCover: ch.cover || '' });
+    this.go('chapterEdit');
+    setTimeout(() => this.updateCounts(), 50);
+  }
+  openStoryEdit(id) {
+    const sid = id || this.tripStory().id;
+    this.setState({ openStoryId: sid, storyMetaEdit: false, synEdit: false });
+    this.go('storyEdit');
+  }
+  openStoryRead(id) {
+    const s = this.stories.find(x => x.id === id);
+    if (s) this.patchStory(id, { views: (s.views || 0) + 1 });
+    this.setState({ openStoryId: id });
+    this.go('story');
+  }
+  patchStory(id, patch) {
+    const list = this.stories;
+    const i = list.findIndex(x => x.id === id);
+    if (i < 0) return;
+    list[i] = { ...list[i], ...patch };
+    this.saveStories(list); this.forceUpdate();
+  }
+  get openStory() { const s = this.stories.find(x => x.id === this.state.openStoryId); return s ? this.normStory(s) : null; }
+  get openChapter() { const s = this.openStory; if (!s) return null; return (s.chapters || []).find(c => c.id === this.state.openChapterId) || null; }
+  addChapter() {
+    const s = this.openStory; if (!s) return;
+    const ch = { id: 'ch' + Date.now(), title: 'ตอนที่ ' + ((s.chapters || []).length + 1),
+      html: '', createdAt: Date.now(), updatedAt: Date.now(), free: true, published: false };
+    this.patchStory(s.id, { chapters: [...(s.chapters || []), ch] });
+    this.openChapterEdit(ch.id);
+  }
+  openChapterEdit(cid) {
+    const s = this.openStory; if (!s) return;
+    const ch = (s.chapters || []).find(c => c.id === cid); if (!ch) return;
+    this._chLoadedId = null;
+    this.setState({ openChapterId: cid, chTitleDraft: ch.title, chPhotos: [...(ch.photos || [])], chClip: ch.clip || '', chCover: ch.cover || '' });
+    this.go('chapterEdit');
+    setTimeout(() => this.updateCounts(), 50);
+  }
+  addChPhotos(ev) {
+    const files = Array.from(ev.target.files || []); ev.target.value = '';
+    files.forEach(f => this.shrinkToUrl(f, 1400, url => this.setState(s => {
+      const cur = s.chPhotos || [];
+      if (cur.length >= 5) return {};
+      return { chPhotos: [...cur, url] };
+    })));
+  }
+  openChapterRead(cid, preview) {
+    this._chReadId = null;
+    this.setState({ openChapterId: cid, chReadPreview: !!preview });
+    this.go('chapterRead');
+  }
+  saveChapter() {
+    const s = this.openStory; if (!s) return;
+    const html = this._chEl ? this._chEl.innerHTML : '';
+    const text = this._chEl ? (this._chEl.innerText || '') : '';
+    const chapters = (s.chapters || []).map(c => c.id === this.state.openChapterId
+      ? { ...c, title: (this.state.chTitleDraft || '').trim() || c.title, html, updatedAt: Date.now(),
+          photos: (this.state.chPhotos || []).slice(0, 5), clip: (this.state.chClip || '').trim(), cover: this.state.chCover || '',
+          chars: text.replace(/\s/g, '').length, words: (text.trim().match(/\S+/g) || []).length } : c);
+    this.patchStory(s.id, { chapters });
+    this.back();
+  }
+  deleteChapter(cid) {
+    const s = this.openStory; if (!s) return;
+    this.patchStory(s.id, { chapters: (s.chapters || []).filter(c => c.id !== cid) });
+  }
+  updateCounts() {
+    const el = this._chEl; if (!el) return;
+    const t = el.innerText || '';
+    this.setState({ chChars: t.replace(/\s/g, '').length, chWords: (t.trim().match(/\S+/g) || []).length });
+  }
+  rt(cmd, val) { return e => { e.preventDefault(); if (this._chEl) this._chEl.focus(); try { document.execCommand(cmd, false, val); } catch (er) {} this.updateCounts(); }; }
+  shrinkToUrl(file, max, cb) {
+    const rd = new FileReader();
+    rd.onload = () => { const im = new Image(); im.onload = () => {
+      const sc = Math.min(1, max / im.width);
+      const c = document.createElement('canvas'); c.width = im.width * sc; c.height = im.height * sc;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      cb(c.toDataURL('image/jpeg', 0.82));
+    }; im.src = rd.result; };
+    rd.readAsDataURL(file);
+  }
+  insertChImage(ev) {
+    const f = (ev.target.files || [])[0]; ev.target.value = '';
+    if (!f) return;
+    if (this._chEl && this._chEl.querySelectorAll('img').length >= 5) { alert('แนบรูปในตอนได้ไม่เกิน 5 รูป'); return; }
+    this.shrinkToUrl(f, 1400, url => { if (this._chEl) { this._chEl.focus();
+      try { document.execCommand('insertHTML', false, '<p><img src="' + url + '"></p><p><br></p>'); } catch (e) {}
+      this.updateCounts(); } });
+  }
+  insertChClip() {
+    const el = this._chEl; if (!el) return;
+    const url = (window.prompt('วางลิงก์คลิป (YouTube / TikTok / Reels)') || '').trim();
+    if (!url) return;
+    el.focus();
+    const yt = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+    let html;
+    if (yt) html = '<p><span class="wtn-embed" contenteditable="false" data-yt="' + yt[1] + '"><span class="wtn-embed-ic">▶</span>คลิป YouTube · แตะดูในหน้าอ่าน</span></p><p><br></p>';
+    else html = '<p><a href="' + this.esc(url) + '" target="_blank">▶ ดูคลิป: ' + this.esc(url.replace(/^https?:\/\//, '').slice(0, 42)) + '</a></p><p><br></p>';
+    try { document.execCommand('insertHTML', false, html); } catch (e) {}
+    this.updateCounts();
+  }
+  setStoryCover(ev) {
+    const f = (ev.target.files || [])[0]; ev.target.value = '';
+    const s = this.openStory; if (!f || !s) return;
+    this.shrinkToUrl(f, 900, url => this.patchStory(s.id, { cover: url }));
+  }
+  setChCover(ev) {
+    const f = (ev.target.files || [])[0]; ev.target.value = '';
+    if (!f) return;
+    this.shrinkToUrl(f, 900, url => this.setState({ chCover: url }));
+  }
+  openPublicChapter(sid, cid) {
+    const s = this.stories.find(x => x.id === sid);
+    if (s) this.patchStory(sid, { views: (s.views || 0) + 1 });
+    this._chReadId = null;
+    this.setState({ openStoryId: sid, openChapterId: cid, chReadPreview: false });
+    this.go('chapterRead');
+  }
+  get likedSet() { try { return JSON.parse(localStorage.getItem('wtn-liked')) || []; } catch (e) { return []; } }
+  isLiked(cid) { return this.likedSet.indexOf(cid) >= 0; }
+  toggleLike(sid, cid) {
+    const s = this.stories.find(x => x.id === sid); if (!s) return;
+    const liked = this.likedSet, i = liked.indexOf(cid);
+    const chapters = (s.chapters || []).map(c => { if (c.id !== cid) return c; let n = c.likes || 0; n = i >= 0 ? Math.max(0, n - 1) : n + 1; return { ...c, likes: n }; });
+    if (i >= 0) liked.splice(i, 1); else liked.push(cid);
+    try { localStorage.setItem('wtn-liked', JSON.stringify(liked)); } catch (e) {}
+    this.patchStory(sid, { chapters });
+  }
+  get allComments() { try { return JSON.parse(localStorage.getItem('wtn-comments')) || {}; } catch (e) { return {}; } }
+  addComment(cid, text) {
+    text = (text || '').trim(); if (!text) return;
+    const all = this.allComments;
+    all[cid] = [...(all[cid] || []), { name: this.profile.name || 'Nim', text, at: Date.now() }];
+    try { localStorage.setItem('wtn-comments', JSON.stringify(all)); } catch (e) {}
+    this.setState({ commentDraft: '' });
+  }
+  shareChapter() {
+    const t = (this.openChapter || {}).title || 'เรื่องเล่า';
+    const url = (location.href.split('#')[0]) + '#' + (this.state.openChapterId || '');
+    try { if (navigator.share) { navigator.share({ title: t, url }); return; } } catch (e) {}
+    try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (e) {}
+    alert('คัดลอกลิงก์ตอน "' + t + '" แล้ว');
+  }
+  esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  defaultDocs() {
+    if (this.state.trip === 'kazakh') return [
+      { id: 'flight', name: 'ตั๋วเครื่องบิน AirAsia', sub: 'กรุงเทพ ⇄ อัลมาตี · e-ticket', kind: 'flight', url: 'uploads/airasia-ticket.pdf', mime: 'application/pdf' },
+      { id: 'tour', name: 'โปรแกรมทัวร์ 8 วัน', sub: 'Private Jeep Tour', kind: 'file', url: '', mime: '' },
+      { id: 'hotel', name: 'ที่พัก / โรงแรม', sub: 'Yurt camp, Glamping, Rancho…', kind: 'file', url: '', mime: '' } ];
+    return [ { id: 'flight', name: 'ตั๋วเครื่องบิน', sub: 'e-ticket', kind: 'flight', url: '', mime: '' } ];
+  }
+  get docs() {
+    try { const all = JSON.parse(localStorage.getItem('wtn-docs')) || {}; if (all[this.state.trip]) return all[this.state.trip]; } catch (e) {}
+    return this.defaultDocs();
+  }
+  saveDocs(list) {
+    try { const all = JSON.parse(localStorage.getItem('wtn-docs')) || {}; all[this.state.trip] = list; localStorage.setItem('wtn-docs', JSON.stringify(all)); }
+    catch (e) { alert('พื้นที่เก็บในเครื่องเต็ม — ลองลบไฟล์เก่าบางส่วน'); }
+    this.forceUpdate();
+  }
+  get openDoc() { return this.docs.find(d => d.id === this.state.openDocId) || null; }
+  openDocument(d) { if (d.kind === 'flight') { this.setState({ openDocId: d.id }); this.go('ticket'); return; } this.setState({ openDocId: d.id }); this.go('docView'); }
+  _readDoc(f, cb) { if (f.type.startsWith('image/')) this.shrinkToUrl(f, 1600, cb); else { const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(f); } }
+  addDocFile(ev) {
+    const f = (ev.target.files || [])[0]; ev.target.value = '';
+    if (!f) return;
+    this._readDoc(f, url => { const list = this.docs.slice(); list.push({ id: 'doc' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), sub: /pdf/i.test(f.type) ? 'PDF' : 'รูปภาพ', kind: 'file', url, mime: f.type }); this.saveDocs(list); });
+  }
+  attachDocFile(ev) {
+    const f = (ev.target.files || [])[0]; ev.target.value = '';
+    const id = this.state.openDocId; if (!f || !id) return;
+    this._readDoc(f, url => this.saveDocs(this.docs.map(d => d.id === id ? { ...d, url, mime: f.type, sub: /pdf/i.test(f.type) ? 'PDF' : 'รูปภาพ' } : d)));
+  }
+  deleteDoc(id) { this.saveDocs(this.docs.filter(d => d.id !== id)); this.back(); }
+  checkinDayCount() {
+    const s = this.openStory; if (!s) return 0;
+    let n = 0;
+    this.days.forEach((d, i) => { if ((this.checkins[s.tripId + ':' + i] || []).length) n++; });
+    return n;
+  }
+  chaptersFromCheckins() {
+    const s = this.openStory; if (!s) return;
+    let chapters = [...(s.chapters || [])];
+    this.days.forEach((d, i) => {
+      const list = this.checkins[s.tripId + ':' + i] || [];
+      if (!list.length) return;
+      let html = ''; let imgs = 0;
+      list.forEach(c => {
+        html += '<h3>' + (c.t ? this.esc(c.t) + ' · ' : '') + this.esc(c.name) + '</h3>';
+        if (c.note) html += '<p>' + this.esc(c.note).replace(/\n/g, '<br>') + '</p>';
+        (c.photos || []).forEach(p => { if (imgs < 5) { html += '<p><img src="' + p + '"></p>'; imgs++; } });
+      });
+      const title = 'วันที่ ' + d.n + (d.city ? ' · ' + d.city : '');
+      const words = (html.replace(/<[^>]*>/g, ' ').trim().match(/\S+/g) || []).length;
+      const gen = 'day' + i;
+      const idx = chapters.findIndex(c => c.gen === gen);
+      if (idx >= 0) chapters[idx] = { ...chapters[idx], title, html, updatedAt: Date.now(), words };
+      else chapters.push({ id: 'ch' + gen + Date.now(), gen, title, html, createdAt: Date.now(), updatedAt: Date.now(), free: true, published: false, words });
+    });
+    this.patchStory(s.id, { chapters });
   }
 
   expCats = ['ที่พัก', 'เดินทาง', 'กิจกรรม', 'อาหาร', 'ช้อป / อื่นๆ'];
@@ -1214,15 +1709,32 @@ class Component extends DCLogic {
     const pillOn = 'background:#c05f39;color:#fff;font:600 12px \'Anuphan\';padding:7px 15px;border-radius:20px;border:none;cursor:pointer';
     const pillOff = 'background:#efe4d3;color:#7c7264;font:600 12px \'Anuphan\';padding:7px 15px;border-radius:20px;border:none;cursor:pointer';
     return {
-      title: sc === 'trip' ? this.tripInfo.title : (this.titles[sc] || 'where to next?'),
+      title: sc === 'trip' ? this.tripInfo.title
+        : (sc === 'chapterEdit' || sc === 'chapterRead') ? ((this.openChapter || {}).title || this.titles[sc])
+        : sc === 'story' ? ((this.openStory || {}).title || 'เรื่องเล่า')
+        : sc === 'docView' ? ((this.openDoc || {}).name || 'เอกสาร')
+        : (this.titles[sc] || 'where to next?'),
       canBack: this.state.history.length > 0 && !this.roots.includes(sc),
       back: () => this.back(),
       sMyplans: sc==='myplans', sCreate: sc==='create', sTrip: sc==='trip', sBudget: sc==='budget',
       sAi: sc==='ai', sSummary: sc==='summary', sFeed: sc==='feed', sStory: sc==='story',
-      sComments: sc==='comments', sDiscover: sc==='discover', sProfile: sc==='profile', sCompose: sc==='compose',
-      sOnboard: sc==='onboard', chrome: sc!=='onboard', sDocs: sc==='docs', sTicket: sc==='ticket',
+      sComments: sc==='comments', sDiscover: sc==='discover', sProfile: sc==='profile',
+      sStoryEdit: sc==='storyEdit', sChapterEdit: sc==='chapterEdit', sChapterRead: sc==='chapterRead',
+      sOnboard: sc==='onboard', chrome: sc!=='onboard', sDocs: sc==='docs', sTicket: sc==='ticket', sDocView: sc==='docView',
       goDocs: () => this.go('docs'),
       goTicket: () => this.go('ticket'),
+      docItems: this.docs.map(d => ({ name: d.name, sub: d.sub || (d.url ? '' : 'ยังไม่ได้แนบไฟล์'),
+        isFlight: d.kind === 'flight', hasFile: !!d.url, on: () => this.openDocument(d) })),
+      addDocFile: e => this.addDocFile(e),
+      viewFlightFile: () => { this.setState({ openDocId: 'flight' }); this.go('docView'); },
+      ...(() => {
+        const d = this.openDoc;
+        if (!d) return { dvName: '', dvNoFile: true, dvHasFile: false, dvIsPdf: false, dvIsImg: false };
+        const isPdf = /pdf/i.test(d.mime || '') || /\.pdf($|\?)/i.test(d.url || '');
+        return { dvName: d.name, dvUrl: d.url || '', dvHasFile: !!d.url, dvNoFile: !d.url,
+          dvIsPdf: !!d.url && isPdf, dvIsImg: !!d.url && !isPdf,
+          attachDocFile: e => this.attachDocFile(e), deleteDocFn: () => this.deleteDoc(d.id) };
+      })(),
       goHome: () => this.setTab('plan'),
       authChoice: this.state.auth === 'choice', authForm: this.state.auth !== 'choice',
       authSignup: this.state.auth === 'signup',
@@ -1350,7 +1862,7 @@ class Component extends DCLogic {
       authFb: () => this.signIn('facebook', 'Nim', 'nim@facebook.com'),
       logout: () => { try { localStorage.removeItem('wtn-auth'); } catch (e) {} this.setState({ screen: 'onboard', history: [], auth: 'choice' }); },
       goCreate: () => this.go('create'),
-      goCompose: () => this.go('compose'),
+      goCompose: () => this.openStoryEdit(null),
       goStory: () => this.go('story'),
       goTrip: () => this.openTrip('yamagata'),
       goTripKz: () => this.openTrip('kazakh'),
@@ -1447,8 +1959,45 @@ class Component extends DCLogic {
       openAdd: () => this.go('addStop'), sAddStop: sc === 'addStop',
       saveStop: () => { const key = this.state.trip + ':' + this.state.day; const arr = (this.state.added[key] || []).concat([{ t: this.state.addTime || '—', kind: this.state.addKind, title: this.state.addTitle || 'กิจกรรมใหม่', note: this.state.addNote || '' }]); this.setState({ added: { ...this.state.added, [key]: arr }, addTitle: '', addTime: '', addNote: '' }); this.back(); },
       nowKicker: nowK, nowTitle: nowT, nowSub: nowS,
-      trips: this.trips, noTrips: this.trips.length === 0, noStories: this.storyData.length === 0,
-      stories: this.storyData.map(s => ({ ...s, on: () => this.go('story') })),
+      trips: this.trips, noTrips: this.trips.length === 0,
+      ...(() => {
+        const strip = h => (h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        const firstImg = h => { const m = (h || '').match(/<img[^>]+src="([^"]+)"/); return m ? m[1] : ''; };
+        const card = s => {
+          s = this.normStory(s);
+          const chs = s.chapters || [];
+          let ex = (s.synopsis || strip((chs[0] || {}).html) || '').slice(0, 96);
+          return {
+            photo: s.cover || 'uploads/20211027_071410292_iOS.jpg',
+            hasCover: !!s.cover, place: s.category || '', title: s.title,
+            excerpt: ex ? (ex + (ex.length >= 96 ? '…' : '')) : 'ยังไม่มีเนื้อหา — แตะเพื่อเริ่มเขียน',
+            draft: !s.published, likes: s.likes || 0, chapCount: chs.length,
+            on: () => this.openStoryRead(s.id) };
+        };
+        const feed = [];
+        this.stories.forEach(st => {
+          st = this.normStory(st);
+          (st.chapters || []).forEach(c => {
+            if (!c.published) return;
+            const img = c.cover || firstImg(c.html) || st.cover || '';
+            const ex = strip(c.html).slice(0, 100);
+            feed.push({ _t: c.updatedAt || st.at || 0,
+              photo: img || 'uploads/20211027_071410292_iOS.jpg', hasCover: !!img,
+              series: st.title, title: c.title,
+              excerpt: ex ? (ex + (ex.length >= 100 ? '…' : '')) : '',
+              likes: c.likes || 0,
+              on: () => this.openPublicChapter(st.id, c.id) });
+          });
+        });
+        feed.sort((a, b) => b._t - a._t);
+        const all = this.stories.slice().sort((a, b) => b.at - a.at);
+        return {
+          feedStories: feed, noFeed: feed.length === 0,
+          myStories: all.map(card), noStories: all.length === 0,
+          storyCount: all.length,
+          composeNew: () => this.openStoryEdit(null),
+        };
+      })(),
       budgetRows: this.budgetRows,
       ...(() => {
         const plan = this.budgetPlan, act = this.actualByCat;
@@ -1568,7 +2117,154 @@ class Component extends DCLogic {
       pStyleStories: this.state.profileTab==='stories' ? pillOn : pillOff,
       pStyleBooks: this.state.profileTab==='books' ? pillOn : pillOff,
       pStyleRecap: this.state.profileTab==='recap' ? pillOn : pillOff,
-      profileStories: this.storyData.map(s => ({ ...s, on: () => this.go('story') })),
+      profileStories: this.stories.slice().sort((a, b) => b.at - a.at).map(s => {
+        s = this.normStory(s);
+        return { photo: s.cover || 'uploads/20211027_071410292_iOS.jpg', place: s.category || '',
+          title: s.title, likes: s.likes || 0, chapCount: (s.chapters || []).length,
+          on: () => this.openStoryRead(s.id) };
+      }),
+      goCompose: () => this.openStoryEdit(null),
+      goDayNote: () => this.openDayChapter(),
+      ...(() => {
+        const fmtD = t => { try { return new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); } catch (e) { return ''; } };
+        const bk = this.tripStoryExisting;
+        if (!bk) return { bookExists: false, bookNo: true, bookChapters: [], startBook: () => this.openStoryEdit(null) };
+        const chs = bk.chapters || [];
+        return {
+          bookExists: true, bookNo: false,
+          bookCover: bk.cover || this.tripInfo.hero || '', bookHasCover: !!(bk.cover || this.tripInfo.hero),
+          bookTitle: bk.title, bookAuthor: bk.author || 'Nim', bookChapCount: chs.length,
+          bookSynopsis: bk.synopsis || '', bookHasSyn: !!(bk.synopsis || '').trim(),
+          bookFinished: !!bk.finished,
+          bookPubCount: chs.filter(c => c.published).length,
+          bookNoChapters: chs.length === 0, bookHasChapters: chs.length > 0,
+          bookPublished: !!bk.published, bookDraft: !bk.published,
+          bookChapters: chs.map((c, i) => ({ n: 'ตอนที่ ' + (i + 1), title: c.title, meta: fmtD(c.updatedAt),
+            words: (c.words || 0) + ' คำ', on: () => this.openChapterRead(c.id, false) })),
+          manageBook: () => this.openStoryEdit(bk.id),
+          startBook: () => this.openStoryEdit(bk.id),
+        };
+      })(),
+      ...(() => {
+        const fmtDT = t => { try { return new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' น.'; } catch (e) { return ''; } };
+        const fmtD = t => { try { return new Date(t).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+        const os = this.openStory, oc = this.openChapter;
+        if (!os) return { hasStory: false, hasOpenStory: false, notOpenStory: true, seChapters: [], oChapters: [], seTags: [] };
+        const chs = os.chapters || [];
+        const chPatch = (cid, p) => this.patchStory(os.id, { chapters: chs.map(c => c.id === cid ? { ...c, ...p } : c) });
+        const me = this.state.storyMetaEdit;
+        const seg = 'display:inline-flex;align-items:center;gap:5px;font:600 11px Anuphan;padding:6px 11px;border-radius:14px;border:none;cursor:pointer;';
+        return {
+          hasStory: true, notOpenStory: false, hasOpenStory: true,
+          sePublished: !!os.published, seFinished: !!os.finished,
+          sewPubTrack: os.published ? 'background:#c05f39' : 'background:#d8ccb8',
+          sewPubKnob: os.published ? 'right:3px' : 'left:3px',
+          sewFinTrack: os.finished ? 'background:#c05f39' : 'background:#d8ccb8',
+          sewFinKnob: os.finished ? 'right:3px' : 'left:3px',
+          sePubText: os.published ? 'เผยแพร่แล้ว' : 'ยังไม่เผยแพร่',
+          seFinText: os.finished ? 'จบแล้ว' : 'ยังไม่จบ',
+          togglePublished: () => this.patchStory(os.id, { published: !os.published }),
+          toggleFinished: () => this.patchStory(os.id, { finished: !os.finished }),
+          sePreview: () => { if (chs.length) this.openChapterRead(chs[0].id, true); else this.openStoryRead(os.id); },
+          seCover: os.cover || '', seHasCover: !!os.cover, seNoCover: !os.cover, setStoryCover: e => this.setStoryCover(e),
+          seMetaEdit: me, seMetaView: !me, seMetaBtnLabel: me ? 'เสร็จ' : 'แก้ไข',
+          toggleStoryMeta: () => {
+            if (this.state.storyMetaEdit) {
+              this.patchStory(os.id, { title: (this.state.smTitle || '').trim() || os.title,
+                category: (this.state.smCategory || '').trim() || os.category,
+                subtitle: this.state.smSubtitle || '', tags: this.state.smTags || [] });
+              this.setState({ storyMetaEdit: false });
+            } else {
+              this.setState({ storyMetaEdit: true, smTitle: os.title, smCategory: os.category,
+                smSubtitle: os.subtitle || '', smTags: [...(os.tags || [])], tagDraft: '' });
+            }
+          },
+          seTitle: os.title, seCategory: os.category, seSubtitle: os.subtitle || '', seAuthor: os.author || 'Nim',
+          smTitle: this.state.smTitle ?? '', smCategory: this.state.smCategory ?? '', smSubtitle: this.state.smSubtitle ?? '',
+          setSmTitle: e => this.setState({ smTitle: e.target.value }),
+          setSmCategory: e => this.setState({ smCategory: e.target.value }),
+          setSmSubtitle: e => this.setState({ smSubtitle: e.target.value }),
+          seViews: os.views || 0, seLikes: os.likes || 0, seChapCount: chs.length,
+          seTags: (me ? (this.state.smTags || []) : (os.tags || [])).map((t, i) => ({ label: t,
+            editable: me, rm: () => this.setState(st => ({ smTags: (st.smTags || []).filter((_, j) => j !== i) })) })),
+          seHasTags: (me ? (this.state.smTags || []).length : (os.tags || []).length) > 0,
+          tagDraft: this.state.tagDraft ?? '', setTagDraft: e => this.setState({ tagDraft: e.target.value }),
+          addTag: () => { const t = (this.state.tagDraft || '').trim(); if (!t) return; this.setState(st => ({ smTags: [...(st.smTags || []), t], tagDraft: '' })); },
+          seSynopsis: os.synopsis || '', seHasSyn: !!(os.synopsis || '').trim(), seNoSyn: !(os.synopsis || '').trim(),
+          seSynAt: os.synopsisAt ? ('แก้ไขเมื่อ ' + fmtD(os.synopsisAt)) : '',
+          synEditing: !!this.state.synEdit, synView: !this.state.synEdit,
+          synDraft: this.state.synDraft ?? '', setSynDraft: e => this.setState({ synDraft: e.target.value }),
+          editSyn: () => this.setState({ synEdit: true, synDraft: os.synopsis || '' }),
+          saveSyn: () => { this.patchStory(os.id, { synopsis: (this.state.synDraft || '').trim(), synopsisAt: Date.now() }); this.setState({ synEdit: false }); },
+          cancelSyn: () => this.setState({ synEdit: false }),
+          seNoChapters: chs.length === 0,
+          seChapters: chs.map((c, i) => ({
+            n: '#' + (i + 1), title: c.title, meta: fmtDT(c.updatedAt), words: (c.words || 0) + ' คำ',
+            free: !!c.free, freeLabel: c.free ? 'ฟรี' : 'พรีเมียม',
+            freeStyle: seg + (c.free ? 'background:#efe4d3;color:#5c5347' : 'background:#f3e2d5;color:#a4482a'),
+            published: !!c.published, pubLabel: c.published ? 'เผยแพร่' : 'ร่าง',
+            pubStyle: seg + (c.published ? 'background:rgba(143,206,155,.2);color:#4e8a5c' : 'background:#efe4d3;color:#7c7264'),
+            pubTrack: c.published ? 'background:#c05f39' : 'background:#d8ccb8', pubKnob: c.published ? 'right:3px' : 'left:3px',
+            on: () => this.openChapterEdit(c.id),
+            toggleFree: () => chPatch(c.id, { free: !c.free }),
+            togglePub: () => chPatch(c.id, { published: !c.published }),
+            del: () => this.deleteChapter(c.id) })),
+          addChapterFn: () => this.addChapter(),
+          seCheckinDays: this.checkinDayCount(),
+          seHasCheckins: this.checkinDayCount() > 0,
+          genFromCheckins: () => this.chaptersFromCheckins(),
+          deleteStory: () => { const l = this.stories.filter(x => x.id !== os.id); this.saveStories(l); this.setState({ openStoryId: null }); this.setTab('stories'); },
+          ceTitle: this.state.chTitleDraft ?? '', setCeTitle: e => this.setState({ chTitleDraft: e.target.value }),
+          chEditorRef: el => { this._chEl = el; if (el && el._loadedId !== this.state.openChapterId) { el.innerHTML = (oc || {}).html || ''; el._loadedId = this.state.openChapterId; setTimeout(() => this.updateCounts(), 0); } },
+          rtUndo: this.rt('undo'), rtRedo: this.rt('redo'), rtBold: this.rt('bold'), rtItalic: this.rt('italic'),
+          rtUnderline: this.rt('underline'), rtStrike: this.rt('strikeThrough'),
+          rtLeft: this.rt('justifyLeft'), rtCenter: this.rt('justifyCenter'), rtRight: this.rt('justifyRight'),
+          rtHead: this.rt('formatBlock', '<h3>'), rtQuote: this.rt('formatBlock', '<blockquote>'),
+          insertChImage: e => this.insertChImage(e), onChInput: () => this.updateCounts(),
+          insertChClip: () => this.insertChClip(),
+          chCover: this.state.chCover || '', chHasCover: !!this.state.chCover, chNoCover: !this.state.chCover,
+          chCoverLabel: this.state.chCover ? 'เปลี่ยนปกตอน' : 'เลือกปกตอน',
+          setChCover: e => this.setChCover(e), clearChCover: () => this.setState({ chCover: '' }),
+          cePublished: !!(oc || {}).published, cePubText: (oc || {}).published ? 'เผยแพร่แล้ว' : 'ยังไม่เผยแพร่',
+          cePubTrack: (oc || {}).published ? 'background:#c05f39' : 'background:#d8ccb8', cePubKnob: (oc || {}).published ? 'right:3px' : 'left:3px',
+          toggleChPublish: () => { if (oc) chPatch(oc.id, { published: !oc.published }); },
+          chPhotos: (this.state.chPhotos || []).map((p, i) => ({ src: p, rm: () => this.setState(st => ({ chPhotos: (st.chPhotos || []).filter((_, j) => j !== i) })) })),
+          chPhotoCount: (this.state.chPhotos || []).length, chCanAddPhoto: (this.state.chPhotos || []).length < 5, chAtMax: (this.state.chPhotos || []).length >= 5,
+          addChPhotos: e => this.addChPhotos(e),
+          chClip: this.state.chClip ?? '', setChClip: e => this.setState({ chClip: e.target.value }),
+          ceChars: this.state.chChars || 0, ceWords: this.state.chWords || 0, ceSavedAt: oc ? fmtDT(oc.updatedAt) : '',
+          saveChapterFn: () => this.saveChapter(),
+          previewChapterFn: () => { if (this._chEl && oc) chPatch(oc.id, { html: this._chEl.innerHTML, photos: (this.state.chPhotos || []).slice(0, 5), clip: (this.state.chClip || '').trim(), cover: this.state.chCover || '' }); this.openChapterRead(this.state.openChapterId, true); },
+          crStoryTitle: os.title, crChapterTitle: (oc || {}).title || '', crAuthor: os.author || 'Nim',
+          crPreview: !!this.state.chReadPreview, crLive: !this.state.chReadPreview,
+          chReaderRef: el => { if (el && el._loadedId !== this.state.openChapterId) { el.innerHTML = (oc || {}).html || '<p style=\"color:#a1927c\">ยังไม่มีเนื้อหาในตอนนี้</p>'; el._loadedId = this.state.openChapterId; el.querySelectorAll('.wtn-embed[data-yt]').forEach(sp => { const id = sp.getAttribute('data-yt'); const w = document.createElement('div'); w.className = 'wtn-embed-yt'; w.innerHTML = '<iframe src=\"https://www.youtube.com/embed/' + id + '\" allowfullscreen></iframe>'; sp.replaceWith(w); }); } },
+          crEditFromRead: () => this.openChapterEdit(this.state.openChapterId),
+          crLikes: (oc || {}).likes || 0, crLiked: this.isLiked(this.state.openChapterId),
+          crLikeFill: this.isLiked(this.state.openChapterId) ? '#c05f39' : 'none',
+          crLikeColor: this.isLiked(this.state.openChapterId) ? '#c05f39' : '#8a7d6f',
+          crLikeToggle: () => this.toggleLike(this.state.openStoryId, this.state.openChapterId),
+          crShare: () => this.shareChapter(),
+          crComments: (this.allComments[this.state.openChapterId] || []).map(c => ({ name: c.name, text: c.text, at: fmtDT(c.at) })),
+          crCommentCount: (this.allComments[this.state.openChapterId] || []).length,
+          crHasComments: (this.allComments[this.state.openChapterId] || []).length > 0,
+          commentDraft: this.state.commentDraft ?? '', setCommentDraft: e => this.setState({ commentDraft: e.target.value }),
+          addCommentFn: () => this.addComment(this.state.openChapterId, this.state.commentDraft),
+          crPhotos: ((oc || {}).photos || []).map(p => ({ src: p })), crHasPhotos: (((oc || {}).photos) || []).length > 0,
+          crYtId: (() => { const m = (((oc || {}).clip) || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : ''; })(),
+          crHasYt: (() => { const m = (((oc || {}).clip) || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/); return !!m; })(),
+          crClipUrl: ((oc || {}).clip) || '', crHasClipLink: (() => { const u = ((oc || {}).clip) || ''; return !!u && !/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/.test(u); })(),
+          oCover: os.cover || '', oHasCover: !!os.cover, oCategory: os.category,
+          oTitle: os.title, oAuthor: os.author || 'Nim', oSubtitle: os.subtitle || '',
+          oDraft: !os.published, oPublished: !!os.published, oFinished: !!os.finished,
+          oSynopsis: os.synopsis || '', oHasSyn: !!(os.synopsis || '').trim(),
+          oLikes: os.likes || 0, oViews: os.views || 0, oChapCount: chs.length, oNoChapters: chs.length === 0,
+          oChapters: chs.map((c, i) => ({ n: 'ตอนที่ ' + (i + 1), title: c.title,
+            meta: fmtD(c.updatedAt), free: !!c.free, premium: !c.free, freeLabel: c.free ? 'ฟรี' : 'พรีเมียม',
+            on: () => this.openChapterRead(c.id, false) })),
+          editOpenStory: () => this.openStoryEdit(os.id),
+          deleteOpenStory: () => { const l = this.stories.filter(x => x.id !== os.id); this.saveStories(l); this.setState({ openStoryId: null }); this.back(); },
+        };
+      })(),
     };
   }
 }
