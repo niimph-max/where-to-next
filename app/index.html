@@ -228,19 +228,25 @@
     html:not(.is-native) .wtn-body .wtn-fab{
       right:max(18px,calc((100vw - 72px)/2 - 342px))!important}
 
-    /* ── หน้าเขียนเรื่องเล่า · สามคอลัมน์ตามแบบร่าง ──
-       รายชื่อตอน 262 | พื้นที่เขียน (ข้อความ 680) | แผงรูป 272
-       สองแผงข้างเรนเดอร์เฉพาะตอน ceDesk = true (โครงมือถือไม่เรนเดอร์เลย คนละสาขากัน) */
+    /* ── หน้าเขียนเรื่องเล่า · แนวสมุดบันทึก (2026.12.05b) ──
+       รายชื่อตอนแบบการ์ด 340 (วัน · ชื่อ · ตัวอย่าง 2 บรรทัด · เวลา/ที่/อากาศ · รูปย่อ) | พื้นที่เขียน 680 กลางจอ
+       แถบเครื่องมือย้ายขึ้นบนแถวเดียว · แผงรูปขวาเลิกแล้ว (รูปแนบเล่มย้ายไปเมนู ⋯) */
     html:not(.is-native) .wtn-screen-write{flex-direction:row!important}
     html:not(.is-native) .wtn-ce-main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
     html:not(.is-native) .wtn-ce-side{
-      flex:none;box-sizing:border-box;background:#fffaf0;height:100%;overflow-y:auto;
-      padding:22px 16px;display:flex;flex-direction:column}
-    html:not(.is-native) .wtn-ce-chaps{width:262px;border-right:1px solid rgba(43,36,32,.10)}
-    html:not(.is-native) .wtn-ce-photos{width:272px;border-left:1px solid rgba(43,36,32,.10)}
+      flex:none;box-sizing:border-box;background:#f6efe4;height:100%;overflow-y:auto;
+      padding:20px 16px;display:flex;flex-direction:column}
+    html:not(.is-native) .wtn-ce-chaps{width:340px;border-right:1px solid rgba(43,36,32,.10)}
     html:not(.is-native) .wtn-ce-main > div{max-width:680px;margin-inline:auto;width:100%}
-    html:not(.is-native) .wtn-ce-main > .wtn-s{max-width:none}
-    html:not(.is-native) .wtn-ce-main .wtn-rte{max-width:680px;margin-inline:auto}
+    html:not(.is-native) .wtn-ce-main > .wtn-s,html:not(.is-native) .wtn-ce-main > .wtn-ce-full{max-width:none}
+    html:not(.is-native) .wtn-ce-main .wtn-rte,html:not(.is-native) .wtn-ce-head{max-width:680px;margin-inline:auto;box-sizing:border-box}
+    html:not(.is-native) .wtn-ce-head{padding-top:40px!important}
+    html:not(.is-native) .wtn-ce-title{font-size:34px!important}
+    html:not(.is-native) .wtn-ce-top{order:-2}
+    html:not(.is-native) .wtn-ce-tools{order:-1;display:flex;align-items:center;border-top:none!important;border-bottom:1px solid rgba(43,36,32,.08)}
+    html:not(.is-native) .wtn-ce-tools > div{flex:1;min-width:0}
+    html:not(.is-native) .wtn-ce-tools > .wtn-ce-fmt{flex:0 1 auto;border-bottom:none!important}
+    html:not(.is-native) .wtn-ce-aa{display:none!important}
 
     /* ── แผนของฉัน · การ์ดทริป 3 คอลัมน์ แทนที่จะซ้อนกันยาว ──
        ของอื่น (แบนเนอร์ · การ์ดใหญ่ · แถบแท็บ · หัวข้อกลุ่ม) กินเต็มแถว
@@ -333,6 +339,17 @@
   .wtn-embed-ic{color:#e9b48a}
   .wtn-read .wtn-embed-yt{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:#1a1613;margin:16px 0}
   .wtn-read .wtn-embed-yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  /* หน้าเขียนเรื่องเล่า (2026.12.05b) — ปุ่มแถบเครื่องมือ · คลิป YouTube ในหน้าเขียนเป็นการ์ดวิดีโอ แตะแล้วเล่น */
+  .wtn-ce-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+  .wtn-ce-ib{min-width:40px;height:40px;border:none;background:transparent;border-radius:10px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0;font:600 15px 'Anuphan';box-sizing:border-box}
+  .wtn-ce-ib:active{background:#efe4d3}
+  .wtn-ce-sep{width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none}
+  .wtn-ce-title::placeholder{color:#c9bfae}
+  .wtn-rte a{color:#a54e2c;text-decoration:underline;text-decoration-color:rgba(165,78,44,.4);text-underline-offset:3px}
+  .wtn-rte .wtn-embed[data-yt]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;aspect-ratio:16/9;box-sizing:border-box;border-radius:12px;margin:14px 0;padding:0;cursor:pointer;font-size:0!important;background:#2b241f!important}
+  .wtn-rte .wtn-embed[data-yt] *{display:none!important}
+  .wtn-rte .wtn-embed[data-yt]::before{content:'\25B6\FE0E';display:flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:#fbf7f0;color:#c05f39;font:400 20px/1 sans-serif;padding-left:4px;box-sizing:border-box}
+  .wtn-rte .wtn-embed[data-yt]::after{content:'คลิป YouTube · แตะเพื่อเล่น';font:500 13px 'Anuphan';color:#efe6d8}
   .wtn-read .wtn-yt-short{aspect-ratio:9/16;max-width:290px;margin:16px auto}
   .wtn-read a{color:#c05f39!important;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
   .wtn-read a:hover{color:#8a3f24!important}
@@ -2104,136 +2121,161 @@
 
       <!-- ========== CHAPTER EDIT ========== -->
       <sc-if value="{{ sChapterEdit }}" hint-placeholder-val="{{ false }}">
-        <div class="wtn-screen wtn-dt wtn-screen-write" style="display:flex;flex-direction:column;height:100%">
+        <div class="wtn-screen wtn-dt wtn-screen-write" style="display:flex;flex-direction:column;height:100%;position:relative;background:#fbf7f0">
           <sc-if value="{{ ceDesk }}" hint-placeholder-val="{{ false }}">
             <aside class="wtn-ce-side wtn-ce-chaps">
-              <div style="font:500 12.5px 'Anuphan';color:#a99e8e">เรื่องเล่า</div>
-              <h2 style="margin:2px 0 14px;font-family:'Chonburi',serif;font-size:18px;font-weight:400;line-height:1.4;color:#2b241f">{{ ceStoryTitle }}</h2>
-              <div style="display:flex;flex-direction:column;gap:4px">
+              <div style="display:flex;align-items:center;gap:10px;padding:2px 4px 14px">
+                <div style="flex:1;min-width:0">
+                  <h2 style="margin:0;font-family:'Chonburi',serif;font-size:18px;font-weight:400;line-height:1.4;color:#2b241f">{{ ceStoryTitle }}</h2>
+                  <div style="font:500 12.5px 'Anuphan';color:#8a7d6f">{{ ceChapCount }} ตอน</div>
+                </div>
+                <button onClick="{{ addChapterFn }}" aria-label="เพิ่มตอน" title="เพิ่มตอน" style="width:40px;height:40px;flex:none;border:none;border-radius:20px;background:#c05f39;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+              </div>
+              <div style="display:flex;flex-direction:column;margin:0 -16px">
                 <sc-for list="{{ ceChapters }}" as="cc" hint-placeholder-count="3">
-                  <button onClick="{{ cc.on }}" style="{{ cc.style }}"><span style="{{ cc.subStyle }}">{{ cc.sub }}</span><br>{{ cc.title }}</button>
+                  <button onClick="{{ cc.on }}" style="{{ cc.style }}">
+                    <span style="width:40px;flex:none;text-align:center;display:block">
+                      <span style="display:block;font:500 11px 'Anuphan';color:#8a7d6f">{{ cc.wd }}</span>
+                      <span style="display:block;font-family:'Chonburi',serif;font-size:22px;line-height:1.25;color:#c05f39">{{ cc.d }}</span>
+                    </span>
+                    <span style="flex:1;min-width:0;display:block">
+                      <span style="display:block;font:600 14.5px/1.4 'Anuphan';color:#2b241f">{{ cc.title }}</span>
+                      <span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:500 13px/1.5 'Anuphan';color:#6b5f52;margin-top:2px">{{ cc.prev }}</span>
+                      <span style="display:block;font:500 12px 'Anuphan';color:#8a7d6f;margin-top:5px">{{ cc.meta }}</span>
+                    </span>
+                    <sc-if value="{{ cc.hasThumb }}" hint-placeholder-val="{{ false }}"><img src="{{ cc.thumb }}" alt="" style="width:58px;height:58px;flex:none;object-fit:cover;border-radius:8px;display:block"></sc-if>
+                  </button>
                 </sc-for>
               </div>
-              <button onClick="{{ addChapterFn }}" style="margin-top:10px;border:1.5px dashed rgba(43,36,32,.22);background:none;border-radius:11px;padding:11px;cursor:pointer;font:500 14px 'Anuphan';color:#8a7d6f;width:100%">+ เพิ่มตอน</button>
-              <div style="margin-top:auto;border-top:1px solid rgba(43,36,32,.09);padding-top:14px">
+              <div style="margin-top:auto;padding-top:14px">
                 <button onClick="{{ seOpenEbook }}" style="width:100%;border:none;background:#2b241f;color:#f6efe2;font:600 14px 'Anuphan';padding:11px;border-radius:11px;cursor:pointer">รวมเป็นอีบุ๊ก</button>
               </div>
             </aside>
           </sc-if>
           <div class="wtn-ce-main">
-          <sc-if value="{{ ceHeadSlim }}" hint-placeholder-val="{{ false }}">
-            <div class="wtn-cehead" style="flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 14px;background:#fffaf0;border-bottom:1px solid rgba(43,36,32,.08)">
-              <button onClick="{{ openCeHead }}" title="แสดงหัวเรื่อง" style="width:34px;height:34px;flex:none;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:10px;color:#8a7d6f;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M6 15l6-6 6 6"></path></svg></button>
-              <span style="flex:1;min-width:0;font:600 14.5px 'Anuphan';color:#5c5347;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ceTitleSlim }}</span>
-              <button onClick="{{ zenAi }}" title="AI เรียบเรียงจากโมเมนต์วันนี้" style="width:36px;height:34px;flex:none;border:1px solid rgba(192,95,57,.3);background:#fbeee6;border-radius:10px;color:#c05f39;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z"></path></svg></button>
-              <button onClick="{{ ceDone }}" style="flex:none;min-height:34px;border:none;background:#2b241f;color:#f6efe2;font:600 14px 'Anuphan';padding:0 13px;border-radius:10px;cursor:pointer">เสร็จ</button>
+            <div class="wtn-ce-top wtn-ce-full" style="flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 16px;border-bottom:1px solid rgba(43,36,32,.08);background:#fbf7f0">
+              <span style="flex:1;min-width:0;font:500 13px 'Anuphan';color:#8a7d6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ ceStatus }}</span>
+              <button onClick="{{ toggleCeMenu }}" aria-label="ตัวเลือกของตอนนี้" title="ปก · เผยแพร่ · ดูตัวอย่าง · รูปแนบเล่ม" class="wtn-ce-ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+              <sc-if value="{{ ceFocusOn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ ceDone }}" style="flex:none;min-height:36px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 14px 'Anuphan';padding:0 13px;border-radius:18px;cursor:pointer">เสร็จ</button></sc-if>
+              <button onClick="{{ saveChapterFn }}" style="flex:none;min-height:36px;border:none;background:#c05f39;color:#fff;font:600 14.5px 'Anuphan';padding:0 16px;border-radius:18px;cursor:pointer">บันทึก</button>
             </div>
-          </sc-if>
-          <sc-if value="{{ ceHeadOpen }}" hint-placeholder-val="{{ true }}">
-          <div style="flex:none;padding:14px 20px 10px">
-            <input value="{{ ceTitle }}" onInput="{{ setCeTitle }}" placeholder="ชื่อตอน" style="width:100%;box-sizing:border-box;border:none;background:transparent;font-family:'Chonburi',serif;font-size:22px;color:#2b241f;outline:none">
-          </div>
-          <div style="flex:none;display:flex;align-items:center;gap:11px;padding:0 20px 10px">
-            <sc-if value="{{ chHasCover }}" hint-placeholder-val="{{ false }}"><span style="position:relative;width:56px;height:56px;flex:none"><img src="{{ chCover }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px;display:block"><button onClick="{{ clearChCover }}" style="position:absolute;top:-6px;right:-6px;width:21px;height:21px;border-radius:50%;border:none;background:#2b241f;color:#f6efe2;font:700 12px 'Anuphan';cursor:pointer;line-height:1">✕</button></span></sc-if>
-            <label style="display:inline-flex;align-items:center;gap:7px;border:1px dashed rgba(43,36,32,.24);border-radius:11px;padding:9px 13px;cursor:pointer;color:#8a7d6f;font:600 14px 'Anuphan'"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M4 18l5-4 4 3 3-2 4 3"></path></svg>{{ chCoverLabel }}<input type="file" accept="image/*" onChange="{{ setChCover }}" style="display:none"></label>
-            <span style="flex:1"></span>
-            <span onClick="{{ toggleChPublish }}" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;flex:none"><span style="font:600 14px 'Anuphan';color:#5c5347">เผยแพร่สู่สาธารณะ</span><span style="width:46px;height:26px;border-radius:15px;position:relative;flex:none;{{ cePubTrack }}"><span style="position:absolute;top:3px;{{ cePubKnob }};width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span></span>
-          </div>
-          </sc-if>
-          <sc-if value="{{ ceHeadOpen }}" hint-placeholder-val="{{ true }}">
-          <div style="flex:none;display:flex;align-items:center;gap:9px;padding:9px 16px;background:#fffaf0;border-bottom:1px solid rgba(43,36,32,.08)">
-            <button onClick="{{ runAiCh }}" style="display:inline-flex;align-items:center;gap:7px;min-height:40px;border:1px solid rgba(192,95,57,.35);background:#fbeee6;color:#c05f39;font:700 14.5px 'Anuphan';padding:0 14px;border-radius:11px;cursor:pointer;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z"/><path d="M18 15l.9 2.4L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.6L18 15z"/></svg>{{ aiChLabel }}</button>
-            <button onClick="{{ toggleAiBrief }}" style="min-height:40px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 13.5px 'Anuphan';padding:0 12px;border-radius:11px;cursor:pointer;flex:none">{{ aiBriefBtn }}</button>
-            <span style="flex:1;min-width:0;font:500 12.5px/1.4 'Anuphan';color:#a99e8e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ aiChSource }}</span>
-          </div>
-          </sc-if>
-          <sc-if value="{{ aiBriefOpen }}" hint-placeholder-val="{{ false }}">
-            <div style="flex:none;padding:11px 16px 13px;background:#fffaf0;border-bottom:1px solid rgba(43,36,32,.08)">
-              <div style="font:600 12.5px 'Anuphan';color:#a99e8e;letter-spacing:.3px;margin-bottom:8px">อยากให้ตอนนี้เน้นอะไร</div>
-              <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px">
-                <sc-for list="{{ aiBriefChips }}" as="cp" hint-placeholder-count="6">
-                  <button onClick="{{ cp.on }}" style="{{ cp.style }}">{{ cp.label }}</button>
-                </sc-for>
+            <sc-if value="{{ ceMenuOpen }}" hint-placeholder-val="{{ false }}">
+              <div class="wtn-ce-full" style="flex:none;max-height:52%;overflow-y:auto;padding:12px 16px 14px;background:#fffaf0;border-bottom:1px solid rgba(43,36,32,.08);display:flex;flex-direction:column;gap:12px">
+                <div style="display:flex;align-items:center;gap:11px;flex-wrap:wrap">
+                  <sc-if value="{{ chHasCover }}" hint-placeholder-val="{{ false }}"><span style="position:relative;width:52px;height:52px;flex:none"><img src="{{ chCover }}" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;display:block"><button onClick="{{ clearChCover }}" aria-label="เอาปกออก" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#2b241f;color:#f6efe2;font:700 12px 'Anuphan';cursor:pointer;line-height:1">✕</button></span></sc-if>
+                  <label style="display:inline-flex;align-items:center;gap:7px;border:1px dashed rgba(43,36,32,.24);border-radius:11px;padding:9px 13px;cursor:pointer;color:#5c5347;font:600 14px 'Anuphan'">{{ chCoverLabel }}<input type="file" accept="image/*" onChange="{{ setChCover }}" style="display:none"></label>
+                  <span style="flex:1"></span>
+                  <button onClick="{{ previewChapterFn }}" style="min-height:40px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 14px 'Anuphan';padding:0 14px;border-radius:11px;cursor:pointer">ดูตัวอย่าง</button>
+                </div>
+                <span onClick="{{ toggleChPublish }}" style="display:flex;align-items:center;gap:8px;cursor:pointer"><span style="flex:1;font:600 14px 'Anuphan';color:#5c5347">เผยแพร่สู่สาธารณะ</span><span style="width:46px;height:26px;border-radius:15px;position:relative;flex:none;{{ cePubTrack }}"><span style="position:absolute;top:3px;{{ cePubKnob }};width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)"></span></span></span>
+                <div>
+                  <div style="font:600 13px 'Anuphan';color:#5c5347">รูปแนบเล่ม EPUB <span style="font-weight:500;color:#a99e8e">{{ chPhotoCount }}/4</span></div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                    <sc-for list="{{ chPhotos }}" as="ph" hint-placeholder-count="0">
+                      <span style="position:relative;width:60px;height:60px;border-radius:9px;overflow:hidden;background:#e6dbc7;display:block">
+                        <img src="{{ ph.src }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+                        <button onClick="{{ ph.rm }}" aria-label="เอารูปออก" style="position:absolute;top:3px;right:3px;width:22px;height:22px;border:none;border-radius:50%;background:rgba(20,16,13,.62);color:#fff;font:700 13px 'Anuphan';cursor:pointer;line-height:1">×</button>
+                      </span>
+                    </sc-for>
+                    <sc-if value="{{ chCanAddPhoto }}" hint-placeholder-val="{{ true }}"><label style="width:60px;height:60px;border:1.5px dashed rgba(43,36,32,.22);border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#8a7d6f;font:500 22px 'Anuphan'">＋<input type="file" accept="image/*" multiple onChange="{{ addChPhotos }}" style="display:none"></label></sc-if>
+                  </div>
+                </div>
+                <div style="font:500 12.5px 'Anuphan';color:#a99e8e">{{ ceChars }} ตัวอักษร · {{ ceWords }} คำ · บันทึกล่าสุด {{ ceSavedAt }}</div>
               </div>
-              <input value="{{ aiBriefText }}" onInput="{{ setAiBriefText }}" placeholder="สั่งเพิ่มเอง เช่น เล่าถึงคนขับรถให้เยอะหน่อย" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:11px;padding:9px 12px;font:500 14.5px 'Anuphan';color:#2b241f;outline:none">
+            </sc-if>
+            <sc-if value="{{ ceAiBar }}" hint-placeholder-val="{{ false }}">
+              <div class="wtn-ce-full" style="flex:none;display:flex;align-items:center;gap:9px;padding:9px 16px;background:#fffaf0;border-bottom:1px solid rgba(43,36,32,.08)">
+                <button onClick="{{ runAiCh }}" style="display:inline-flex;align-items:center;gap:7px;min-height:40px;border:1px solid rgba(192,95,57,.35);background:#fbeee6;color:#c05f39;font:700 14.5px 'Anuphan';padding:0 14px;border-radius:11px;cursor:pointer;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z"/></svg>{{ aiChLabel }}</button>
+                <button onClick="{{ toggleAiBrief }}" style="min-height:40px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 13.5px 'Anuphan';padding:0 12px;border-radius:11px;cursor:pointer;flex:none">{{ aiBriefBtn }}</button>
+                <span style="flex:1;min-width:0;font:500 12.5px/1.4 'Anuphan';color:#a99e8e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ aiChSource }}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ aiBriefOpen }}" hint-placeholder-val="{{ false }}">
+              <div class="wtn-ce-full" style="flex:none;padding:11px 16px 13px;background:#fffaf0;border-bottom:1px solid rgba(43,36,32,.08)">
+                <div style="font:600 12.5px 'Anuphan';color:#a99e8e;letter-spacing:.3px;margin-bottom:8px">อยากให้ตอนนี้เน้นอะไร</div>
+                <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px">
+                  <sc-for list="{{ aiBriefChips }}" as="cp" hint-placeholder-count="6">
+                    <button onClick="{{ cp.on }}" style="{{ cp.style }}">{{ cp.label }}</button>
+                  </sc-for>
+                </div>
+                <input value="{{ aiBriefText }}" onInput="{{ setAiBriefText }}" placeholder="สั่งเพิ่มเอง เช่น เล่าถึงคนขับรถให้เยอะหน่อย" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:11px;padding:9px 12px;font:500 14.5px 'Anuphan';color:#2b241f;outline:none">
+              </div>
+            </sc-if>
+            <sc-if value="{{ aiChOpen }}" hint-placeholder-val="{{ false }}">
+              <div class="wtn-ce-full" style="flex:none;max-height:46%;overflow-y:auto;padding:13px 16px;background:#f7f0e3;border-bottom:1px solid rgba(43,36,32,.1)">
+                <sc-if value="{{ aiChBusy }}" hint-placeholder-val="{{ false }}"><div style="font:600 14.5px 'Anuphan';color:#8a7d6f">กำลังเรียบเรียงจากโมเมนต์ของวันนี้…</div></sc-if>
+                <sc-if value="{{ aiChHasErr }}" hint-placeholder-val="{{ false }}"><div style="font:600 14px/1.6 'Anuphan';color:#b4553a">{{ aiChErr }}</div></sc-if>
+                <sc-if value="{{ aiChHasText }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:500 16px/1.75 'IBM Plex Sans Thai Looped','Sarabun',sans-serif;color:#2f2a24;white-space:pre-wrap;text-wrap:pretty">{{ aiChText }}</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+                    <button onClick="{{ aiChReplace }}" style="flex:1;min-width:120px;min-height:44px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">ใส่แทนเนื้อหา</button>
+                    <button onClick="{{ aiChAppend }}" style="flex:1;min-width:110px;min-height:44px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">ต่อท้าย</button>
+                    <button onClick="{{ runAiCh }}" style="min-height:44px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer;padding:0 14px">เขียนใหม่</button>
+                  </div>
+                </sc-if>
+                <div style="text-align:center;margin-top:9px"><button onClick="{{ closeAiCh }}" style="border:none;background:transparent;color:#a99e8e;font:600 13.5px 'Anuphan';cursor:pointer;padding:4px 10px">ปิด</button></div>
+              </div>
+            </sc-if>
+            <div class="wtn-s" style="flex:1;overflow-y:auto">
+              <div class="wtn-ce-head" style="padding:20px 22px 0">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="font-family:'Chonburi',serif;font-size:34px;line-height:1;color:#c05f39;flex:none">{{ ceMetaD }}</span>
+                  <span style="flex:1;min-width:0;font:500 13px/1.4 'Anuphan';color:#6b5f52">{{ ceMetaL1 }}<br>{{ ceMetaL2 }}</span>
+                  <sc-if value="{{ ceHasWx }}" hint-placeholder-val="{{ false }}"><span style="flex:none;display:flex;align-items:center;gap:5px;font:500 13px 'Anuphan';color:#6b5f52"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"></path></svg>{{ ceWx }}</span></sc-if>
+                </div>
+                <input class="wtn-ce-title" value="{{ ceTitle }}" onInput="{{ setCeTitle }}" placeholder="ชื่อตอน" aria-label="ชื่อตอน" style="display:block;width:100%;box-sizing:border-box;border:none;background:transparent;font-family:'Chonburi',serif;font-size:26px;line-height:1.35;color:#2b241f;outline:none;padding:0;margin:16px 0 0">
+              </div>
+              <div ref="{{ chEditorRef }}" contenteditable="true" onInput="{{ onChInput }}" onPaste="{{ onChPaste }}" onClick="{{ onChClick }}" onFocus="{{ onChFocus }}" onBlur="{{ onChBlur }}" class="wtn-rte" data-ph="เริ่มเขียนเรื่องราวของวันนี้…" style="min-height:calc(100% - 140px);padding:10px 22px 55vh;color:#2f2a24;outline:none"></div>
             </div>
-          </sc-if>
-          <sc-if value="{{ aiChOpen }}" hint-placeholder-val="{{ false }}">
-            <div style="flex:none;max-height:46%;overflow-y:auto;padding:13px 16px;background:#f7f0e3;border-bottom:1px solid rgba(43,36,32,.1)">
-              <sc-if value="{{ aiChBusy }}" hint-placeholder-val="{{ false }}"><div style="font:600 14.5px 'Anuphan';color:#8a7d6f">กำลังเรียบเรียงจากโมเมนต์ของวันนี้…</div></sc-if>
-              <sc-if value="{{ aiChHasErr }}" hint-placeholder-val="{{ false }}"><div style="font:600 14px/1.6 'Anuphan';color:#b4553a">{{ aiChErr }}</div></sc-if>
-              <sc-if value="{{ aiChHasText }}" hint-placeholder-val="{{ false }}">
-                <div style="font:500 16px/1.75 'IBM Plex Sans Thai Looped','Sarabun',sans-serif;color:#2f2a24;white-space:pre-wrap;text-wrap:pretty">{{ aiChText }}</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-                  <button onClick="{{ aiChReplace }}" style="flex:1;min-width:120px;min-height:44px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">ใส่แทนเนื้อหา</button>
-                  <button onClick="{{ aiChAppend }}" style="flex:1;min-width:110px;min-height:44px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">ต่อท้าย</button>
-                  <button onClick="{{ runAiCh }}" style="min-height:44px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer;padding:0 14px">เขียนใหม่</button>
+            <div class="wtn-ce-tools wtn-ce-full" style="flex:none;border-top:1px solid rgba(43,36,32,.1);background:#fffdf9">
+              <sc-if value="{{ ceFmtShow }}" hint-placeholder-val="{{ false }}">
+                <div class="wtn-ce-fmt" style="display:flex;align-items:center;gap:1px;overflow-x:auto;padding:5px 10px;border-bottom:1px solid rgba(43,36,32,.07)">
+                  <button onMouseDown="{{ rtBold }}" aria-label="ตัวหนา" class="wtn-ce-ib" style="font-weight:700;font-size:17px;color:#2b241f">B</button>
+                  <button onMouseDown="{{ rtItalic }}" aria-label="ตัวเอียง" class="wtn-ce-ib" style="font-style:italic;color:#2b241f">I</button>
+                  <button onMouseDown="{{ rtUnderline }}" aria-label="ขีดเส้นใต้" class="wtn-ce-ib" style="text-decoration:underline;color:#2b241f">U</button>
+                  <button onMouseDown="{{ rtStrike }}" aria-label="ขีดฆ่า" class="wtn-ce-ib" style="text-decoration:line-through;color:#2b241f">S</button>
+                  <span class="wtn-ce-sep"></span>
+                  <button onMouseDown="{{ rtHead }}" class="wtn-ce-ib" style="padding:0 7px;color:#2b241f">หัวข้อ</button>
+                  <button onMouseDown="{{ rtSubHead }}" class="wtn-ce-ib" style="padding:0 7px;font-size:13.5px">ย่อย</button>
+                  <button onMouseDown="{{ rtPara }}" class="wtn-ce-ib" style="padding:0 7px;font-size:13.5px;font-weight:500">ปกติ</button>
+                  <button onMouseDown="{{ rtQuote }}" aria-label="ยกข้อความ" class="wtn-ce-ib"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 7H4v6h3l-1 4h2l1-4V7zm9 0h-3v6h3l-1 4h2l1-4V7z"></path></svg></button>
+                  <button onMouseDown="{{ rtOL }}" aria-label="รายการตัวเลข" class="wtn-ce-ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"></path><path d="M4 5.5l1-.5v3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 15.5a1 1 0 1 1 1.5.9L4 18.5h2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+                  <button onMouseDown="{{ rtUL }}" aria-label="รายการจุด" class="wtn-ce-ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></svg></button>
+                  <button onMouseDown="{{ rtHR }}" aria-label="เส้นคั่น" class="wtn-ce-ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 12h16"></path><circle cx="12" cy="7" r=".9" fill="currentColor" stroke="none"></circle><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"></circle></svg></button>
+                  <span class="wtn-ce-sep"></span>
+                  <button onMouseDown="{{ rtLeft }}" aria-label="ชิดซ้าย" class="wtn-ce-ib"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"></path></svg></button>
+                  <button onMouseDown="{{ rtCenter }}" aria-label="กึ่งกลาง" class="wtn-ce-ib"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 6h16M7 12h10M6 18h12"></path></svg></button>
+                  <button onMouseDown="{{ rtRight }}" aria-label="ชิดขวา" class="wtn-ce-ib"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 6h16M10 12h10M7 18h13"></path></svg></button>
+                  <span class="wtn-ce-sep"></span>
+                  <sc-if value="{{ pastePlainOn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ togglePastePlain }}" title="วางแล้วใช้ตัวหนังสือของแอป (กดเพื่อปิด)" class="wtn-ce-ib" style="background:#f0e2d2;color:#a54e2c;font-size:13px;font-weight:700">Aa</button></sc-if>
+                  <sc-if value="{{ pastePlainOff }}" hint-placeholder-val="{{ false }}"><button onClick="{{ togglePastePlain }}" title="วางแล้วเก็บรูปแบบเดิมไว้ (กดเพื่อเปิดใช้ตัวหนังสือของแอป)" class="wtn-ce-ib" style="color:#b3a897;font-size:13px;font-weight:700">Aa</button></sc-if>
+                  <button onClick="{{ cleanChFormat }}" title="ล้างรูปแบบที่ติดมาจากการวาง" aria-label="ล้างรูปแบบ" class="wtn-ce-ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h11"></path><path d="M9 7l-2 12"></path><path d="M13 7l-1 6"></path><path d="M15 15l6 6M21 15l-6 6"></path></svg></button>
                 </div>
               </sc-if>
-              <div style="text-align:center;margin-top:9px"><button onClick="{{ closeAiCh }}" style="border:none;background:transparent;color:#a99e8e;font:600 13.5px 'Anuphan';cursor:pointer;padding:4px 10px">ปิด</button></div>
+              <div style="display:flex;align-items:center;gap:2px;padding:5px 10px">
+                <sc-if value="{{ kbDoneShow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ kbDone }}" aria-label="ปิดแป้นพิมพ์" class="wtn-ce-ib" style="color:#8a7d6f"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button></sc-if>
+                <button onMouseDown="{{ toggleCeFmt }}" aria-label="รูปแบบตัวอักษร" title="รูปแบบตัวอักษร" class="wtn-ce-ib wtn-ce-aa" style="{{ ceFmtBtnStyle }}">Aa</button>
+                <label onMouseDown="{{ saveChSelFn }}" aria-label="แทรกรูป" title="แทรกรูป" class="wtn-ce-ib" style="position:relative"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="1.6"></circle><path d="M21 16l-5-5-8 8"></path></svg><input type="file" accept="image/*" ref="{{ multiRef }}" onChange="{{ insertChImage }}" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px"></label>
+                <button onMouseDown="{{ insertChLink }}" aria-label="แทรกลิงก์" title="แทรกลิงก์" class="wtn-ce-ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg></button>
+                <button onMouseDown="{{ insertChClip }}" aria-label="แทรกคลิป YouTube" title="แทรกคลิป YouTube" class="wtn-ce-ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"></rect><path d="M10 9.5v5l4-2.5z"></path></svg></button>
+                <button onClick="{{ toggleCeAi }}" aria-label="AI เรียบเรียงจากโมเมนต์" title="AI เรียบเรียงจากโมเมนต์" class="wtn-ce-ib" style="{{ ceAiBtnStyle }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2z"/><path d="M18 15l.9 2.4L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.6L18 15z"/></svg></button>
+                <span style="flex:1"></span>
+                <button onMouseDown="{{ rtUndo }}" aria-label="ย้อนกลับ" class="wtn-ce-ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M9 7L4 12l5 5"></path><path d="M4 12h11a5 5 0 0 1 0 10h-3"></path></svg></button>
+                <button onMouseDown="{{ rtRedo }}" aria-label="ทำซ้ำ" class="wtn-ce-ib"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M15 7l5 5-5 5"></path><path d="M20 12H9a5 5 0 0 0 0 10h3"></path></svg></button>
+              </div>
             </div>
-          </sc-if>
-          <div class="wtn-s" style="flex:1;overflow-y:auto">
-            <div ref="{{ chEditorRef }}" contenteditable="true" onInput="{{ onChInput }}" onPaste="{{ onChPaste }}" onClick="{{ onChClick }}" onFocus="{{ onChFocus }}" onBlur="{{ onChBlur }}" class="wtn-rte" data-ph="เริ่มเขียนเรื่องราวของวันนี้…  แทรกรูป/คลิปตรงไหนก็ได้จากไอคอนบนแถบเครื่องมือ" style="min-height:calc(100% - 40px);padding:18px 22px 55vh;color:#2f2a24;outline:none"></div>
           </div>
-          <div class="wtn-s" style="flex:none;display:flex;align-items:center;gap:1px;overflow-x:auto;padding:7px 12px;border-top:1px solid rgba(43,36,32,.1);background:#fffaf0">
-            <button onMouseDown="{{ rtUndo }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 7L4 12l5 5"></path><path d="M4 12h11a5 5 0 0 1 0 10h-3"></path></svg></button>
-            <button onMouseDown="{{ rtRedo }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 7l5 5-5 5"></path><path d="M20 12H9a5 5 0 0 0 0 10h3"></path></svg></button>
-            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
-            <sc-if value="{{ kbDoneShow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ kbDone }}" aria-label="ปิดแป้นพิมพ์" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#8a7d6f;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button><span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span></sc-if>
-            <button onMouseDown="{{ rtBold }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:700 17px 'Anuphan';cursor:pointer;flex:none">B</button>
-            <button onMouseDown="{{ rtItalic }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:italic 600 15px 'Anuphan';cursor:pointer;flex:none">I</button>
-            <button onMouseDown="{{ rtUnderline }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:600 17px 'Anuphan';text-decoration:underline;cursor:pointer;flex:none">U</button>
-            <button onMouseDown="{{ rtStrike }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:600 17px 'Anuphan';text-decoration:line-through;cursor:pointer;flex:none">S</button>
-            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
-            <button onMouseDown="{{ rtHead }}" title="หัวข้อ" style="min-width:44px;height:34px;border:none;background:transparent;border-radius:8px;color:#2b241f;font:700 15px 'Anuphan';cursor:pointer;flex:none">หัวข้อ</button>
-            <button onMouseDown="{{ rtSubHead }}" title="หัวข้อย่อย" style="min-width:40px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;font:700 13px 'Anuphan';cursor:pointer;flex:none">ย่อย</button>
-            <button onMouseDown="{{ rtPara }}" title="ตัวหนังสือปกติ" style="min-width:40px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;font:500 13px 'Anuphan';cursor:pointer;flex:none">ปกติ</button>
-            <button onMouseDown="{{ rtQuote }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7H4v6h3l-1 4h2l1-4V7zm9 0h-3v6h3l-1 4h2l1-4V7z"></path></svg></button>
-            <button onMouseDown="{{ rtOL }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 6h10M10 12h10M10 18h10"></path><path d="M4 5.5l1-.5v3" stroke-linecap="round" stroke-linejoin="round"></path><path d="M4 15.5a1 1 0 1 1 1.5.9L4 18.5h2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
-            <button onMouseDown="{{ rtUL }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 6h11M9 12h11M9 18h11"></path><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"></circle><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"></circle></svg></button>
-            <button onMouseDown="{{ rtHR }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 12h16"></path><circle cx="12" cy="7" r=".9" fill="currentColor" stroke="none"></circle><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"></circle></svg></button>
-            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
-            <button onMouseDown="{{ rtLeft }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M4 12h10M4 18h13"></path></svg></button>
-            <button onMouseDown="{{ rtCenter }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M7 12h10M6 18h12"></path></svg></button>
-            <button onMouseDown="{{ rtRight }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 6h16M10 12h10M7 18h13"></path></svg></button>
-            <span style="width:1px;height:20px;background:rgba(43,36,32,.14);margin:0 4px;flex:none"></span>
-            <label onMouseDown="{{ saveChSelFn }}" style="position:relative;min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2"></circle><path d="M4 18l5-4 4 3 3-2 4 3"></path></svg><input type="file" accept="image/*" ref="{{ multiRef }}" onChange="{{ insertChImage }}" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px"></label>
-            <button onMouseDown="{{ insertChClip }}" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M10 9.5v5l4-2.5z"></path></svg></button>
-            <sc-if value="{{ pastePlainOn }}" hint-placeholder-val="{{ true }}"><button onClick="{{ togglePastePlain }}" title="วางแล้วใช้ตัวหนังสือของแอป (กดเพื่อปิด)" style="min-width:38px;height:34px;border:none;background:#f0e2d2;border-radius:8px;color:#a54e2c;font:700 13px 'Anuphan';cursor:pointer;flex:none">Aa</button></sc-if>
-            <sc-if value="{{ pastePlainOff }}" hint-placeholder-val="{{ false }}"><button onClick="{{ togglePastePlain }}" title="วางแล้วเก็บรูปแบบเดิมไว้ (กดเพื่อเปิดใช้ตัวหนังสือของแอป)" style="min-width:38px;height:34px;border:none;background:transparent;border-radius:8px;color:#b3a897;font:700 13px 'Anuphan';cursor:pointer;flex:none">Aa</button></sc-if>
-            <button onClick="{{ cleanChFormat }}" title="ล้างรูปแบบที่ติดมาจากการวาง" style="min-width:34px;height:34px;border:none;background:transparent;border-radius:8px;color:#5c5347;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h11"></path><path d="M9 7l-2 12"></path><path d="M13 7l-1 6"></path><path d="M15 15l6 6M21 15l-6 6"></path></svg></button>
-          </div>
-          <div style="flex:none;display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid rgba(43,36,32,.1);background:#f6efe2">
-            <div style="flex:1;min-width:0"><div style="font:500 13px 'Anuphan';color:#8a7d6f">{{ ceChars }} ตัวอักษร · {{ ceWords }} คำ</div><div style="font:500 12px 'Anuphan';color:#b3a897">{{ ceSavedAt }}</div></div>
-            <button onClick="{{ previewChapterFn }}" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 14.5px 'Anuphan';padding:10px 14px;border-radius:12px;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>ดูตัวอย่าง</button>
-            <button onClick="{{ saveChapterFn }}" style="border:none;background:#c05f39;color:#fff;font:600 15.5px 'Anuphan';padding:10px 20px;border-radius:12px;cursor:pointer">บันทึก</button>
-          </div>
-          </div>
-          <sc-if value="{{ ceDesk }}" hint-placeholder-val="{{ false }}">
-            <aside class="wtn-ce-side wtn-ce-photos">
-              <div style="display:flex;align-items:baseline;gap:8px">
-                <h2 style="margin:0;font:700 15px 'Anuphan';color:#2b241f">รูปของตอนนี้</h2>
-                <span style="font:500 12.5px 'Anuphan';color:#a99e8e">{{ chPhotoCount }} ใบ</span>
+          <sc-if value="{{ ceYtOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;inset:0;z-index:60;background:rgba(20,16,13,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;box-sizing:border-box">
+              <div style="position:relative;width:100%;max-width:860px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000">
+                <iframe src="{{ ceYtSrc }}" title="คลิป YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen="allowfullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
               </div>
-              <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px">
-                <sc-for list="{{ chPhotos }}" as="ph" hint-placeholder-count="2">
-                  <div style="position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:#e6dbc7">
-                    <img src="{{ ph.src }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
-                    <button onClick="{{ ph.rm }}" title="เอารูปออก" style="position:absolute;top:5px;right:5px;width:22px;height:22px;border:none;border-radius:50%;background:rgba(20,16,13,.62);color:#fff;font:700 13px 'Anuphan';cursor:pointer;line-height:1">×</button>
-                  </div>
-                </sc-for>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+                <a href="{{ ceYtUrl }}" target="_blank" rel="noopener noreferrer" style="min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:12px;background:#fff;color:#2b241f;font:600 14.5px 'Anuphan';text-decoration:none">เปิดใน YouTube</a>
+                <button onClick="{{ ceYtRemove }}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#f6efe2;font:600 14.5px 'Anuphan';cursor:pointer">เอาคลิปออก</button>
+                <button onClick="{{ ceYtClose }}" style="min-height:44px;padding:0 18px;border-radius:12px;border:none;background:#c05f39;color:#fff;font:600 14.5px 'Anuphan';cursor:pointer">ปิด</button>
               </div>
-              <div style="font:500 12.5px/1.7 'Anuphan';color:#8a7d6f;margin-top:12px">รูปที่แนบไว้จะติดไปในไฟล์ EPUB ด้วย · ใส่ได้สูงสุด 4 ใบ</div>
-              <sc-if value="{{ chCanAddPhoto }}" hint-placeholder-val="{{ true }}">
-                <label style="margin-top:10px;display:block;border:1px solid rgba(43,36,32,.16);font:500 14px 'Anuphan';color:#5c5347;padding:11px;border-radius:11px;cursor:pointer;text-align:center">＋ อัปรูปจากเครื่อง<input type="file" accept="image/*" multiple onChange="{{ addChPhotos }}" style="display:none"></label>
-              </sc-if>
-              <div style="margin-top:auto;border-top:1px solid rgba(43,36,32,.09);padding-top:14px">
-                <div style="font:500 12.5px 'Anuphan';color:#a99e8e;margin-bottom:6px">ตอนนี้ยาว</div>
-                <div style="font-family:'Chonburi',serif;font-size:22px;color:#2b241f">{{ ceWords }} คำ</div>
-                <div style="font:500 12.5px 'Anuphan';color:#a99e8e;margin-top:8px">{{ ceSavedAt }}</div>
-              </div>
-            </aside>
+            </div>
           </sc-if>
         </div>
       </sc-if>
@@ -7566,7 +7608,7 @@ class Component extends DCLogic {
     }
     this._chWait = null;
     this._chLoadedId = null;
-    this.setState({ openChapterId: cid, chTitleDraft: ch.title, chPhotos: [...(ch.photos || [])], chClip: ch.clip || '', chCover: ch.cover || '' });
+    this.setState({ openChapterId: cid, chTitleDraft: ch.title, chPhotos: [...(ch.photos || [])], chClip: ch.clip || '', chCover: ch.cover || '', ceMenuOpen: false, ceAiBar: false, ceYt: null });
     this.go('chapterEdit');
     setTimeout(() => this.updateCounts(), 50);
   }
@@ -7976,6 +8018,8 @@ class Component extends DCLogic {
     return w.innerHTML;
   }
   onChClick(e) {
+    const yt = e.target && e.target.closest ? e.target.closest('.wtn-embed[data-yt]') : null;
+    if (yt && this._chEl && this._chEl.contains(yt)) { this._ceYtEl = yt; try { this._chEl.blur(); } catch (er) {} this.setState({ ceYt: yt.getAttribute('data-yt'), ceFocus: false, ceHeadPin: false }); return; }   // ปิดโหมดเขียนก่อน — ไม่งั้นหัวแอปเด้งกลับตอนกดปุ่ม ปุ่มเลื่อนหนีนิ้ว
     const img = e.target && e.target.tagName === 'IMG' ? e.target : null;
     if (!img || !this._chEl) return;
     let fig = img.closest('figure');
@@ -8065,12 +8109,12 @@ class Component extends DCLogic {
   insertChClip() {
     const el = this._chEl; if (!el) return;
     this.saveChSel();
-    const url = (window.prompt('วางลิงก์คลิป (YouTube / TikTok / Reels)') || '').trim();
+    const url = (window.prompt('วางลิงก์คลิป YouTube (หรือ TikTok / Reels)') || '').trim();
     if (!url) { this._chSel = null; return; }
     this.restoreChSel();
     const yt = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
     let html;
-    if (yt) html = '<p><span class="wtn-embed" contenteditable="false" data-yt="' + yt[1] + '"><span class="wtn-embed-ic">▶</span>คลิป YouTube · แตะดูในหน้าอ่าน</span></p><p><br></p>';
+    if (yt) html = '<p><span class="wtn-embed" contenteditable="false" data-yt="' + yt[1] + '"><span class="wtn-embed-ic">▶</span>คลิป YouTube</span></p><p><br></p>';
     else html = '<p><a href="' + this.esc(url) + '" target="_blank">▶ ดูคลิป: ' + this.esc(url.replace(/^https?:\/\//, '').slice(0, 42)) + '</a></p><p><br></p>';
     try { document.execCommand('insertHTML', false, html); } catch (e) {}
     this._chSel = null;
@@ -9267,6 +9311,84 @@ class Component extends DCLogic {
     return n;
   }
   tripRecById(id) { return this.userTrips.find(x => x.id === id) || (id === 'kazakh' ? this.kzSeed() : {}); }
+  // หัวบันทึกแบบสมุด: วันที่ · วันที่เท่าไหร่ของทริป · ที่ · อากาศ (จากโมเมนต์ของวันนั้น) + ตัวอย่างข้อความ/รูปย่อสำหรับรายชื่อตอน
+  // แคชตาม _lsGen — พิมพ์ในหน้าเขียนไม่ได้เขียน localStorage จึงไม่คำนวณใหม่ทุกตัวอักษร
+  _ceMetaFor(s) {
+    if (!s || !s.id) return {};
+    return this._lsCache('ceMeta:' + s.id, () => {
+      const tid = s.tripId || '';
+      const t = tid ? this.tripRecById(tid) : {};
+      const days = tid ? this.baseDaysFor(tid) : [];
+      const st = t.start ? new Date(t.start + 'T00:00:00') : null;
+      const byDay = {};
+      this.moments.forEach(m => { if (m && m.at) { const k = this.dkey(m.at); (byDay[k] || (byDay[k] = [])).push(m); } });
+      const LC = this.LC;
+      const fWd = this._dtf(LC, { weekday: 'short' }), fWdL = this._dtf(LC, { weekday: 'long' }),
+        fMy = this._dtf(LC, { month: 'short', year: 'numeric' }), fT = this._dtf(LC, { hour: '2-digit', minute: '2-digit' });
+      const out = {};
+      (s.chapters || []).forEach(c => {
+        const g = /^day(\d+)$/.exec(c.gen || ''); let i = g ? Number(g[1]) : null;
+        if (i == null) { const mm = /วันที่\s*(\d+)/.exec(c.title || ''); if (mm) i = Number(mm[1]) - 1; }
+        let date = null, dayLbl = '', place = '', wx = '', time = '';
+        if (i != null && st && !isNaN(st)) date = new Date(st.getTime() + i * 86400000);
+        if (i != null && tid) {
+          const d = days[i] || {};
+          dayLbl = 'วันที่ ' + (d.n || (i + 1));
+          if (d.city && String(d.city).indexOf('ยังไม่') !== 0) place = String(d.city);
+        }
+        if (date) {
+          const ms = (byDay[this.dkey(date.getTime())] || []).slice().sort((a, b) => (a.at || 0) - (b.at || 0));
+          if (!place) { const p = ms.find(m => m.place); if (p) place = String(p.place).split(' · ')[0]; }
+          const w = ms.filter(m => m.wx && m.wx.t != null);
+          if (w.length) {
+            const noon = date.getTime() + 13 * 3600000;
+            w.sort((a, b) => Math.abs(a.at - noon) - Math.abs(b.at - noon));
+            wx = Math.round(Number(w[0].wx.t)) + '° ' + this.wxLabel(w[0].wx.code);
+          }
+          if (ms.length) time = fT.format(new Date(ms[0].at));
+        }
+        const real = !!date;
+        if (!date) { const ts = c.createdAt || c.updatedAt; if (ts > 946684800000) date = new Date(ts); }
+        const html = String(c.html || '');
+        const prev = html.replace(/<(style|script)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+          .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+          .replace(/\s+/g, ' ').trim().slice(0, 160);
+        const im = /<img[^>]+src="([^"]+)"/i.exec(html);
+        let thumb = c.cover || (im ? im[1] : '') || ((c.photos || [])[0] || '');
+        if (/^idb:/.test(thumb)) thumb = '';
+        const ok = date && !isNaN(date);
+        out[c.id] = {
+          d: ok ? String(date.getDate()) : '', wd: ok ? fWd.format(date) : '',
+          l1: ok ? fWdL.format(date) + ' · ' + fMy.format(date) : '',
+          l2: [dayLbl, place].filter(Boolean).join(' · ') || (real ? '' : (s.title || '')),
+          wx, prev, thumb,
+          meta: [time, place, wx].filter(Boolean).join(' · ') || (ok && !real ? fMy.format(date) : '')
+        };
+      });
+      return out;
+    });
+  }
+  insertChLink() {
+    const el = this._chEl; if (!el) return;
+    this.saveChSel();
+    const r = this._chSel;
+    const picked = r && !r.collapsed ? r.toString().trim() : '';
+    let url = (window.prompt(picked ? 'ใส่ลิงก์ให้ข้อความ “' + picked.slice(0, 40) + '”' : 'วางลิงก์ (เว็บไซต์ · แผนที่ · YouTube)') || '').trim();
+    if (!url) { this._chSel = null; return; }
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = 'https://' + url.replace(/^\/+/, '');
+    if (!/^(https?|mailto|tel):/i.test(url)) { this.showToast('ลิงก์ต้องขึ้นต้นด้วย http หรือ https'); this._chSel = null; return; }
+    const y = this.ytInfo(url);
+    this.restoreChSel();
+    let html;
+    if (y && !picked) html = '<p><span class="wtn-embed" contenteditable="false" data-yt="' + y.id + '"><span class="wtn-embed-ic">▶</span>คลิป YouTube</span></p><p><br></p>';
+    else {
+      const label = picked || url.replace(/^https?:\/\//, '').replace(/\/$/, '').slice(0, 60);
+      html = '<a href="' + this.esc(url) + '" target="_blank" rel="noopener noreferrer">' + this.esc(label) + '</a>' + (picked ? '' : '&nbsp;');
+    }
+    try { document.execCommand('insertHTML', false, html); } catch (e) {}
+    this._chSel = null;
+    this.updateCounts();
+  }
   chapterDayIndex() {
     const oc = this.openChapter; if (!oc) return null;
     const g = /^day(\d+)$/.exec(oc.gen || '');
@@ -14992,7 +15114,8 @@ class Component extends DCLogic {
     const pillOff = 'background:#efe4d3;color:#7c7264;font:600 14px \'Anuphan\';padding:7px 15px;border-radius:20px;border:none;cursor:pointer';
     return {
       title: sc === 'trip' ? this.tripInfo.title
-        : (sc === 'chapterEdit' || sc === 'chapterRead') ? ((this.openChapter || {}).title || this.titles[sc])
+        : sc === 'chapterEdit' ? ((this.openStory || {}).title || this.titles[sc])   // ชื่อตอนอยู่ในหน้าเขียนแล้ว — หัวแอปบอกชื่อเรื่องแทน ไม่ซ้ำกัน
+        : sc === 'chapterRead' ? ((this.openChapter || {}).title || this.titles[sc])
         : sc === 'story' ? ((this.openStory || {}).title || 'เรื่องเล่า')
         : sc === 'docView' ? ((this.openDoc || {}).name || 'เอกสาร')
         : (this.titles[sc] || 'Vela'),
@@ -15218,7 +15341,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.05a',
+      appVersion: '2026.12.05b',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17353,7 +17476,7 @@ class Component extends DCLogic {
           aiChAppend: () => this.applyAiCh('append'),
           closeAiCh: () => this.setState({ aiChOpen: false, aiChErr: '' }),
           ceTitle: this.state.chTitleDraft ?? '', setCeTitle: e => this.setState({ chTitleDraft: e.target.value }),
-          chEditorRef: el => { this._chEl = el; if (el && el._loadedId !== this.state.openChapterId) { el.innerHTML = (oc || {}).html || ''; el._loadedId = this.state.openChapterId; setTimeout(() => this.updateCounts(), 0); } },
+          chEditorRef: el => { this._chEl = el; if (el && el._loadedId !== this.state.openChapterId) { el.innerHTML = (oc || {}).html || ''; el._loadedId = this.state.openChapterId; if (el.parentElement) el.parentElement.scrollTop = 0; setTimeout(() => this.updateCounts(), 0); } },
           rtUndo: this.rt('undo'), rtRedo: this.rt('redo'), rtBold: this.rt('bold'), rtItalic: this.rt('italic'),
           rtUnderline: this.rt('underline'), rtStrike: this.rt('strikeThrough'),
           rtLeft: this.rt('justifyLeft'), rtCenter: this.rt('justifyCenter'), rtRight: this.rt('justifyRight'),
@@ -17391,15 +17514,42 @@ class Component extends DCLogic {
           addChPhotos: e => this.addChPhotos(e),
           ceDesk: !!this.state.isDesktop,
           ceStoryTitle: os.title || 'เรื่องเล่า',
-          ceChapters: (os.chapters || []).map((c, i) => {
-            const on = c.id === this.state.openChapterId;
-            return { title: c.title || ('ตอนที่ ' + (i + 1)), sub: 'ตอนที่ ' + (i + 1),
-              subStyle: 'font:500 12.5px \'Anuphan\';color:' + (on ? '#8a7d6f' : '#a99e8e'),
-              style: 'display:block;width:100%;text-align:left;border:none;cursor:pointer;padding:11px 12px;border-radius:11px;line-height:1.5;'
-                + 'font:' + (on ? '600' : '500') + ' 14.5px \'Anuphan\';'
-                + (on ? 'background:#f1e3cd;color:#2b241f' : 'background:transparent;color:#5c5347'),
-              on: () => this.openChapterEdit(c.id) };
-          }),
+          ceChapCount: (os.chapters || []).length,
+          ceChapters: (() => {
+            const meta = this._ceMetaFor(os);
+            return (os.chapters || []).map((c, i) => {
+              const on = c.id === this.state.openChapterId, m = meta[c.id] || {};
+              return { title: c.title || ('ตอนที่ ' + (i + 1)), d: m.d || String(i + 1), wd: m.wd || 'ตอน',
+                prev: m.prev || '', meta: m.meta || '', thumb: m.thumb || '', hasThumb: !!m.thumb,
+                style: 'display:flex;gap:12px;width:100%;text-align:left;border:none;cursor:pointer;padding:14px 16px;align-items:flex-start;'
+                  + 'border-bottom:1px solid rgba(43,36,32,.08);font-family:inherit;' + (on ? 'background:#fffdf9;box-shadow:inset 3px 0 0 #c05f39' : 'background:transparent'),
+                on: () => { if (!on) this.openChapterEdit(c.id); } };
+            });
+          })(),
+          ...(() => {
+            const m = (oc && this._ceMetaFor(os)[oc.id]) || {};
+            return { ceMetaD: m.d || '', ceMetaL1: m.l1 || '', ceMetaL2: m.l2 || '', ceWx: m.wx || '', ceHasWx: !!m.wx };
+          })(),
+          ceStatus: (this.state.chWords || 0) + ' คำ' + (oc && oc.updatedAt ? ' · บันทึกล่าสุด ' + fmtDT(oc.updatedAt) : ''),
+          ceMenuOpen: !!this.state.ceMenuOpen,
+          toggleCeMenu: () => this.setState(st => ({ ceMenuOpen: !st.ceMenuOpen })),
+          ceFocusOn: !!this.state.ceFocus,
+          ceAiBar: !!this.state.ceAiBar,
+          toggleCeAi: () => this.setState(st => ({ ceAiBar: !st.ceAiBar, aiBriefOpen: st.ceAiBar ? false : st.aiBriefOpen })),
+          ceAiBtnStyle: this.state.ceAiBar ? 'color:#c05f39;background:#fbeee6' : 'color:#c05f39',
+          ceFmtShow: !!(this.state.isDesktop || this.state.ceFmt),
+          toggleCeFmt: e => { if (e && e.preventDefault) e.preventDefault(); this.setState(st => ({ ceFmt: !st.ceFmt })); },
+          ceFmtBtnStyle: this.state.ceFmt ? 'background:#efe4d3;color:#2b241f' : '',
+          insertChLink: e => { if (e && e.preventDefault) e.preventDefault(); this.insertChLink(); },
+          ceYtOpen: !!this.state.ceYt,
+          ceYtSrc: this.state.ceYt ? this.ytSrc(this.state.ceYt) + (this.ytSrc(this.state.ceYt).indexOf('?') >= 0 ? '&' : '?') + 'autoplay=1' : '',
+          ceYtUrl: this.state.ceYt ? 'https://www.youtube.com/watch?v=' + encodeURIComponent(this.state.ceYt) : '',
+          ceYtClose: () => { this._ceYtEl = null; this.setState({ ceYt: null }); },
+          ceYtRemove: () => {
+            const el = this._ceYtEl; this._ceYtEl = null;
+            if (el && this._chEl && this._chEl.contains(el)) { const p = el.parentElement; el.remove(); if (p && p !== this._chEl && p.tagName === 'P' && !p.textContent.trim() && !p.querySelector('img')) p.remove(); this.updateCounts(); }
+            this.setState({ ceYt: null });
+          },
           chClip: this.state.chClip ?? '', setChClip: e => this.setState({ chClip: e.target.value }),
           ceChars: this.state.chChars || 0, ceWords: this.state.chWords || 0, ceSavedAt: oc ? fmtDT(oc.updatedAt) : '',
           saveChapterFn: () => this.saveChapter(),
