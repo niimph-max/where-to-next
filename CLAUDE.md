@@ -827,6 +827,10 @@ Codemagic ตอบ (ticket #22003, David): *เครื่องของ Xcod
 **ไม่ใช่ความผิดของ `codemagic.yaml`** (#50 ใช้ไฟล์ชุดเดิมของ #49 ก็ค้าง) · ถ้าเจออีก: ปล่อยคิวไว้ อย่ายกเลิกสั่งใหม่บ่อย (ได้ท้ายคิวทุกครั้ง)
 เครื่อง M4 คิวน่าจะว่างกว่า แต่นาทีฟรีใช้ได้เฉพาะ M2 — ต้องเปิดจ่ายเงิน (ให้เจ้าของตัดสินใจ)
 
+⚠ **บิลด์ล้มที่ขั้น signing files ด้วย `403: A required agreement is missing or has expired` (5 ธ.ค. 69)**
+Apple ออกข้อตกลงฉบับใหม่ → API ถูกบล็อกจนกว่าจะกดยอมรับ · **ไม่ใช่โค้ด ไม่ใช่ Codemagic**
+แก้: App Store Connect → Business (หรือ developer.apple.com/account) กดยอมรับ แล้วกด Start new build ใหม่ · หน้า Apps ไม่ขึ้นแบนเนอร์เรื่องนี้
+
 ⚠ **`VELA_VERSION` ต้องขยับทุกครั้งที่ส่งรอบใหม่หลังตัวเก่าถูกปล่อยไปแล้ว**
 ถ้าใช้เลขเดิม Apple จะตอบกลับตอน publish ว่า *"Invalid Pre-Release Train. The train version 'x.y.z' is closed for new build submissions"* (iris-code 90186)
 บิลด์ ipa สำเร็จแต่ publish ล้ม — เสียเวลาไปหนึ่งรอบเต็ม
