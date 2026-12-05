@@ -155,6 +155,9 @@
           (กัน iPad จอใหญ่ในแอป native ไม่ให้กลายเป็นกรอบลอยกลางจอ)
      ⚠ transform บน .wtn-body จงใจใส่ ทำให้ลูกที่เป็น position:fixed
        (แถบเมนูล่าง · toast · ชีตเด้งขึ้น) ยึดกับกรอบแทนขอบจอ ถ้าเอาออกของพวกนี้จะหลุดไปติดขอบจอ */
+  /* ฟอร์มโมเมนต์: บนมือถือสองกล่องนี้ไม่มีตัวตน (ลูกเรียงในการ์ดเหมือนเดิม) · จอคอมดูชั้นเสริมข้างล่าง */
+  .wtn-ci-main,.wtn-ci-side{display:contents}
+  .wtn-ci-drop-hint{display:none}
   @media (min-width:900px){
     :root{--wtn-map-w:clamp(360px,36vw,620px)}
     html:not(.is-native), html:not(.is-native) body{height:100%!important;overflow:hidden!important}
@@ -261,6 +264,25 @@
     /* ปุ่มลอยต้องหลบแผนที่ ไม่งั้นไปนั่งทับอยู่บนแผนที่ */
     html:not(.is-native) .wtn-body:has(.wtn-map-side) .wtn-fab{
       right:calc(var(--wtn-map-w) + 18px)!important}
+
+    /* ── ฟอร์มบันทึกโมเมนต์ · สองคอลัมน์ (29 ต.ค. 69) ──
+       ซ้าย = ช่องเขียน · ขวา = รูป (ลากไฟล์มาวางได้) + ลงที่ไหน + ปุ่มบันทึก
+       มือถือ: .wtn-ci-main / .wtn-ci-side เป็น display:contents = ลำดับและหน้าตาเหมือนเดิมทุกอย่าง */
+    html:not(.is-native) .wtn-ciform{
+      display:grid!important;grid-template-columns:minmax(0,1fr) 340px;gap:0 22px!important;
+      max-width:1100px;margin-inline:auto;padding:22px!important;align-items:start}
+    html:not(.is-native) .wtn-ci-main,
+    html:not(.is-native) .wtn-ci-side{display:flex;flex-direction:column;gap:9px;min-width:0}
+    html:not(.is-native) .wtn-ci-side{position:sticky;top:0;border-left:1px solid rgba(43,36,32,.08);padding-left:22px}
+    html:not(.is-native) .wtn-ci-drop-hint{display:block;font:600 13px 'Anuphan';color:#8a7d6f}
+    html:not(.is-native) .wtn-ci-side.drag{outline:2px dashed #c05f39;outline-offset:6px;border-radius:12px}
+    html:not(.is-native) .wtn-ci-phs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+    html:not(.is-native) .wtn-ci-phs > *{width:auto!important;height:auto!important;aspect-ratio:1}
+    html:not(.is-native) .wtn-ci-phs > * img{width:100%!important;height:100%!important}
+    html:not(.is-native) .wtn-ci-phs > label{grid-column:1 / -1;aspect-ratio:auto;height:110px!important;width:100%!important}
+    html:not(.is-native) .wtn-ci-side > div[style*="border-top"]{border-top:none!important;padding-top:4px!important}
+    html:not(.is-native) .wtn-ci-side button[style*="min-width:140px"],
+    html:not(.is-native) .wtn-ci-side button[style*="min-width: 140px"]{flex:1 1 100%!important}
 
     /* ── ลิงก์แชร์/ทดลองอ่าน · คอลัมน์อ่าน 760px ตัวหนังสือ 20px ตามแบบร่าง ── */
     html:not(.is-native) .wtn-screen-read > div{max-width:760px!important;padding:44px 28px 64px!important}
@@ -553,7 +575,7 @@
         <div class="wtn-screen" style="padding:18px 20px 34px">
           <div style="font-family:'Chonburi',serif;font-size:23px;color:#2b241f;margin-bottom:6px">ติดต่อเรา</div>
           <div style="font:500 14px/1.65 'Anuphan';color:#8a7d6f;margin-bottom:14px">เจอปัญหา อยากได้ฟีเจอร์ หรือเรื่องการจ่ายเงิน — เขียนมาได้เลย เราตอบกลับทางอีเมลภายใน 1–2 วัน</div>
-          <a href="https://www.facebook.com/ourvela" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:11px;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:13px 14px;margin-bottom:18px;text-decoration:none">
+          <a href="https://www.facebook.com/vela.diaries/" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:11px;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:13px 14px;margin-bottom:18px;text-decoration:none">
             <span style="width:36px;height:36px;border-radius:10px;background:#f6efe2;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="#c05f39"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.19 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.5-3.91 3.77-3.91 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.78-1.63 1.57v1.89h2.78l-.44 2.91h-2.34V22c4.78-.75 8.44-4.92 8.44-9.94z"></path></svg></span>
             <span style="flex:1;min-width:0"><span style="display:block;font:600 15px 'Anuphan';color:#2b241f">เพจ Facebook ของ Vela</span><span style="display:block;font:500 12.5px 'Anuphan';color:#8a7d6f">ข่าวฟีเจอร์ใหม่ ทริกการใช้งาน และทักแชทได้</span></span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9b79b" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>
@@ -1019,7 +1041,11 @@
           <sc-if value="{{ hasAiAnswer }}" hint-placeholder-val="{{ false }}">
             <div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.18);border-radius:16px;padding:15px">
               <div style="display:flex;align-items:center;gap:7px;margin-bottom:9px"><svg width="15" height="15" viewBox="0 0 24 24" fill="#c05f39"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg><span style="font:600 15px 'Anuphan';color:#c05f39">{{ aiLastQ }}</span></div>
-              <p style="font:500 16px/1.75 'Anuphan';color:#413931;margin:0;white-space:pre-wrap">{{ aiAnswer }}</p>
+              <p style="font:500 16px/1.75 'Anuphan';color:#413931;margin:0;white-space:pre-wrap;-webkit-user-select:text;user-select:text">{{ aiAnswer }}</p>
+              <div style="display:flex;gap:8px;margin-top:13px;flex-wrap:wrap">
+                <button onClick="{{ aiCopy }}" style="flex:1;min-width:120px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#2b241f;font:600 14.5px 'Anuphan';border-radius:12px;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 012-2h9"></path></svg>คัดลอก</button>
+                <sc-if value="{{ aiCanSaveNote }}" hint-placeholder-val="{{ true }}"><button onClick="{{ aiSaveNote }}" style="flex:1;min-width:150px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;border:none;background:#c05f39;color:#fff;font:600 14.5px 'Anuphan';border-radius:12px;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"></path><path d="M14 3v6h6"></path></svg>เก็บเป็นโน้ตในทริป</button></sc-if>
+              </div>
             </div>
           </sc-if>
           <sc-if value="{{ notConnected }}" hint-placeholder-val="{{ false }}"><div style="background:#fff4ec;border:1px solid rgba(192,95,57,.22);border-radius:14px;padding:13px 15px;margin-top:4px"><div style="font:500 14.5px/1.6 'Anuphan';color:#8a7d6f;text-wrap:pretty">{{ aiPremiumMsg }}</div><button onClick="{{ goPremium }}" style="margin-top:10px;min-height:42px;padding:0 16px;border:none;border-radius:12px;background:#c05f39;color:#fff;font:600 14px 'Anuphan';cursor:pointer">ดูแพ็กพรีเมียม</button></div></sc-if>
@@ -1071,7 +1097,8 @@
       <!-- ========== MAP ========== -->
       <sc-if value="{{ sMap }}" hint-placeholder-val="{{ false }}">
         <div class="wtn-screen">
-          <div style="position:relative;height:280px;background:#e8dfc9">
+          <!-- isolation: ปุ่ม/ชั้นของ Leaflet (z 400–1000) ต้องอยู่ในกล่องนี้ ไม่งั้นทะลุขึ้นมาทับฟอร์มบันทึกโมเมนต์ (z 40) -->
+          <div style="position:relative;height:280px;background:#e8dfc9;isolation:isolate">
             <div ref="{{ mapRef }}" style="position:absolute;inset:0"></div>
             <button onClick="{{ recenterMe }}" aria-label="ตำแหน่งของฉัน" style="position:absolute;bottom:14px;right:14px;z-index:500;width:44px;height:44px;border-radius:50%;border:none;background:#fff;box-shadow:0 3px 10px rgba(43,36,32,.35);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2e78d2" stroke-width="1.9"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke-linecap="round"></path></svg></button>
           </div>
@@ -1089,7 +1116,7 @@
               <sc-for list="{{ ciList }}" as="ci" hint-placeholder-count="2">
                 <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:13px 14px">
                   <div style="display:flex;align-items:center;gap:9px"><span style="background:#efe4d3;color:#c05f39;font:700 13px 'Anuphan';padding:4px 10px;border-radius:12px;flex:none">{{ ci.t }}</span><div style="flex:1;min-width:0;font:600 16px 'Anuphan';color:#2b241f">{{ ci.name }}</div><button onClick="{{ ci.edit }}" style="border:none;background:transparent;color:#c05f39;font:600 13.5px 'Anuphan';cursor:pointer;padding:6px">แก้ไข</button><button onClick="{{ ci.del }}" style="border:none;background:transparent;color:#b7a992;font:600 13.5px 'Anuphan';cursor:pointer;padding:6px">ลบ</button></div>
-                  <sc-if value="{{ ci.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font:500 16.5px/1.7 'IBM Plex Sans Thai Looped','Anuphan',sans-serif;color:#4a4239;margin-top:8px;text-wrap:pretty">{{ ci.note }}</div></sc-if>
+                  <sc-if value="{{ ci.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font:500 16.5px/1.7 'IBM Plex Sans Thai Looped','Anuphan',sans-serif;color:#4a4239;margin-top:8px;text-wrap:pretty;white-space:pre-line">{{ ci.note }}</div></sc-if>
                   <sc-if value="{{ ci.hasPhotos }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:7px;overflow-x:auto;margin-top:9px;scrollbar-width:none"><sc-for list="{{ ci.photos }}" as="ph" hint-placeholder-count="2"><span onClick="{{ ph.on }}" style="{{ ph.wrapStyle }}"><img src="{{ ph.src }}" alt="" style="{{ ph.imgStyle }}"><span style="{{ ph.sprStyle }}"></span><span style="{{ ph.badgeStyle }}">▶</span></span></sc-for></div></sc-if>
                   <sc-if value="{{ ci.clipShowCard }}" hint-placeholder-val="{{ false }}">
                     <div onClick="{{ ci.clipOpen }}" style="margin-top:10px;border-radius:14px;overflow:hidden;background:#2b241f;cursor:pointer">
@@ -1225,6 +1252,10 @@
           </sc-if>
           <!-- ถ่ายคลิป: AI ร่างสคริปต์ทั้งวัน (พรีเมียม) -->
           <div style="height:1px;background:rgba(43,36,32,.1);margin:22px 0 18px"></div>
+          <!-- คำสั่งเพิ่มเติมถึง AI — ใช้ร่วมกันทั้งสองปุ่มด้านล่าง -->
+          <div style="font:600 15px 'Anuphan';color:#2b241f;margin-bottom:4px">สั่ง AI เพิ่มเติม · {{ aiDayLabel }} <span style="font:500 13px 'Anuphan';color:#a99e8e">(ไม่บังคับ · ใช้กับทั้งสองปุ่มด้านล่าง · จำแยกรายวัน)</span></div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 10px"><sc-for list="{{ clipExtraChips }}" as="xc" hint-placeholder-count="6"><button onClick="{{ xc.on }}" style="{{ xc.style }}">{{ xc.label }}</button></sc-for></div>
+          <textarea value="{{ clipExtra }}" onInput="{{ setClipExtra }}" rows="3" placeholder="เช่น อยากได้โทนตลก · เน้นอาหาร · ใส่ประวัติปราสาทให้มากหน่อย" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:12px;padding:10px 12px;font:500 15px/1.6 'Anuphan';color:#2f2a24;outline:none;resize:vertical;margin-bottom:18px"></textarea>
           <div style="font:600 17px 'Anuphan';color:#2b241f;margin-bottom:4px">ถ่ายคลิปวันนี้</div>
           <div style="font:500 14.5px/1.5 'Anuphan';color:#8a7d6f;margin-bottom:12px">AI อ่านแผน "{{ aiDayLabel }}" แล้วร่างเป็นฉาก — บทพูดหน้ากล้อง · ช็อตที่ต้องได้ · ข้อควรระวัง ใส่ลงแผนแล้วติ๊กช็อตระหว่างถ่ายได้</div>
           <button onClick="{{ genClipScript }}" style="width:100%;border:none;background:#2b241f;color:#fff;font:600 16px 'Anuphan';padding:14px;border-radius:13px;cursor:pointer;margin-bottom:14px">{{ clipBtnLabel }}</button>
@@ -1243,6 +1274,34 @@
               <button onClick="{{ addClipScenes }}" style="flex:2;min-height:48px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:13px;cursor:pointer">ใส่ลงแผนวันนี้</button>
             </div>
             <div style="font:500 13px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin-top:10px">แต่ละฉากจะเป็นกิจกรรมประเภท "ถ่ายคลิป" แก้หรือลบทีละฉากได้ตามปกติ</div>
+          </sc-if>
+          <!-- ตัดต่อ: AI ร่างโครงคลิปจากโมเมนต์ (พรีเมียม) -->
+          <div style="height:1px;background:rgba(43,36,32,.1);margin:22px 0 18px"></div>
+          <div style="font:600 17px 'Anuphan';color:#2b241f;margin-bottom:4px">ตัดต่อคลิปวันนี้</div>
+          <div style="font:500 14.5px/1.5 'Anuphan';color:#8a7d6f;margin-bottom:12px">สำหรับตอนนั่งตัดคลิป — AI อ่านโมเมนต์ที่บันทึกไว้ใน "{{ aiDayLabel }}" ({{ editMomentCount }} โมเมนต์) แล้วเรียงเป็นฉาก พร้อมบทพากย์และฟุตเทจที่ควรหามาใส่ · ใช้ได้แม้ไม่มีแผน</div>
+          <button onClick="{{ genEditScript }}" style="width:100%;border:none;background:#2b241f;color:#fff;font:600 16px 'Anuphan';padding:14px;border-radius:13px;cursor:pointer;margin-bottom:14px">{{ editBtnLabel }}</button>
+          <sc-if value="{{ editBusy }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;padding:26px;font:500 15px 'Anuphan';color:#a1927c">✂️ AI กำลังเรียงฉากจากโมเมนต์…</div></sc-if>
+          <sc-if value="{{ editErr }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(192,86,58,.1);border:1px solid rgba(192,86,58,.25);border-radius:14px;padding:13px 15px;font:500 14.5px/1.5 'Anuphan';color:#b3402a;margin-bottom:12px">{{ editErr }}</div></sc-if>
+          <sc-if value="{{ hasEditPlan }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ editTrunc }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(192,86,58,.1);border-radius:12px;padding:10px 13px;font:500 14px/1.5 'Anuphan';color:#b3402a;margin-bottom:10px">⚠ AI ตอบไม่จบ โครงอาจขาดฉากท้ายๆ — กดร่างใหม่ได้</div></sc-if>
+            <div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.18);border-radius:15px;padding:13px 14px;margin-bottom:10px;user-select:text;-webkit-user-select:text">
+              <div style="font:600 13px 'Anuphan';color:#c05f39;margin-bottom:2px">จากโมเมนต์ {{ editFromN }} รายการ</div>
+              <div style="font:600 17px 'Anuphan';color:#2b241f">{{ editTitle }}</div>
+              <sc-if value="{{ editHasHook }}" hint-placeholder-val="{{ false }}"><div style="font:500 14.5px/1.55 'Anuphan';color:#6f6558;margin-top:6px"><b style="color:#413931">เปิดคลิป:</b> {{ editHook }}</div></sc-if>
+            </div>
+            <sc-for list="{{ editScenes }}" as="es" hint-placeholder-count="0">
+              <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:15px;padding:13px 14px;margin-bottom:10px;user-select:text;-webkit-user-select:text">
+                <div style="display:flex;gap:8px;align-items:baseline"><span style="font:600 13px 'Anuphan';color:#c05f39;flex:none">ฉาก {{ es.n }}</span><span style="font:600 16px 'Anuphan';color:#2b241f">{{ es.title }}</span><span style="font:500 13px 'Anuphan';color:#a99e8e;margin-left:auto;flex:none">{{ es.time }}</span></div>
+                <div style="font:500 14.5px/1.55 'Anuphan';color:#6f6558;margin-top:3px"><sc-for list="{{ es.blocks }}" as="nb" hint-placeholder-count="0"><div style="{{ nb.style }}"><sc-if value="{{ nb.bullet }}" hint-placeholder-val="{{ false }}"><span style="flex:none;color:#c05f39;font-weight:700">•</span></sc-if><span style="flex:1;min-width:0;text-wrap:pretty">{{ nb.text }}</span></div></sc-for></div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ editHasEnding }}" hint-placeholder-val="{{ false }}"><div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.18);border-radius:15px;padding:12px 14px;margin-bottom:10px;font:500 14.5px/1.55 'Anuphan';color:#6f6558;user-select:text;-webkit-user-select:text"><b style="color:#413931">ปิดคลิป:</b> {{ editEnding }}</div></sc-if>
+            <div style="display:flex;gap:10px;margin-top:4px">
+              <button onClick="{{ dropEditPlan }}" style="flex:1;min-height:48px;border:1px solid rgba(43,36,32,.18);background:#fff;color:#5c5347;font:600 15px 'Anuphan';border-radius:13px;cursor:pointer">ทิ้ง</button>
+              <button onClick="{{ copyEditPlan }}" style="flex:1;min-height:48px;border:1px solid rgba(43,36,32,.18);background:#fff;color:#2b241f;font:600 15px 'Anuphan';border-radius:13px;cursor:pointer">คัดลอก</button>
+              <button onClick="{{ saveEditPlanNote }}" style="flex:2;min-height:48px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:13px;cursor:pointer">เก็บเป็นโน้ตในทริป</button>
+            </div>
+            <div style="font:500 13px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin-top:10px">"เกร็ดสถานที่" AI เสริมให้เอง อาจคลาดเคลื่อน ตรวจก่อนใช้ · ไม่ลงแผนรายวัน เก็บไว้ใน "ตั๋ว & เอกสาร" ของทริปนี้</div>
           </sc-if>
         </div>
       </sc-if>
@@ -2437,6 +2496,7 @@
             <sc-if value="{{ profHasLink }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:7px;margin-top:9px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.9" style="flex:none"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg><a href="{{ profLinkHref }}" target="_blank" style="font:600 14.5px 'Anuphan';color:#c05f39;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ profLink }}</a></div></sc-if>
             <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}"><div style="margin-top:11px"><button onClick="{{ goAdmin }}" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,32,.2);background:#fff;color:#2b241f;font:600 13px 'Anuphan';padding:7px 13px;border-radius:20px;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="14" width="3" height="3"/></svg>แดชบอร์ดแอดมิน</button></div></sc-if>
             <sc-if value="{{ isPremium }}" hint-placeholder-val="{{ false }}"><div style="margin-top:11px"><span style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#c05f39,#8a3f24);color:#fff;font:700 12.5px 'Anuphan';padding:5px 12px;border-radius:14px"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 6.9L22 9l-6 4.6L18 22l-6-4-6 4 2-8.4L2 9l7.6-.1z"/></svg>พรีเมียม</span></div></sc-if>
+            <sc-if value="{{ meDotShow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goSettings }}" style="display:block;width:100%;text-align:left;margin-top:12px;padding:11px 13px;min-height:44px;background:#fff4ec;border:1px solid rgba(192,95,57,.35);border-radius:12px;cursor:pointer;font:600 14px/1.5 'Anuphan';color:#b3563a;text-wrap:pretty">⚠ {{ meDotTitle }}<span style="display:block;font:500 12.5px/1.5 'Anuphan';color:#8a7d6f">ข้อมูลยังอยู่ในเครื่องนี้ครบ · แตะเพื่อดู/ซิงก์ใหม่</span></button></sc-if>
             <div style="display:flex;gap:22px;margin-top:14px;padding:14px 0;border-top:1px solid rgba(43,36,32,.08);border-bottom:1px solid rgba(43,36,32,.08)"><div><span style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f">{{ profTripCount }}</span> <span style="font:500 14px 'Anuphan';color:#8a7d6f">ทริป</span></div><div><span style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f">{{ profStoryCount }}</span> <span style="font:500 14px 'Anuphan';color:#8a7d6f">เรื่องเล่า</span></div><div><span style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f">{{ profMomentCount }}</span> <span style="font:500 14px 'Anuphan';color:#8a7d6f">โมเมนต์</span></div></div>
           </div>
           <div style="padding:16px 20px 0">
@@ -2764,6 +2824,13 @@
                 <button onClick="{{ syncNow }}" style="width:100%;min-height:46px;border:none;background:#2b241f;color:#f6efe2;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer;margin-bottom:8px">{{ syncNowLabel }}</button>
                 <button onClick="{{ forceRestore }}" style="width:100%;min-height:46px;border:1px solid rgba(192,95,57,.4);background:#fff;color:#c05f39;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer;margin-bottom:11px">{{ forceRestoreLabel }}</button>
               </sc-if>
+              <sc-if value="{{ syncWarnShow }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:12px 13px;background:#fff4ec;border:1px solid rgba(192,95,57,.3);border-radius:12px;margin-bottom:11px">
+                  <div style="font:600 14.5px/1.5 'Anuphan';color:#2b241f;margin-bottom:4px;text-wrap:pretty">⚠ {{ syncWarnText }}</div>
+                  <div style="font:500 13px/1.5 'Anuphan';color:#8a7d6f;margin-bottom:10px;text-wrap:pretty">ข้อมูลยังอยู่ในเครื่องนี้ครบ ไม่หาย · แต่เครื่องอื่นจะยังไม่เห็น จนกว่าจะซิงก์ได้</div>
+                  <button onClick="{{ syncNow }}" style="width:100%;min-height:46px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">{{ syncNowLabel }}</button>
+                </div>
+              </sc-if>
               <sc-if value="{{ photoPendShow }}" hint-placeholder-val="{{ false }}">
                 <div style="padding:12px 13px;background:#fff4ec;border:1px solid rgba(192,95,57,.3);border-radius:12px;margin-bottom:11px">
                   <div style="font:600 14.5px 'Anuphan';color:#2b241f;margin-bottom:4px">{{ photoPendTitle }}</div>
@@ -2889,6 +2956,7 @@
               </div>
               <div style="font:500 12px/1.6 'Anuphan';color:#a99e8e;margin-top:8px">ใช้เวลาท้องถิ่นของที่ที่อยู่ · วันไหนบันทึกแล้วจะไม่เตือน</div>
               <div style="font:500 12px/1.6 'Anuphan';color:#8a7d6f;margin-top:8px">{{ notiDiag }}</div>
+              <sc-if value="{{ notiWebTest }}" hint-placeholder-val="{{ false }}"><button onClick="{{ notiTestFn }}" style="margin-top:8px;border:1px solid rgba(43,36,32,.16);background:#fff;color:#5c5347;font:600 13.5px 'Anuphan';padding:8px 14px;border-radius:12px;cursor:pointer;min-height:40px">ส่งการเตือนทดสอบ</button></sc-if>
             </sc-if>
           </div>
           <button onClick="{{ goSupport }}" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:14px 15px;cursor:pointer">
@@ -3074,17 +3142,19 @@
           <div style="font:400 19px 'Chonburi',serif;color:#2b241f">บันทึกโมเมนต์</div>
         </div>
         <div class="wtn-s" style="flex:1;min-height:0;overflow-y:auto;padding:14px 16px 26px">
-                <div data-ci-form="1" style="background:#fffaf0;border:1px solid rgba(192,95,57,.2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px">
+                <div data-ci-form="1" class="wtn-ciform" style="background:#fffaf0;border:1px solid rgba(192,95,57,.2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px">
+                <div class="wtn-ci-main">
                   <sc-if value="{{ ciGeoLocating }}" hint-placeholder-val="{{ true }}"><div style="display:flex;align-items:center;gap:9px;background:#f3ece0;border-radius:11px;padding:9px 12px;font:600 14px 'Anuphan';color:#8a7d6f"><span style="width:15px;height:15px;border:2px solid #d8ccb8;border-top-color:#c05f39;border-radius:50%;flex:none;animation:wtnSpin .8s linear infinite"></span>กำลังหาตำแหน่ง GPS…</div></sc-if>
                   <sc-if value="{{ ciGeoOk }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:9px;background:#edf6ee;border-radius:11px;padding:9px 12px;font:600 14px 'Anuphan';color:#2f7d47"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2f7d47" stroke-width="2.2" style="flex:none"><path d="M20 6L9 17l-5-5"></path></svg>ได้ตำแหน่งแล้ว {{ ciAccText }}· จะปักหมุดบนแผนที่ให้</div></sc-if>
+                  <sc-if value="{{ ciGeoStale }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:9px;background:#f3ece0;border-radius:11px;padding:9px 12px;font:600 13.5px/1.5 'Anuphan';color:#8a7d6f"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><circle cx="12" cy="10" r="3"></circle><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"></path></svg>โมเมนต์นี้ไม่ใช่วันนี้ · ไม่ใช้ตำแหน่งที่อยู่ตอนนี้ (ใส่รูปที่มีพิกัด แอปจะปักหมุดจากรูปให้)</div></sc-if>
                   <sc-if value="{{ ciGeoFail }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:9px;background:#fbeee6;border-radius:11px;padding:9px 12px;font:600 13.5px 'Anuphan';color:#b25a2a"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b25a2a" stroke-width="2" style="flex:none"><path d="M12 8v5M12 16.5v.5"></path><circle cx="12" cy="12" r="9"></circle></svg><span style="flex:1;min-width:0;line-height:1.4">หาตำแหน่งไม่ได้ — เช็คอินได้ แต่จะไม่ขึ้นหมุด</span><button onClick="{{ retryCiGeo }}" style="flex:none;border:1px solid rgba(178,90,42,.4);background:#fff;color:#b25a2a;font:600 13px 'Anuphan';padding:6px 11px;border-radius:11px;cursor:pointer">ลองอีกครั้ง</button></div></sc-if>
                   <div style="display:flex;flex-direction:column;gap:6px">
                     <div style="font:600 13.5px 'Anuphan';color:#8a7d6f">วันและเวลาที่เกิดขึ้นจริง</div>
-                    <input type="datetime-local" value="{{ ciWhenVal }}" onInput="{{ setCiWhen }}" style="width:100%;box-sizing:border-box;min-height:46px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:12px;padding:0 13px;font:600 15.5px 'Anuphan';color:#2b241f;outline:none">
+                    <input type="datetime-local" value="{{ ciWhenVal }}" onInput="{{ setCiWhen }}" style="display:block;width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;text-align:left;box-sizing:border-box;min-height:46px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:12px;padding:0 13px;font:600 15.5px 'Anuphan';color:#2b241f;outline:none">
                     <sc-if value="{{ ciHasPhotoMeta }}" hint-placeholder-val="{{ false }}"><div style="font:600 12.5px 'Anuphan';color:#6f8f6a">ดึงจากข้อมูลในรูป · {{ ciFromPhoto }}</div></sc-if>
                   </div>
                   <input value="{{ ciName }}" onInput="{{ setCiName }}" placeholder="อยู่ที่ไหน เช่น สนามบิน DMK" style="width:100%;box-sizing:border-box;min-height:46px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:12px;padding:0 13px;font:600 16px 'Anuphan';color:#2b241f;outline:none">
-                  <textarea value="{{ ciNote }}" onInput="{{ setCiNote }}" rows="5" placeholder="กินอะไร เจอใคร เป็นยังไงบ้าง — เขียนยาวได้เลย (ไม่บังคับ)" style="width:100%;box-sizing:border-box;min-height:150px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:14px;padding:13px 14px;font:500 17px/1.7 'IBM Plex Sans Thai Looped','Sarabun',sans-serif;color:#2f2a24;outline:none;resize:vertical"></textarea>
+                  <textarea value="{{ ciNote }}" onInput="{{ setCiNote }}" onFocus="{{ growTa }}" rows="5" placeholder="กินอะไร เจอใคร เป็นยังไงบ้าง — เขียนยาวได้เลย (ไม่บังคับ)" style="width:100%;box-sizing:border-box;min-height:150px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:14px;padding:13px 14px;font:500 17px/1.7 'IBM Plex Sans Thai Looped','Sarabun',sans-serif;color:#2f2a24;outline:none;resize:vertical"></textarea>
                   <div style="display:flex;flex-direction:column;gap:6px">
                     <div style="display:flex;align-items:center;gap:7px;font:600 13.5px 'Anuphan';color:#8a7d6f"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" style="flex:none"><rect x="2.5" y="6" width="19" height="12" rx="3"></rect><path d="M10.5 9.6l4.2 2.4-4.2 2.4z" fill="currentColor" stroke="none"></path></svg>ลิงก์คลิปของโมเมนต์นี้</div>
                     <input value="{{ ciClip }}" onInput="{{ setCiClip }}" inputMode="url" placeholder="วางลิงก์ YouTube / TikTok / Reels (ไม่บังคับ)" style="width:100%;box-sizing:border-box;min-height:46px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:12px;padding:0 13px;font:500 14.5px 'Anuphan';color:#2b241f;outline:none">
@@ -3093,7 +3163,10 @@
                   </div>
                   <input value="{{ ciAmt }}" onInput="{{ setCiAmt }}" inputMode="numeric" placeholder="จ่ายไปเท่าไหร่ (บาท ไม่บังคับ — ลงหน้างบให้เอง)" style="width:100%;box-sizing:border-box;min-height:46px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:12px;padding:0 13px;font:500 15.5px 'Anuphan';color:#2b241f;outline:none">
                   <sc-if value="{{ ciHasAmt }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ ciCats }}" as="cc" hint-placeholder-count="5"><button onClick="{{ cc.on }}" style="{{ cc.style }}">{{ cc.label }}</button></sc-for></div></sc-if>
-                  <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+                </div>
+                <div class="wtn-ci-side" onDragOver="{{ ciDragOver }}" onDragLeave="{{ ciDragLeave }}" onDrop="{{ ciDrop }}">
+                  <div class="wtn-ci-drop-hint">ลากรูปจากโฟลเดอร์มาวางตรงนี้ได้</div>
+                  <div class="wtn-ci-phs" style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
                     <sc-for list="{{ ciDraftPhotos }}" as="dp" hint-placeholder-count="0">
                       <span style="position:relative;width:64px;height:64px;flex:none"><span style="{{ dp.clipStyle }}">▶</span><img src="{{ dp.src }}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;display:block"><button onClick="{{ dp.rm }}" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#2b241f;color:#f6efe2;font:700 13px 'Anuphan';cursor:pointer;line-height:1">✕</button><button onClick="{{ dp.useDate }}" title="ใช้วัน-เวลาจากรูปนี้ · {{ dp.metaLabel }}" style="position:absolute;bottom:-6px;left:-6px;width:26px;height:26px;border-radius:50%;border:1.5px solid #fffaf0;background:#c05f39;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></button></span>
                     </sc-for>
@@ -3108,6 +3181,7 @@
                     </div>
                   </div>
                   <div style="display:flex;gap:8px"><button onClick="{{ toggleCiForm }}" style="flex:1;min-height:46px;border:1px solid rgba(43,36,32,.15);background:transparent;color:#2b241f;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">ยกเลิก</button><button onClick="{{ saveCi }}" style="flex:1.4;min-height:46px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">{{ ciSaveLabel }}</button></div>
+                </div>
                 </div>
         </div>
       </div>
@@ -3132,7 +3206,7 @@
       <button onClick="{{ tabTodayFn }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;color:{{ cToday }};font:500 12px 'Anuphan'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 1.8"></path></svg>วันนี้</button>
       <button onClick="{{ tabStoriesFn }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;color:{{ cStories }};font:500 12px 'Anuphan'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4h11l3 3v13H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>ฟีด</button>
       <button onClick="{{ tabPlanFn }}" style="display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;color:{{ cPlan }};font:500 12px 'Anuphan'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>แผนของฉัน</button>
-      <button onClick="{{ tabMeFn }}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;color:{{ cMe }};font:500 12px 'Anuphan'"><sc-if value="{{ photoPendShow }}" hint-placeholder-val="{{ false }}"><span title="มีรูปยังไม่ขึ้นคลาวด์" style="position:absolute;top:-1px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#c05f39;box-shadow:0 0 0 2px #f6efe2"></span></sc-if><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>ฉัน</button>
+      <button onClick="{{ tabMeFn }}" style="position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:none;cursor:pointer;color:{{ cMe }};font:500 12px 'Anuphan'"><sc-if value="{{ meDotShow }}" hint-placeholder-val="{{ false }}"><span title="{{ meDotTitle }}" style="position:absolute;top:-1px;left:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:#c05f39;box-shadow:0 0 0 2px #f6efe2"></span></sc-if><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>ฉัน</button>
     </div>
     </sc-if>
 
@@ -3624,11 +3698,31 @@ class Component extends DCLogic {
     try { const sj = this.storiesFullJson(); if (sj) data['wtn-stories'] = sj; } catch (e) {}
     return data;
   }
+  // มีของรอส่งขึ้นคลาวด์ — จดเวลา "เริ่มค้าง" ไว้ครั้งแรก (คีย์ vela- ไม่ซิงก์ข้ามเครื่อง) ให้ syncWarn รู้ว่าค้างนานแค่ไหน
+  _markPending() {
+    localStorage.setItem('wtn-sync-pending', '1');
+    if (!localStorage.getItem('vela-pending-at')) localStorage.setItem('vela-pending-at', String(Date.now()));
+  }
+  // จุดเตือนบนไอคอน "ฉัน" — เจ้าของ: "ไม่รู้ว่าโมเมนต์จะหายไปตอนไหน" (30 ต.ค. 69)
+  //   เรื่องเล่าเคยหยุดซิงก์เงียบๆ ตั้งแต่ 12 ต.ค. เพราะสถานะซ่อนอยู่ท้ายหน้า "ฉัน" ไม่มีใครเลื่อนไปดู
+  //   คืนข้อความเหตุผล หรือ '' ถ้าปกติ · ค้างส่งนับเฉพาะตอนออนไลน์ (ออฟไลน์ระหว่างเที่ยว = ปกติ ไม่ต้องเตือน)
+  syncWarn() {
+    const be = window.WTNBackend;
+    if (!be || !be._uid) return '';
+    if (this.state.cloud === 'error') return 'ซิงก์ไม่สำเร็จ (' + (this.state.cloudErr || '?') + ')';
+    let held = 0, since = 0;
+    try { held = Number(localStorage.getItem('vela-stories-held') || 0); since = localStorage.getItem('wtn-sync-pending') ? Number(localStorage.getItem('vela-pending-at') || 0) : 0; } catch (e) {}
+    if (held) return 'เรื่องเล่าไม่ได้ซิงก์ — ข้อมูลรวม ' + (held / 1e6).toFixed(2) + ' MB เกินเพดาน';
+    if (since && navigator.onLine !== false && Date.now() - since > 3600000) {
+      return 'มีของที่ยังไม่ได้ส่งขึ้นคลาวด์ ค้างตั้งแต่ ' + new Date(since).toLocaleString(this.LC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+    return '';
+  }
   scheduleCloudPush() {
     const be = window.WTNBackend;
     if (!be || !be._uid || this._applyingCloud) return;
     this._pendingPush = true;
-    try { localStorage.setItem('wtn-sync-pending', '1'); } catch (e) {} // มาร์กไว้ถาวร — เน็ตช้า/โดนพักกลางคัน ก็รีทรายรอบหน้าได้
+    try { this._markPending(); } catch (e) {} // มาร์กไว้ถาวร — เน็ตช้า/โดนพักกลางคัน ก็รีทรายรอบหน้าได้
     clearTimeout(this._cloudT);
     this._cloudT = setTimeout(() => this.cloudPush(), 12000);
   }
@@ -3759,7 +3853,8 @@ class Component extends DCLogic {
     return await this.rescueSave(key, obj, label);
   }
   // ---------- พื้นที่เก็บในเครื่อง ----------
-  lsStats() {
+  lsStats() { return this._lsCache('lsStats', () => this._lsStats()); }
+  _lsStats() {
     let total = 0, b64 = 0, imgs = 0, rows = {};
     const re = /data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g;
     try {
@@ -3782,7 +3877,8 @@ class Component extends DCLogic {
   }
   LS_LABEL = { 'wtn-stories': 'เรื่องเล่า', 'wtn-moments': 'โมเมนต์', 'wtn-checkins': 'เช็คอิน', 'wtn-sprite': 'ฟิล์มคลิปวิดีโอ', 'wtn-docs': 'เอกสาร/ตั๋ว', 'wtn-itinerary': 'แผนรายวัน', 'wtn-trips': 'ทริป', 'wtn-sync-base': 'สำเนาสำหรับเทียบซิงก์', 'wtn-expenses': 'ค่าใช้จ่าย', 'wtn-packing': 'ของที่ต้องเตรียม', 'wtn-explore-cache': 'แคชสำรวจ' };
   mb(b) { return b >= 1048576 ? (Math.round(b / 1048576 * 10) / 10 + ' MB') : (Math.max(1, Math.round(b / 1024)) + ' KB'); }
-  storyBodyBytes() {                                    // เนื้อตอนที่ยังนอนในพื้นที่หลัก
+  storyBodyBytes() { return this._lsCache('bodyBytes', () => this._storyBodyBytes()); }
+  _storyBodyBytes() {                                    // เนื้อตอนที่ยังนอนในพื้นที่หลัก
     let b = 0;
     try {
       const raw = JSON.parse(localStorage.getItem('wtn-stories') || '[]');
@@ -4292,6 +4388,7 @@ class Component extends DCLogic {
   // ตัดเฉพาะ "ตอนส่ง": ข้อมูลในเครื่องยังครบ และค่าเดิมบนคลาวด์ไม่ถูกลบทับ
   SYNC_MAX_FREE = 500000;
   SYNC_MAX_PREMIUM = 850000;
+  STORIES_HOLD_AT = 3900000;   // ก้อนเกินนี้ = ไม่ส่งเรื่องเล่าของเครื่องนี้ (pushBackup ปฏิเสธที่ 4,000,000 ทั้งก้อน)
   syncMax() { return this.isPremium ? this.SYNC_MAX_PREMIUM : this.SYNC_MAX_FREE; }
   _filterForPush(map, remoteData) {
     const TOTAL_MAX = this.syncMax();
@@ -4317,11 +4414,16 @@ class Component extends DCLogic {
       else delete out['wtn-stories'];
     }
     // กันชนลิมิตเซิร์ฟเวอร์ 4MB — ก้อนยังใหญ่เกิน (รูปในเนื้อตอนยังยกขึ้นคลาวด์ไม่เสร็จ) ให้คงเรื่องเล่าฉบับคลาวด์ไว้ก่อน ส่วนอื่นซิงก์ตามปกติ รอบหน้าค่อยดัน
+    //   ⚠⚠ เดิมเส้นอยู่ที่ 3.5 MB แล้ว "เงียบ" — บัญชีเจ้าของโตถึง 3.51 MB เรื่องเล่าเลยหยุดซิงก์ทุกเครื่องตั้งแต่ 12 ต.ค. 69 โดยไม่มีใครรู้
+    //   (มือถือเขียนวันที่ 2–6 · คอมเห็นแค่ 3 ตอน) → ขยับเส้นมาใกล้เพดานจริงใน pushBackup (4 MB ทั้งก้อน) + จดไว้ให้ขึ้นเตือนในหน้า "ฉัน"
     let sz = 0; try { sz = JSON.stringify(out).length; } catch (e) {}
-    if (sz > 3500000) {
+    let held = 0;
+    if (sz > this.STORIES_HOLD_AT) {
+      held = sz;
       if (remote['wtn-stories'] !== undefined) out['wtn-stories'] = remote['wtn-stories'];
       else delete out['wtn-stories'];
     }
+    try { if (held) localStorage.setItem('vela-stories-held', String(held)); else localStorage.removeItem('vela-stories-held'); } catch (e) {}
     return out;
   }
   // หลังกู้ไฟล์สำรอง (โดยเฉพาะข้ามบัญชี) baseline เก่าใช้ไม่ได้แล้ว — ถือว่า "ไม่มีตัวเทียบ"
@@ -4473,14 +4575,14 @@ class Component extends DCLogic {
     if (!this._synced) { return; } // ยังไม่ได้รับข้อมูลล่าสุดจากคลาวด์ — ห้ามดัน (กันเครื่องเปล่าทับ)
     if (navigator.onLine === false) {                                   // ออฟไลน์ — เก็บค้างไว้ ไม่ต้องยิงให้ค้าง
       this._pendingPush = true;
-      try { localStorage.setItem('wtn-sync-pending', '1'); } catch (e) {}
+      try { this._markPending(); } catch (e) {}
       this.setState({ cloud: 'idle' });
       return;
     }
     if (!this.localHasData()) { this.setState({ cloud: 'idle' }); return; }
     if (this.storyBodiesPending() && (this._sbDefer = (this._sbDefer || 0) + 1) <= 3) {   // เนื้อเรื่องยังอ่านไม่ครบ — รอไม่เกิน 3 รอบ
       this._pendingPush = true;
-      try { localStorage.setItem('wtn-sync-pending', '1'); } catch (e) {}
+      try { this._markPending(); } catch (e) {}
       this.setState({ cloud: 'idle' });
       setTimeout(() => this.scheduleCloudPush(), 4000);
       return;
@@ -4488,7 +4590,7 @@ class Component extends DCLogic {
     this._sbDefer = 0;
     if (this.egCapped('push')) {                                        // ชนเพดานข้อมูลของวันนี้ — พักไว้ก่อน ค่อยดันพรุ่งนี้
       this._pendingPush = true;
-      try { localStorage.setItem('wtn-sync-pending', '1'); } catch (e) {}
+      try { this._markPending(); } catch (e) {}
       this.setState({ cloud: 'idle' });
       return;
     }
@@ -4521,7 +4623,7 @@ class Component extends DCLogic {
         await be.pushBackup({ _app: 'where-to-next', _at: at, data: payload });
         try { localStorage.setItem('wtn-cloud-at', String(at)); } catch (e) {}
       }
-      this._errN = 0; try { localStorage.removeItem('wtn-sync-pending'); } catch (e) {} this.setState({ cloud: 'saved' }); this.forceUpdate();
+      this._errN = 0; try { localStorage.removeItem('wtn-sync-pending'); localStorage.removeItem('vela-pending-at'); } catch (e) {} this.setState({ cloud: 'saved' }); this.forceUpdate();
     } catch (e) {
       console.warn('[wtn] cloud push', e);
       this.setState({ cloud: 'error', cloudErr: 'push: ' + ((e && (e.code || e.message)) || String(e)) });
@@ -4634,9 +4736,11 @@ class Component extends DCLogic {
     this.setState({ cloud: 'saving' });
     try {
       // เช็คเวลาก่อน — ถ้าคลาวด์ไม่มีอะไรใหม่กว่าที่เครื่องนี้มี ไม่ต้องโหลดก้อนสำรองทั้งก้อนซ้ำ
+      let cloudNewer = false;
       if (be.backupAt) {
         const rAt = await be.backupAt();
         const knownAt = Number(localStorage.getItem('wtn-cloud-at') || 0);
+        cloudNewer = rAt > 0 && rAt > knownAt;
         if (rAt > 0 && knownAt && rAt === knownAt && this.localHasData()) {
           this._synced = true;
           this.setState({ cloud: 'saved' });
@@ -4644,7 +4748,9 @@ class Component extends DCLogic {
         }
       }
       // กันดึงก้อนเต็มซ้ำๆ ตอนสลับแท็บ (ประหยัด egress) — 5 นาที/ครั้ง ถ้าเครื่องนี้ซิงก์แล้วและมีข้อมูลอยู่
-      const fresh = this._lastFullPull && (Date.now() - this._lastFullPull) < 300000;
+      //   ⚠ ใช้เฉพาะตอน "ไม่รู้" ว่าคลาวด์ใหม่กว่าไหม — ถ้ารู้แน่แล้วว่าใหม่กว่า (อีกเครื่องเพิ่งดันขึ้น) ต้องดึงเลย
+      //   เดิมกั้นเสมอ: เขียนเรื่องเล่าบนมือถือ เปิดคอม → คอมรู้ว่ามีของใหม่แต่รออีก 5 นาที (เจ้าของ: "ซิงค์กันช้าจัง" 30 ต.ค. 69)
+      const fresh = !cloudNewer && this._lastFullPull && (Date.now() - this._lastFullPull) < 300000;
       if (fresh && this._synced && this.localHasData()) { this.setState({ cloud: 'saved' }); return; }
       const bk = await be.pullBackup();
       this._lastFullPull = Date.now();
@@ -4695,7 +4801,26 @@ class Component extends DCLogic {
   }
   back() { this.setState(s => { if (!s.history.length) return s; const prev = s.history[s.history.length-1]; return { screen: prev, history: s.history.slice(0,-1), tab: this.tabOf[prev] || s.tab }; }); }
   setTab(tab) { this.setState({ tab, screen: this.tabRoot[tab], history: [] }); if (tab === 'stories') { this.loadFeed(); } }
-  openTrip(id) { this.setState({ trip: id, day: id === 'yamagata' ? 2 : 0 }); this.go('trip'); }
+  // ระหว่างทริป เปิดที่ "วันนี้" ไม่ใช่วันที่ 1 (เจ้าของเจอเองระหว่างเที่ยวเซี่ยะเหมิน 27 ต.ค. 69)
+  openTrip(id) { const li = this.liveDayIdx(id); this.setState({ trip: id, day: li != null ? li : (id === 'yamagata' ? 2 : 0) }); this.go('trip'); }
+  // วันนี้คือวันที่เท่าไหร่ของทริป (0-based) · null = ไม่ได้อยู่ระหว่างทริปนั้น
+  liveDayIdx(id) {
+    const t = this.userTrips.find(x => x.id === id);
+    if (!t || !t.start || !t.end) return null;
+    const st = new Date(t.start + 'T00:00:00'), en = new Date(t.end + 'T00:00:00');
+    if (isNaN(st) || isNaN(en)) return null;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    if (today < st || today > en) return null;
+    return Math.round((today - st) / 86400000);
+  }
+  // โมเมนต์ใหม่: ระหว่างทริปใช้เวลาตอนกดเสมอ (ต่อให้แถบวันเปิดวันอื่นค้างไว้) — ตอนบันทึกจัดลงวันตามเวลานี้เอง
+  //   จดย้อนหลังยังทำได้ แก้เวลาในฟอร์มก่อนบันทึก · นอกช่วงทริปใช้ dayTs แบบเดิม (เที่ยงของวันที่เปิด)
+  growTa(e) {
+    const el = e && e.target; if (!el || !el.style) return;
+    // โตอย่างเดียว ไม่หดกลับ — การตั้ง height:auto ชั่วคราวเพื่อวัดใหม่ทำให้หน้าที่เลื่อนอยู่กระโดด
+    if (el.scrollHeight > el.clientHeight) el.style.height = (el.scrollHeight + 2) + 'px';
+  }
+  newMomentTs() { return this.liveDayIdx(this.state.trip) != null ? Date.now() : this.dayTs(this.state.day || 0); }
   kzSeed() { return { id: 'kazakh', name: 'คาซัคสถาน · 11 วัน', country: 'คาซัคสถาน', city: 'อัลมาตี', start: '2026-07-24', end: '2026-08-03', badge: 'โปรแกรมทัวร์', metaOverride: 'โหลดจากตั๋ว+ทัวร์ · 24 ก.ค.–3 ส.ค. · Jeep ส่วนตัว', cover: 'default-cover.jpg' }; }
   loadKazakh() {
     const list = this.userTrips;
@@ -4736,7 +4861,7 @@ class Component extends DCLogic {
     this.saveUserTrips(this.userTrips.filter(x => x.id !== id));
     this.setState({ editTripId: null }); this.setTab('plan');
   }
-  get userTrips() { try { return JSON.parse(localStorage.getItem('wtn-trips')) || []; } catch (e) { return []; } }
+  get userTrips() { return this._rvMemo('trips', () => { try { return JSON.parse(localStorage.getItem('wtn-trips')) || []; } catch (e) { return []; } }); }
   saveUserTrips(list) { list = this._stampChanged(this.userTrips, list, 'id'); try { localStorage.setItem('wtn-trips', JSON.stringify(list)); } catch (e) { alert('พื้นที่เก็บในเครื่องเต็ม'); } this.forceUpdate(); }
   get packing() { try { const all = JSON.parse(localStorage.getItem('wtn-packing')) || {}; const p = all[this.state.trip] || {}; const items = (p.items || []).map(i => ({ ...i, cat: i.cat || 'other' })); return { items, note: p.note || '' }; } catch (e) { return { items: [], note: '' }; } }
   savePacking(p) { try { const all = JSON.parse(localStorage.getItem('wtn-packing')) || {}; all[this.state.trip] = p; localStorage.setItem('wtn-packing', JSON.stringify(all)); } catch (e) {} this.forceUpdate(); }
@@ -4980,9 +5105,10 @@ class Component extends DCLogic {
   }
 
   get days() {
-    return this.baseDaysFor(this.state.trip);
+    const tid = this.state.trip;
+    return this._rvMemo('days:' + tid, () => this.baseDaysFor(tid));
   }
-  get itineraries() { try { return JSON.parse(localStorage.getItem('wtn-itinerary')) || {}; } catch (e) { return {}; } }
+  get itineraries() { return this._rvMemo('itin', () => { try { return JSON.parse(localStorage.getItem('wtn-itinerary')) || {}; } catch (e) { return {}; } }); }
   itineraryOf(id) { return this.itineraries[id] || null; }
   // ⚠ หางวัน gone (จากปุ่ม "ลบวันนี้") ต้องติดไปทุกครั้งที่บันทึก — this.days ซ่อนมันไว้ ถ้าบันทึกแผนที่สั้นกว่าเดิม
   //   _mergeItin จะเอาวันเดิมของอีกเครื่องกลับมาเต็มๆ (ทดลองแล้ว: ลบวันแล้วแก้ชื่อวันก่อนซิงก์ = วันที่ลบโผล่กลับ)
@@ -5685,6 +5811,60 @@ class Component extends DCLogic {
     });
     return out.join('\n').trim();
   }
+  // ---------- คำสั่งเพิ่มเติมถึง AI ของชุดถ่ายคลิป (เจ้าของขอ 28 พ.ย. 69) ----------
+  // ช่องเดียวใช้ร่วมกันทั้ง "ร่างสคริปต์ถ่ายคลิป" (จากแผน) และ "ร่างโครงตัดต่อ" (จากโมเมนต์)
+  // ชิปลัด = แค่เติม/ลบบรรทัดในช่องข้อความ (เห็นชัดว่าจะส่งอะไรไป แก้ต่อเองได้)
+  // จำไว้ในเครื่องด้วยคีย์ vela-* (ไม่ขึ้นต้น wtn- โดยตั้งใจ — ไม่ต้องซิงก์ ไม่ต้องสำรอง)
+  // ⚠ คำขอนี้ "ห้ามชนะ" กติกาเดิม — โครงตัดต่อ: บทพากย์ยังห้ามแต่ง ข้อมูลที่ AI เติมต้องไปอยู่ในเกร็ด
+  // (จำแยกรายวัน — ดู _clipExtraKey)
+  CLIP_EXTRA_CHIPS = [
+    ['โทนสนุก', 'โทนสนุก เป็นกันเอง มีมุกเล็กๆ'],
+    ['โทนอบอุ่น', 'โทนอบอุ่น ละมุน ชวนคิดถึง'],
+    ['โทนสารคดี', 'โทนสารคดี เล่าเป็นเรื่องเป็นราว น้ำเสียงนิ่ง'],
+    ['เสริมประวัติ', 'เสริมประวัติ ตำนาน และเรื่องเล่าของสถานที่ให้มากขึ้น'],
+    ['ข้อมูลท่องเที่ยว', 'ใส่ข้อมูลท่องเที่ยวที่เป็นประโยชน์ เช่น ค่าเข้า เวลาเปิด วิธีเดินทาง'],
+    ['คลิปสั้น', 'คลิปสั้นสำหรับ Reels/TikTok ไม่เกิน 60 วินาที ฉากน้อย ประโยคสั้น'],
+    // silent vlog (เจ้าของเห็นจาก YouTube 3 ธ.ค. 69) — ไม่มีเสียงพูดเลย เล่าด้วยภาพ เสียงจริง เพลง และตัวหนังสือบนจอ
+    ['Silent vlog', 'สไตล์ silent vlog ไม่มีเสียงพูด เล่าด้วยภาพ เสียงบรรยากาศจริง เพลง และข้อความบนจอสั้นๆ'],
+  ];
+  // จำแยก "ต่อวัน" ของแต่ละทริป — เจ้าของ: "คลิปนี้อาจอยากเน้นอะไรเป็นพิเศษ"
+  //   ถ้าจำค่าเดียวทุกวัน คำสั่งของวันก่อน (เช่น เน้นอาหาร) จะติดไปคลิปวันอื่นแบบไม่รู้ตัว
+  _clipExtraKey() { return this.state.trip + ':' + this.state.day; }
+  _clipExtraMap() { try { const m = JSON.parse(localStorage.getItem('vela-clip-extra') || '{}'); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; } catch (e) { return {}; } }
+  get clipExtra() {
+    const k = this._clipExtraKey(), st = this.state.clipExtraMap;
+    if (st && k in st) return st[k];
+    return String(this._clipExtraMap()[k] || '');
+  }
+  setClipExtra(v) {
+    v = String(v || '').slice(0, 600);
+    const k = this._clipExtraKey(), m = this._clipExtraMap();
+    if (v.trim()) m[k] = v; else delete m[k];
+    this.setState(s0 => ({ clipExtraMap: { ...(s0.clipExtraMap || {}), [k]: v } }));
+    try { if (Object.keys(m).length) localStorage.setItem('vela-clip-extra', JSON.stringify(m)); else localStorage.removeItem('vela-clip-extra'); } catch (e) {}
+  }
+  toggleClipExtraChip(line) {
+    const lines = this.clipExtra.split(/\n/).map(x => x.trim()).filter(Boolean);
+    const i = lines.indexOf(line);
+    if (i >= 0) lines.splice(i, 1); else lines.push(line);
+    this.setClipExtra(lines.join('\n'));
+  }
+  // kind: 'plan' = สคริปต์ก่อนถ่าย · 'edit' = โครงตัดต่อจากโมเมนต์
+  _clipExtraPrompt(kind) {
+    const t = this.clipExtra.trim().slice(0, 500);
+    if (!t) return '';
+    // silent vlog ขัดกับกติกา "ต้องมีบทพูด/บทพากย์" ข้างบนตรงๆ — ต้องบอก AI ชัดว่าข้อนี้ยกเว้นได้ ไม่งั้นมันจะยังเขียนบทพูดมา
+    const silent = /silent\s*vlog/i.test(t);
+    const silentRule = !silent ? '' : (kind === 'edit'
+      ? '\nสไตล์ silent vlog (ยกเว้นกติกาเรื่องบทพากย์ข้างบนได้): vo เป็น [] ทุกฉาก · hook และ ending เขียนเป็นข้อความบนจอสั้นๆ แทนประโยคพูด · ' +
+        'text ทุกฉากเป็นคำบรรยายบนจอสั้นมาก (ไม่เกิน 8 คำ) จากเรื่องในโมเมนต์ · footage บอกช็อต และเสียงบรรยากาศจริงที่ควรเก็บให้ขึ้นต้นด้วย 🔊 เช่น "🔊 เสียงน้ำไหล" (ห้ามใช้เครื่องหมาย :) · ใส่ facts ได้ตามปกติ (ใช้เป็นข้อความบนจอได้)'
+      : '\nสไตล์ silent vlog (ยกเว้นกติกาเรื่องบทพูดข้างบนได้): say เป็น [] ทุกฉาก · shots ให้ละเอียดขึ้น ระบุมุมกล้อง และเสียงบรรยากาศจริงที่ควรเก็บให้ขึ้นต้นด้วย 🔊 เช่น "🔊 เสียงฝีเท้าบนพื้นหิน" (ห้ามใช้เครื่องหมาย :) · ' +
+        'ไอเดียข้อความบนจอสั้นๆ ที่จะใส่ตอนตัดต่อ ให้ใส่ใน tips โดยขึ้นต้นด้วย 💬') + (silent ? ' · ข้อความบนจอไม่ต้องลงท้าย "ค่ะ"' : '');
+    return '\n\nคำขอเพิ่มเติมจากเจ้าของ (ทำตาม แต่ห้ามขัดกติกาด้านบน และยังลงท้าย "ค่ะ"):\n' + t + silentRule +
+      (kind === 'edit'
+        ? '\nถ้าคำขอให้เสริมประวัติ ข้อมูลท่องเที่ยว ราคา หรือเวลาเปิด ให้ใส่ใน facts เท่านั้น ห้ามใส่ใน vo · ไม่แน่ใจตัวเลขให้ไม่ใส่'
+        : '\nถ้าคำขอให้เสริมข้อมูลท่องเที่ยว ราคา หรือเวลาเปิด ให้ใส่ใน tips · ไม่แน่ใจตัวเลขให้ไม่ใส่');
+  }
   async genClipScript() {
     const i = this.state.day, d = this.days[i] || {};
     const notes = (d.stops || []).filter(x => x && (x.note || '').trim() && x.kind !== this.CLIP_KIND)
@@ -5694,7 +5874,7 @@ class Component extends DCLogic {
       '\n\nร่างสคริปต์ถ่ายคลิปของวันนี้ แบ่งเป็นฉากตามลำดับเวลา 4–8 ฉาก ต้องมีฉากเปิดคลิปและฉากปิดคลิป' +
       '\nตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่น รูปแบบ: {"scenes":[{"time":"HH:MM แบบ 24 ชม. หรือ \'\'","title":"ชื่อฉากสั้นๆ","say":["บทพูดหน้ากล้อง"],"shots":["ช็อตที่ต้องถ่าย"],"tips":["ข้อควรระวัง"]}]}' +
       '\nบทพูดเป็นภาษาพูดเป็นกันเอง ใช้คำลงท้าย "ค่ะ" (ห้ามใช้ "ครับ") ฉากละไม่เกิน 3 ประโยค · ช็อตฉากละ 2–5 ช็อต เจาะจงพอที่จะถ่ายตามได้ทันที' +
-      '\ntips ใส่เฉพาะที่จำเป็นจริง เช่น กฎห้ามถ่าย โดรน ขาตั้ง แสง ถ้าไม่มีให้เป็น []';
+      '\ntips ใส่เฉพาะที่จำเป็นจริง เช่น กฎห้ามถ่าย โดรน ขาตั้ง แสง ถ้าไม่มีให้เป็น []' + this._clipExtraPrompt('plan');
     this.setState({ clipBusy: true, clipErr: '', clipScenes: null, clipDay: i });
     try {
       const text = await this.askLLM(prompt);
@@ -5704,9 +5884,85 @@ class Component extends DCLogic {
       this.setState({ clipBusy: false, clipScenes: sc, clipTrunc: !!this._lastTruncated });
     } catch (e) { this.setState({ clipBusy: false, clipErr: String(e.message || e) }); }
   }
+  // ---------- ตัดต่อ: AI ร่างโครงคลิปจากโมเมนต์ (พรีเมียม · 26 พ.ย. 2569) ----------
+  // เจ้าของ: "บางกรณีโปรแกรมเปลี่ยน หรือเที่ยวแบบไม่มีโปรแกรม แต่เราจะบันทึกโมเมนต์ไว้" → ใช้ตอนนั่งตัดคลิป (เลือกเอง)
+  // อ่าน "สิ่งที่เกิดขึ้นจริง" (โมเมนต์ของวันนั้น) ไม่ใช่แผน · ผลลัพธ์ = ลำดับฉาก + บทพากย์ + ฟุตเทจที่ควรหามาใส่
+  // ⚠ ไม่ใส่ลงแผนรายวัน — แผนคือของก่อนเที่ยว · ทางเก็บ = คัดลอก หรือเก็บเป็นโน้ตใน "ตั๋ว & เอกสาร" (ไม่มีคีย์ใหม่)
+  // ⚠ สั่ง AI ห้ามแต่งเรื่องที่ไม่มีในโมเมนต์ — บทพากย์เป็นเสียงของเจ้าของ ถ้าแต่งเพิ่มคือพูดเรื่องที่ไม่ได้เกิด
+  editMomentsOf(i) {
+    const tid = this.state.trip, list = ((this.checkins || {})[tid + ':' + i] || []).filter(Boolean);
+    const ms = this.moments, byId = {};
+    ms.forEach(m => { if (m && m.id) byId[m.id] = m; });
+    return list.slice().sort((a, b) => (a.at || 0) - (b.at || 0)).map(c => {
+      const m = (c.mid && byId[c.mid]) || {};
+      return { t: c.t || (c.at ? this._dtf(this.LC, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(c.at)) : ''),
+        name: String(c.name || '').trim(), place: String(m.place || c.place || '').trim(),
+        note: String(c.note || '').trim(), photos: (c.photos || []).length };
+    }).filter(x => x.name || x.note || x.place);
+  }
+  async genEditScript() {
+    const i = this.state.day, d = this.days[i] || {}, ms = this.editMomentsOf(i);
+    const dayLabel = d.tag || ('วันที่ ' + (i + 1));
+    // ไม่มีโมเมนต์ = ไม่ยิง AI (ไม่เสียเครดิตเปล่า)
+    if (!ms.length) { this.setState({ editErr: dayLabel + ' ยังไม่มีโมเมนต์ — บันทึกโมเมนต์ก่อน แล้วค่อยกดร่างโครงตัดต่อ', editPlan: null }); return; }
+    // ai-complete ตัดขาเข้าที่ 30,000 ตัวอักษรแบบเงียบ — คุมงบข้อความโมเมนต์ไว้ก่อน (เจ้าของเขียนยาวตอนแก้ทีหลัง)
+    let cap = 900, body = '';
+    const fmt = c => '- ' + [c.t, c.name, c.place && c.place !== c.name ? '@ ' + c.place : '', c.photos ? '(รูป ' + c.photos + ' ใบ)' : ''].filter(Boolean).join(' · ') +
+      (c.note ? '\n  ' + c.note.replace(/\s*\n\s*/g, ' / ').slice(0, cap) : '');
+    for (; cap >= 150; cap = Math.floor(cap * 0.7)) { body = ms.slice(0, 40).map(fmt).join('\n'); if (body.length <= 20000) break; }
+    const ti = this.tripInfo;
+    const prompt = 'คุณคือผู้ช่วยตัดต่อคลิปท่องเที่ยว (vlog) ของแอป "Vela"\n' +
+      'ทริป ' + (ti.title || '') + ' · ' + dayLabel + (d.city && d.city !== 'ยังไม่มีชื่อวัน' ? ' — ' + d.city : '') + '\n' +
+      'นี่คือโมเมนต์ที่เจ้าของบันทึกไว้ระหว่างวัน (เรียงตามเวลา คือสิ่งที่เกิดขึ้นจริง):\n' + body +
+      '\n\nเจ้าของถ่ายคลิปไว้แล้วตลอดวัน กำลังจะนั่งตัดต่อ ช่วยร่าง "โครงคลิป" ของวันนี้ 4–8 ฉาก มีฉากเปิดและฉากปิด' +
+      '\nกติกา: บทพากย์ (vo) ใช้เฉพาะเรื่องที่อยู่ในโมเมนต์เท่านั้น ห้ามแต่งเหตุการณ์ สถานที่ อาหาร หรือความรู้สึกที่ไม่ได้เขียนไว้ · จัดลำดับให้เล่าเรื่องสนุกได้ จะรวมโมเมนต์ใกล้กันเป็นฉากเดียวก็ได้' +
+      '\nเกร็ดสถานที่ (facts) แยกจากบทพากย์: ถ้าฉากนั้นไปสถานที่ที่มีประวัติ ตำนาน สถาปัตยกรรม หรือเรื่องน่าสนใจ ให้เสริม 1–3 ข้อ แม้เจ้าของไม่ได้บันทึกไว้ · เขียนเป็นประโยคพากย์ที่หยิบไปพูดได้เลย ลงท้าย "ค่ะ" · ใส่ปี/ตัวเลขเฉพาะที่มั่นใจ' +
+      '\nfacts ต้องเป็นข้อเท็จจริงของสถานที่เท่านั้น ห้ามเล่าว่าเจ้าของทำ/เห็น/รู้สึกอะไร · ไม่แน่ใจให้ไม่ใส่ · สถานที่ทั่วไป (ร้านอาหาร ซอย ที่พัก) ที่ไม่มีเรื่องเด่นให้เป็น []' +
+      '\nตอบเป็น JSON อย่างเดียว ห้ามมีข้อความอื่น รูปแบบ: {"title":"ชื่อคลิปสั้นๆ","hook":"ประโยคเปิดคลิป 1 ประโยค","scenes":[{"time":"HH:MM ของโมเมนต์ที่ใช้ หรือ \'\'","title":"ชื่อฉาก","vo":["บทพากย์"],"facts":["เกร็ดสถานที่"],"footage":["ฟุตเทจที่ควรหามาใส่"],"text":"ข้อความบนจอ หรือ \'\'"}],"ending":"ประโยคปิดคลิป"}' +
+      '\nบทพากย์ (vo) เป็นเสียงเล่าย้อนหลังแบบเป็นกันเอง ใช้คำลงท้าย "ค่ะ" (ห้ามใช้ "ครับ") ฉากละไม่เกิน 3 ประโยค · footage บอกว่าควรหาช็อตแบบไหนจากที่ถ่ายมา ฉากละ 2–4 ข้อ สั้นๆ' +
+      '\ntext ใส่เฉพาะเมื่อช่วยจริง เช่น ชื่อสถานที่ ราคา เวลา ถ้าไม่มีให้เป็น \'\'' + this._clipExtraPrompt('edit');
+    this.setState({ editBusy: true, editErr: '', editPlan: null, editDay: i });
+    try {
+      const text = await this.askLLM(prompt);
+      const j = this._impJSON(text);
+      const sc = (j && Array.isArray(j.scenes)) ? j.scenes.filter(x => x && String(x.title || '').trim()).slice(0, 12) : [];
+      if (!sc.length) throw new Error('AI ตอบกลับมาไม่ครบหรือไม่ใช่รูปแบบที่อ่านได้ ลองกดใหม่อีกครั้ง');
+      this.setState({ editBusy: false, editPlan: { title: String(j.title || '').trim(), hook: String(j.hook || '').trim(), ending: String(j.ending || '').trim(), scenes: sc, n: ms.length },
+        editTrunc: !!this._lastTruncated });
+    } catch (e) { this.setState({ editBusy: false, editErr: String(e.message || e) }); }
+  }
+  _editSceneNote(sc) {
+    const sec = (h, a) => { const xs = (Array.isArray(a) ? a : [a]).map(x => String(x || '').trim()).filter(Boolean); return xs.length ? h + ':\n' + xs.map(x => '- ' + x).join('\n') : ''; };
+    // เกร็ดสถานที่ = AI เสริมเอง (ไม่ได้มาจากโมเมนต์) — ป้ายหัวข้อต้องบอกชัด ให้เจ้าของตรวจ/ตัดเอง (เจ้าของขอ 26 พ.ย. 69)
+    return [sec('บทพากย์', sc.vo), sec('เกร็ดสถานที่ (AI เสริม · ตรวจก่อนใช้)', sc.facts), sec('ฟุตเทจ', sc.footage), sec('ข้อความบนจอ', sc.text)].filter(Boolean).join('\n');
+  }
+  _editPlanText(p) {
+    if (!p) return '';
+    const out = [];
+    if (p.title) out.push('ชื่อคลิป: ' + p.title);
+    if (p.hook) out.push('เปิดคลิป: ' + p.hook);
+    (p.scenes || []).forEach((sc, k) => {
+      out.push('', 'ฉาก ' + (k + 1) + ' · ' + String(sc.title || '').trim() + (String(sc.time || '').trim() ? ' (' + String(sc.time).trim() + ')' : ''));
+      out.push(this._editSceneNote(sc));
+    });
+    if (p.ending) out.push('', 'ปิดคลิป: ' + p.ending);
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  saveEditPlanNote() {
+    const p = this.state.editPlan, i = this.state.editDay;
+    const text = this._editPlanText(p); if (!text || !this.isPremium) return;
+    const d = this.days[i] || {}, name = 'โครงตัดต่อ · ' + (d.tag || ('วันที่ ' + ((i || 0) + 1)));
+    const list = this.docs.slice();
+    list.push({ id: 'note' + Date.now(), name, sub: '', kind: 'note', text });
+    this.saveDocs(list);
+    this.showToast('✓ เก็บ "' + name + '" ไว้ใน "ตั๋ว & เอกสาร" แล้ว');
+  }
   _clipNote(sc) {
     const sec = (h, a) => { const xs = (Array.isArray(a) ? a : []).map(x => String(x || '').trim()).filter(Boolean); return xs.length ? h + ':\n' + xs.map(x => '- ' + x).join('\n') : ''; };
-    return [sec('พูดหน้ากล้อง', sc.say), sec('ช็อตที่ต้องได้', sc.shots), sec('ข้อควรระวัง', sc.tips)].filter(Boolean).join('\n');
+    // silent vlog: ข้อความบนจอมาใน tips ขึ้นต้น 💬 — แยกเป็นหัวข้อของตัวเอง ไม่ให้ไปปนกับ "ข้อควรระวัง"
+    const tips = (Array.isArray(sc.tips) ? sc.tips : []).map(x => String(x || '').trim());
+    const caps = tips.filter(x => x.startsWith('💬')).map(x => x.replace(/^💬\s*/, ''));
+    return [sec('พูดหน้ากล้อง', sc.say), sec('ช็อตที่ต้องได้', sc.shots), sec('ข้อความบนจอ', caps), sec('ข้อควรระวัง', tips.filter(x => !x.startsWith('💬')))].filter(Boolean).join('\n');
   }
   // ถ้าวันนั้นมีฉากถ่ายคลิปอยู่แล้ว ต้องถามก่อน — เดิมเพิ่มต่อท้ายเสมอ เจ้าของกดร่างใหม่แล้วได้ฉากซ้ำสองชุด (12 ต.ค. 69)
   // "แทนที่" = ลบฉากถ่ายคลิปเดิมของวันนั้น (จดใบสั่งลบด้วย ไม่งั้นอีกเครื่องดันกลับ) แล้วใส่ชุดใหม่
@@ -6116,7 +6372,7 @@ class Component extends DCLogic {
     if (!navigator.geolocation) { this.setState({ ciGeoStatus: 'fail' }); return; }
     this.setState({ ciGeoStatus: 'locating', ciAcc: null });
     navigator.geolocation.getCurrentPosition(
-      p => this.setState({ ciPos: { lat: p.coords.latitude, lng: p.coords.longitude }, ciAcc: Math.round(p.coords.accuracy), ciGeoStatus: 'ok' }),
+      p => { if (this.state.ciPosSrc === 'photo') return; this.setState({ ciPos: { lat: p.coords.latitude, lng: p.coords.longitude }, ciPosSrc: 'gps', ciAcc: Math.round(p.coords.accuracy), ciGeoStatus: 'ok' }); },
       () => this.setState({ ciGeoStatus: 'fail' }),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
@@ -6455,7 +6711,7 @@ class Component extends DCLogic {
     } catch (e) { this.setState({ aiBusy: false, aiErr: String(e.message || e) }); }
   }
   get checkins() {
-    try { return JSON.parse(localStorage.getItem('wtn-checkins')) || {}; } catch (e) { return {}; }
+    return this._rvMemo('checkins', () => { try { return JSON.parse(localStorage.getItem('wtn-checkins')) || {}; } catch (e) { return {}; } });
   }
   saveCheckins(o) {
     o = o || {};
@@ -6564,7 +6820,7 @@ class Component extends DCLogic {
   // ── โมเมนต์เคลื่อนไหว: คลิปสั้นจากมือถือ → เก็บเป็นเฟรมนิ่ง 1 ใบ + สตริป 12 เฟรมที่เล่นวนได้ ──
   // ตัวไฟล์วิดีโอไม่ถูกเก็บและไม่อัปคลาวด์ — รวมสองไฟล์แค่ ~รูปนิ่งใบครึ่ง
   SPR = { n: 12, w: 330, fps: 6, span: 3 };   // n×w ต้อง < 4096px — เกินนี้ canvas บน iOS คืนภาพเปล่า (n ผูกกับ @keyframes wtnSpr ที่ -1200%)
-  get sprites() { try { return JSON.parse(localStorage.getItem('wtn-sprite')) || {}; } catch (e) { return {}; } }
+  get sprites() { return this._rvMemo('sprites', () => { try { return JSON.parse(localStorage.getItem('wtn-sprite')) || {}; } catch (e) { return {}; } }); }
   spriteOf(ref) { const v = this.sprites[String(ref || '')]; return (v && v.ref) ? v : null; }
   saveSprite(ref, info) {
     try {
@@ -6728,7 +6984,7 @@ class Component extends DCLogic {
     if (!ex) { this.showToast('รูปนี้ไม่มีวัน-เวลาติดมากับไฟล์ (หากส่งมาทางแชท/HEIC มักจะถูกตัดทิ้ง)'); return; }
     const patch = {};
     if (ex.at) { patch.ciAt = ex.at; patch.ciFromPhoto = new Date(ex.at).toLocaleString(this.LC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
-    if (ex.lat != null) { patch.ciPos = { lat: +ex.lat.toFixed(5), lng: +ex.lng.toFixed(5) }; patch.ciGeoStatus = 'ok'; }
+    if (ex.lat != null) { patch.ciPos = { lat: +ex.lat.toFixed(5), lng: +ex.lng.toFixed(5) }; patch.ciPosSrc = 'photo'; patch.ciGeoStatus = 'ok'; }
     this.setState(patch);
     this.showToast('✓ ใช้เวลาจากรูปนี้: ' + this.photoMetaLabel(ex));
   }
@@ -6750,17 +7006,32 @@ class Component extends DCLogic {
     if (!ex) return;
     const patch = {};
     if (ex.at) { patch.ciAt = ex.at; patch.ciFromPhoto = new Date(ex.at).toLocaleString(this.LC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
-    if (ex.lat != null && !(this.state.ciPos && this.state.ciPos.lat != null)) {
+    // พิกัดในรูป = ที่ที่ถ่ายจริง ชนะตำแหน่งเครื่องตอนนี้เสมอ (จดย้อนหลังบนคอม ตำแหน่งเครื่องคือบ้าน)
+    if (ex.lat != null && this.state.ciPosSrc !== 'photo') {
       patch.ciPos = { lat: +ex.lat.toFixed(5), lng: +ex.lng.toFixed(5) };
+      patch.ciPosSrc = 'photo';
       patch.ciGeoStatus = 'ok';
     }
     if (Object.keys(patch).length) this.setState(patch);
   }
+  // ตำแหน่งเครื่องตอนนี้ใช้ได้เฉพาะโมเมนต์ของ "วันนี้" — จดย้อนหลังแล้วปักหมุดที่บ้านคือหมุดผิด (เจ้าของเจอ 29 ต.ค. 69)
+  ciPosStale() {
+    if (this.state.ciPosSrc !== 'gps' || !this.state.ciPos) return false;
+    const at = new Date(this.state.ciAt || this.dayTs(this.state.day));
+    return at.toDateString() !== new Date().toDateString();
+  }
+  ciDropFiles(e) {
+    e.preventDefault(); this._ciDragEl(e, false);
+    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(f => /^(image|video)\//.test(f.type || ''));
+    if (!files.length) { this.showToast('วางได้เฉพาะรูปหรือคลิป'); return; }
+    this.addCiPhotos({ target: { files, value: '' } });
+  }
+  _ciDragEl(e, on) { const el = e && e.currentTarget; if (el && el.classList) el.classList.toggle('drag', on); }
   saveCi() {
     const name = (this.state.ciName || '').trim();
     if (!name) return;
     const all = this.checkins;
-    const pos = this.state.ciPos || {};
+    const pos = this.ciPosStale() ? {} : (this.state.ciPos || {});
     const ei = this.state.ciEditIdx;
     const cts = this.state.ciAt || this.dayTs(this.state.day);
     const tLabel = new Date(cts).toLocaleTimeString(this.LC, { hour: '2-digit', minute: '2-digit' });
@@ -6800,6 +7071,13 @@ class Component extends DCLogic {
     (all[k] || []).sort((a, b) => (a.at || 0) - (b.at || 0));
     this.saveCheckins(all);
     if (ei == null && saved) this.upsertLocalMoment(this.ciMoment(saved, true));
+    // แก้บันทึกที่ขึ้นฟีดไปแล้ว → ฉบับในฟีดต้องแก้ตาม (เดิมค้างข้อความแรกไว้ เจ้าของถึงขั้นลบทิ้งเพื่อใส่ใหม่ · 29 ต.ค. 69)
+    //   เก็บดาว/หมวด/ไลก์ของโมเมนต์เดิมไว้ เปลี่ยนเฉพาะเนื้อหาที่มาจากบันทึก
+    else if (saved && saved.published && saved.mid) {
+      const old = this.moments.find(x => x.id === saved.mid), nm = this.ciMoment(saved, true);
+      this.upsertLocalMoment(old ? { ...old, name: nm.name, text: nm.text, photos: nm.photos, at: nm.at,
+        lat: nm.lat != null ? nm.lat : old.lat, lng: nm.lng != null ? nm.lng : old.lng } : nm);
+    }
     const amt = Number(this.state.ciAmt);
     if (ei == null && amt > 0) this.addExpense(this.state.ciCat || 'อาหาร', amt, name, cts);
     const located = pos.lat != null;
@@ -6836,7 +7114,7 @@ class Component extends DCLogic {
     try { location.reload(); } catch (e) { this.forceUpdate(); }
   }
   get profile() {
-    try { return JSON.parse(localStorage.getItem('wtn-profile')) || {}; } catch (e) { return {}; }
+    return this._rvMemo('profile', () => { try { return JSON.parse(localStorage.getItem('wtn-profile')) || {}; } catch (e) { return {}; } });
   }
   // ชื่อ/ไบโอเริ่มต้น: บัญชีใหม่ใช้ชื่อของตัวเอง ไม่ใช่ค่า hardcode ของ Nim
   get defName() { return (this.profile.name || '').trim() || (this.acct && this.acct.name) || 'ฉัน'; }
@@ -7000,7 +7278,9 @@ class Component extends DCLogic {
   get stories() {
     // localStorage.getItem คืน string ทุกครั้ง แต่ JSON.parse ของบล็อบนี้แพง — และหน้าฟีด/โปรไฟล์เรียก this.stories หลายจุดในเรนเดอร์เดียว
     // แคชผลลัพธ์ไว้ตามค่า raw string ล่าสุด กันพาร์สซ้ำถ้าเนื้อหายังไม่เปลี่ยน
-    const raw = (() => { try { return localStorage.getItem('wtn-stories'); } catch (e) { return null; } })();
+    // ⚡ ในรอบเรนเดอร์อ่านสตริง (2–3 MB) ครั้งเดียว — getter นี้ถูกเรียกหลายร้อยครั้งต่อหนึ่งตัวอักษร (tripPhaseInfo ฯลฯ)
+    //   ยังคืน "สำเนาชั้นบน" ทุกครั้งเหมือนเดิม
+    const raw = this._rvMemo('storiesRaw', () => { try { return localStorage.getItem('wtn-stories'); } catch (e) { return null; } });
     let a;
     if (this._storiesRawCache === raw && this._storiesParsedCache) {
       a = this._storiesParsedCache;
@@ -7156,6 +7436,16 @@ class Component extends DCLogic {
   // ---------- Stories = travel journals with chapters (ตอน) ----------
   // เติมค่าเริ่มต้นแบบ copy-on-write — ห้ามแก้ตัวเดิม เพราะ s อาจเป็นอ็อบเจกต์ในแคช (ตัวเทียบของ _stampChanged)
   normStory(s) {
+    // ⚡ ในรอบเรนเดอร์เดียว เรื่องเดียวกันถูก normStory หลายพันครั้ง — จำผลต่ออ็อบเจกต์ (นอกรอบ = คำนวณสดเหมือนเดิม)
+    const m = this._rvm;
+    if (!m || !s || typeof s !== 'object') return this._normStory(s);
+    const g = this._lsGen();
+    if (!m.ns || m.nsG !== g) { m.ns = new WeakMap(); m.nsG = g; }
+    let r = m.ns.get(s);
+    if (r === undefined) { r = this._normStory(s); m.ns.set(s, r); }
+    return r;
+  }
+  _normStory(s) {
     if (!s) return s;
     const d = {};
     if (!Array.isArray(s.chapters)) {
@@ -7845,7 +8135,7 @@ class Component extends DCLogic {
   }
 
   // ---------- MOMENTS (โพสต์สั้น / เช็คอินเผยแพร่) ----------
-  get moments() { try { return JSON.parse(localStorage.getItem('wtn-moments')) || []; } catch (e) { return []; } }
+  get moments() { return this._rvMemo('moments', () => { try { return JSON.parse(localStorage.getItem('wtn-moments')) || []; } catch (e) { return []; } }); }
   saveMoments(a) { a = this._stampChanged(this.moments, a, 'id'); try { localStorage.setItem('wtn-moments', JSON.stringify(a)); } catch (e) { this.rescueSave('wtn-moments', a, '(โมเมนต์)'); } }
   upsertLocalMoment(m) {
     m._m = Date.now();
@@ -7853,7 +8143,7 @@ class Component extends DCLogic {
     if (m.published !== false) a.unshift(m);
     this.saveMoments(a);
   }
-  get mlikes() { try { return JSON.parse(localStorage.getItem('wtn-mlikes')) || {}; } catch (e) { return {}; } }
+  get mlikes() { return this._rvMemo('mlikes', () => { try { return JSON.parse(localStorage.getItem('wtn-mlikes')) || {}; } catch (e) { return {}; } }); }
   momentLiked(id) { return !!this.mlikes[id]; }
   get mcats() { try { const a = JSON.parse(localStorage.getItem('wtn-mcats')); if (Array.isArray(a) && a.length) return a; } catch (e) {} return ['ท่องเที่ยว', 'อาหาร', 'ที่พัก', 'ผู้คน', 'ความรู้สึก']; }
   saveMcats(a) { try { localStorage.setItem('wtn-mcats', JSON.stringify(a)); } catch (e) {} }
@@ -7866,7 +8156,7 @@ class Component extends DCLogic {
     if (s < 3600) return Math.floor(s / 60) + ' นาทีที่แล้ว';
     if (s < 86400) return Math.floor(s / 3600) + ' ชม.ที่แล้ว';
     if (s < 604800) return Math.floor(s / 86400) + ' วันก่อน';
-    try { return new Date(ts).toLocaleDateString(this.LC, { day: 'numeric', month: 'short' }); } catch (e) { return ''; }
+    try { return this._dtf(this.LC, { day: 'numeric', month: 'short' }).format(new Date(ts)); } catch (e) { return ''; }
   }
   // ลิงก์คลิปในเนื้อโมเมนต์ (วางลิงก์ YouTube / TikTok / Instagram ไว้ในบันทึกได้เลย)
   clipOf(text) {
@@ -8784,6 +9074,17 @@ class Component extends DCLogic {
   //   เป็นรายการใน wtn-docs ชนิด kind:'note' + text · ซิงก์ไปกับเอกสารเดิม (รวมรายชิ้นด้วย id) ไม่ต้องแตะตัวรวมข้อมูล
   //   ⚠ ไม่ลง PDF แผนเดินทาง (เจ้าของสั่ง: "ไม่ต้องให้ไปอยู่ใน pdf") — เป็นโน้ตส่วนตัว
   //   แอปรุ่นเก่าเห็นเป็นเอกสารที่ "ยังไม่ได้แนบไฟล์" — ไม่พัง แค่อ่านข้อความไม่ได้
+  aiPlain(t) { return String(t || '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,4}\s+/gm, ''); }
+  // เก็บคำตอบ AI เป็นโน้ตในหน้า "ตั๋ว & เอกสาร" ของทริปที่เปิดอยู่ — เจ้าของ: "จะได้ไม่ต้องถามซ้ำหลายๆครั้ง" (30 ต.ค. 69)
+  aiSaveAsNote() {
+    const text = this.aiPlain(this.state.aiAnswer).trim(); if (!text) return;
+    const q = String(this.state.aiLastQ || '').trim();
+    const name = q ? (q.length > 60 ? q.slice(0, 59) + '…' : q) : 'จาก AI';
+    const list = this.docs.slice();
+    list.push({ id: 'note' + Date.now(), name, sub: '', kind: 'note', text });
+    this.saveDocs(list);
+    this.showToast('✓ เก็บไว้ใน "ตั๋ว & เอกสาร" แล้ว');
+  }
   addDocNote() {
     const id = 'note' + Date.now(), list = this.docs.slice();
     list.push({ id, name: 'โน้ต', sub: '', kind: 'note', text: '' });
@@ -9387,7 +9688,9 @@ class Component extends DCLogic {
     this.rebuildCiMoments();
     setTimeout(() => this.backfillPlaces(), 2500);   // เติมชื่อสถานที่ + ภูมิอากาศให้บันทึกเก่า
     this.initA2HS();
-    try { const g = new URLSearchParams(location.search).get('go'); if (g === 'plan' || g === 'stories') setTimeout(() => this.setTab(g), 0); } catch (e) {}
+    try { const g = new URLSearchParams(location.search).get('go'); if (g === 'plan' || g === 'stories') setTimeout(() => this.setTab(g), 0); else if (g === 'today') setTimeout(() => this.go('today'), 0); } catch (e) {}
+    // แตะการเตือน Web Push ตอนแอปเปิดค้างอยู่ — sw ส่งข้อความมาแทนการเปิดหน้าต่างใหม่
+    try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', ev => { const g = ev.data && ev.data.wtnGo; if (g === 'stories') this.setTab('stories'); else if (g === 'today') this.go('today'); }); } catch (e) {}
     try { const q = new URLSearchParams(location.search); if (q.get('paid')) { this.showToast('ขอบคุณ! กำลังยืนยันการชำระเงิน…'); let n = 0; const t = setInterval(() => { this.syncPremium(); if (++n >= 8) clearInterval(t); }, 2500); history.replaceState(null, '', location.pathname); } } catch (e) {}
     this._pp = () => this.forceUpdate();
     window.__wtn = this;   // ช่องทางตรวจสอบจากคอนโซล (อ่านอย่างเดียว)
@@ -9419,7 +9722,7 @@ class Component extends DCLogic {
     };
     window.addEventListener('online', this._onOff);
     window.addEventListener('offline', this._onOff);
-    this._visSync = () => { if (document.visibilityState === 'visible') { if (navigator.onLine !== false) { this.cloudPull(); this.retryPendingPush(); } this.setState({ online: navigator.onLine !== false }); this.notiSync(); } else this.flushCloudPush(); };
+    this._visSync = () => { if (document.visibilityState === 'visible') { if (navigator.onLine !== false) { this.cloudPull(); this.retryPendingPush(); } this.setState({ online: navigator.onLine !== false }); this.notiSync(); } else { this.flushCloudPush(); this.webPushSync(); } };
     document.addEventListener('visibilitychange', this._visSync);
     this.notiBindTap();
     setTimeout(() => this.notiSync(), 1500);   // ตั้งรอบแรกตอนเปิดแอป
@@ -10255,7 +10558,7 @@ class Component extends DCLogic {
     }
   }
   get acct() {
-    try { return JSON.parse(localStorage.getItem('wtn-auth')) || {}; } catch (e) { return {}; }
+    return this._rvMemo('acct', () => { try { return JSON.parse(localStorage.getItem('wtn-auth')) || {}; } catch (e) { return {}; } });
   }
   get isGuest() { const a = this.acct; return !(a && (a.name || a.email || a.uid)); }
   gotoSignup() { try { history.replaceState(null, '', location.pathname); } catch (e) {} this._deepDone = true; this.setState({ screen: 'onboard', history: [], auth: 'choice', deepLoading: false, deepErr: false }); }
@@ -10296,14 +10599,25 @@ class Component extends DCLogic {
     } catch (e) { return false; }
   }
   // ข้อความต้องพกบริบทมาด้วย ไม่ใช่สั่งงานเปล่าๆ ("อย่าลืมบันทึก" = คนปิดการแจ้งเตือน)
-  notiDailyBody() {
+  //   ⚠ ชื่อที่ต้องมาจากทริปที่ "กำลังเที่ยวในวันนั้น" ไม่ใช่ทริปที่เปิดค้างในแอป (curTripRec)
+  //   เดิมใช้ทริปที่เปิดอยู่ กลับจากเซี่ยะเหมินแล้วยังเตือน "วันนี้ที่เซี่ยะเหมิน" ทุกคืน (เจ้าของเจอ 2 พ.ย. 69)
+  //   at = วันที่จะเตือน (แอป iOS ตั้งล่วงหน้า 14 วัน แต่ละวันต้องคิดของตัวเอง)
+  notiDailyBody(at) {
     let where = '';
     try {
-      const t = this.curTripRec() || {};
+      const day = this._ymd(at == null ? Date.now() : at);
+      const t = (this.userTrips || []).find(x => x && x.start && x.end && x.start <= day && day <= x.end) || {};
       where = String(t.city || t.name || '').replace(/\s*·\s*\d+\s*วัน\s*$/, '').trim();
     } catch (e) {}
     return where ? ('วันนี้ที่' + where + ' — เลือกรูปสักสองสามใบ แล้วเขียนสองบรรทัด')
                  : 'เลือกรูปของวันนี้สักสองสามใบ แล้วเขียนสองบรรทัด';
+  }
+  // Web Push: เซิร์ฟเวอร์เก็บข้อความไว้ก้อนเดียว ใช้ซ้ำทุกคืนจนกว่าแอปจะซิงก์ใหม่
+  //   ใส่ชื่อทริปเฉพาะตอน "วันนี้กับพรุ่งนี้ยังอยู่ในทริปเดียวกัน" — วันสุดท้ายของทริปใช้ข้อความกลาง
+  //   ไม่งั้นกลับบ้านแล้วไม่ได้เปิดแอป จะยังได้ "วันนี้ที่เซี่ยะเหมิน" ต่อไปเรื่อยๆ
+  _webPushBody() {
+    const a = this.notiDailyBody(), b = this.notiDailyBody(Date.now() + 86400000);
+    return a === b ? a : this.notiDailyBody(0);   // 0 = ปี 1970 ไม่มีทริป = ข้อความกลาง
   }
   // ทริปที่เพิ่งจบและมีของพอจะเรียบเรียง (เฟส 2) — จังหวะเดียวที่ชวนทำเล่มแล้วได้ผล
   notiTripsDue() {
@@ -10333,7 +10647,7 @@ class Component extends DCLogic {
   // และการตั้งใหม่ทุกครั้งที่เปิดแอป ทำให้ย้าย timezone แล้วเวลาเตือนตามไปเอง
   async notiSync() {
     const LN = this._LN;
-    if (!LN) return 'no-native';
+    if (!LN) { this.webPushSync(); return 'no-native'; }   // เว็บแอป: ส่งค่าตั้ง/บริบทขึ้นเซิร์ฟเวอร์แทน (Web Push)
     // ⚠ ห้ามทิ้งคำขอที่ชนกัน — เคยเป็นบั๊ก: เปลี่ยนเวลาเตือนตอนที่รอบเปิดแอปยังทำไม่เสร็จ
     // ค่าใหม่ถูกบันทึกลง localStorage แต่ไม่เคยถูกตั้งจริง แล้วเงียบโดยไม่มีสัญญาณอะไรเลย
     if (this._notiBusy) { this._notiAgain = true; return 'busy'; }
@@ -10350,7 +10664,8 @@ class Component extends DCLogic {
       // เคยเป็นบั๊ก: เปิดแอปก่อนเวลาเตือนไม่กี่วินาที → ยกเลิกของเดิมทิ้งหมด แล้วตัวที่ใกล้ถึงเวลา
       // ก็ตั้งใหม่ไม่ได้เพราะติดกันชนเวลา → การเตือนของวันนั้นหายไปเงียบๆ โดยผู้ใช้ไม่รู้เลย
       const sig = JSON.stringify([cfg.on, cfg.time, this._ymd(), this.notiLoggedToday(),
-        new Date().getTimezoneOffset(), this.notiTripsDue().map(d => d.id + ':' + d.items)]);
+        new Date().getTimezoneOffset(), this.notiTripsDue().map(d => d.id + ':' + d.items),
+        (this.userTrips || []).map(t => t && [t.id, t.start, t.end, t.city || t.name])]);   // ข้อความรายวันขึ้นกับช่วงวันของทริป
       if (sig === this._notiSig) return 'same';
       try {
         const pend = await LN.getPending();
@@ -10361,14 +10676,13 @@ class Component extends DCLogic {
       const hm = String(cfg.time || '20:30').split(':');
       const hh = Math.min(23, Math.max(0, parseInt(hm[0], 10) || 20));
       const mm = Math.min(59, Math.max(0, parseInt(hm[1], 10) || 30));
-      const body = this.notiDailyBody();
       const skipToday = this.notiLoggedToday();
       const list = [];
       for (let i = 0; i < 14; i++) {
         if (i === 0 && skipToday) continue;
         const at = new Date(); at.setDate(at.getDate() + i); at.setHours(hh, mm, 0, 0);
         if (at.getTime() <= Date.now() + 2000) continue;   // กันชนแค่พอให้ตั้งทัน ไม่ใช่ 30 วิ
-        list.push({ id: 1000 + i, title: 'บันทึกวันนี้', body,
+        list.push({ id: 1000 + i, title: 'บันทึกวันนี้', body: this.notiDailyBody(at),
           schedule: { at, allowWhileIdle: true }, extra: { go: 'moment' } });
       }
       this.notiTripsDue().forEach((d, i) => {
@@ -10447,6 +10761,70 @@ class Component extends DCLogic {
         this.forceUpdate();
       });
     } catch (e) {}
+  }
+  // ── Web Push: เตือนบันทึกบนเว็บแอป (22 ต.ค. 2569) ────────────────────────────
+  // เจ้าของใช้เว็บแอปมากกว่าแอป iOS แล้ว · เว็บตั้งนาฬิกาปลุกในเครื่องไม่ได้ → ให้เซิร์ฟเวอร์ยิงมาแทน
+  // ตาราง push_subs (supabase/web-push.sql) เก็บต่อเครื่อง: เวลา · เขตเวลา · ข้อความ · วันที่บันทึกแล้ว · ทริปที่ต้องชวนเรียบเรียง
+  // ฟังก์ชัน push-reminders (cron ทุก 15 นาที) อ่านตารางแล้วยิงตามกติกาเดียวกับแอป iOS
+  // ⚠ iPhone รับ push ได้เฉพาะเว็บที่ "เพิ่มลงหน้าจอโฮม" แล้วเปิดจากไอคอน — ในแท็บ Safari ไม่มี PushManager
+  webPushSupported() {
+    try { return !this._LN && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !!((window.WTN_SUPABASE || {}).vapidPublic); }
+    catch (e) { return false; }
+  }
+  _b64u(s) {
+    const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(b, c => c.charCodeAt(0));
+  }
+  async _wpSub(create) {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: this._b64u(window.WTN_SUPABASE.vapidPublic) });
+    return sub;
+  }
+  // เรียกจากการแตะสวิตช์เท่านั้น — iOS ขอสิทธิ์แจ้งเตือนได้เฉพาะตอนผู้ใช้แตะ (ต้องเรียก requestPermission ก่อน await อื่น)
+  async webPushEnable() {
+    if (!this.webPushSupported()) return 'unsupported';
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') return 'no-perm';
+    const uid = await this.ensureUid();
+    if (!uid) return 'no-login';
+    try { await this._wpSub(true); } catch (e) { console.warn('[wtn] push subscribe', e); return 'err'; }
+    this._wpSig = '';
+    return await this.webPushSync();
+  }
+  // ส่งค่าตั้ง + บริบทของวันนี้ขึ้นไปให้เซิร์ฟเวอร์ — เรียกตอนเปิดแอป/กลับมาหน้าจอ/ออกจากแอป/เปลี่ยนค่าตั้ง
+  // ⚠ ต้องเรียกตอน "ออกจากแอป" ด้วย ไม่งั้นบันทึกตอนบ่ายแล้วปิดแอป เซิร์ฟเวอร์ยังไม่รู้ ตอนเย็นจะทวงของที่ทำไปแล้ว
+  async webPushSync() {
+    try {
+      if (!this.webPushSupported() || Notification.permission !== 'granted') return 'no-perm';
+      const sub = await this._wpSub(false);
+      if (!sub) return 'no-sub';
+      const be = window.WTNBackend, uid = await this.ensureUid();
+      if (!be || !be._sb || !uid) return 'no-login';
+      const cfg = this.notiCfg, j = sub.toJSON(), keys = j.keys || {};
+      const due = this.notiTripsDue().map(d => { const at = new Date(d.end); at.setDate(at.getDate() + 3); return { id: d.id, name: d.name, items: d.items, photos: d.photos, at: this._ymd(at) }; });
+      let tz = 'Asia/Bangkok'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
+      const row = { endpoint: j.endpoint, user_id: uid, p256dh: keys.p256dh, auth: keys.auth, on_: !!cfg.on,
+        at_time: cfg.time || '20:30', tz, body: this._webPushBody(), logged: this.notiLoggedToday() ? this._ymd() : '',
+        trips_due: due, updated_at: new Date().toISOString() };
+      const sig = JSON.stringify(row).replace(/"updated_at":"[^"]*"/, '');
+      if (sig === this._wpSig) return 'same';
+      const { error } = await be._sb.from('push_subs').upsert(row, { onConflict: 'endpoint' });
+      if (error) { console.warn('[wtn] push_subs', error); return 'err'; }
+      this._wpSig = sig;
+      return 'ok';
+    } catch (e) { console.warn('[wtn] webPushSync', e); return 'err'; }
+  }
+  // ยิงทดสอบหาเครื่องของตัวเองทันที — ไม่ต้องรอถึงเวลาเตือน
+  async webPushTest() {
+    const be = window.WTNBackend;
+    if (!be || !be._sb) { this.showToast('ยังไม่ได้เชื่อมคลาวด์'); return; }
+    await this.webPushSync();
+    try {
+      const { data, error } = await be._sb.functions.invoke('push-reminders', { body: { test: true } });
+      if (error) throw error;
+      this.showToast(data && data.devices ? 'ส่งแล้ว — ภายในไม่กี่วินาทีควรเด้ง' : 'ยังไม่พบเครื่องนี้ในระบบ ลองปิดแล้วเปิดสวิตช์ใหม่');
+    } catch (e) { this.showToast('ส่งทดสอบไม่สำเร็จ: ' + ((e && e.message) || e)); }
   }
   get isNativeApp() {
     try {
@@ -14513,7 +14891,8 @@ class Component extends DCLogic {
     if (this._geo || this._geoLoading) return;
     this._geoLoading = true;
     // แผนที่เป็นข้อมูลสาธารณะ สร้างใหม่ได้ — ห้ามอยู่ใน namespace wtn- ที่ถูกซิงก์/สำรอง
-    try { localStorage.removeItem('wtn-geo-v1'); localStorage.removeItem('wtn-geo-v2'); localStorage.removeItem('vela-geo-cache-v2'); } catch (e) {}
+    // ทำครั้งเดียวพอ — ถ้าโหลดแผนที่ไม่ได้ (ออฟไลน์) ฟังก์ชันนี้ถูกเรียกทุกรอบเรนเดอร์ = ลบซ้ำทุกตัวอักษรที่พิมพ์
+    if (!this._geoClean) { this._geoClean = 1; try { localStorage.removeItem('wtn-geo-v1'); localStorage.removeItem('wtn-geo-v2'); localStorage.removeItem('vela-geo-cache-v2'); } catch (e) {} }
     try { const c = JSON.parse(localStorage.getItem('vela-geo-cache-v3')); if (c && c.length) { this._geo = c; this._geoLoading = false; return; } } catch (e) {}
     fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json')
       .then(r => r.json())
@@ -14526,7 +14905,47 @@ class Component extends DCLogic {
       .then(() => { this._geoLoading = false; this.forceUpdate(); });
   }
   WORLD = [["ไทย","🇹🇭",15,101],["ญี่ปุ่น","🇯🇵",36.2,138.3],["เกาหลีใต้","🇰🇷",36.5,127.8],["จีน","🇨🇳",35.9,104.2],["ฮ่องกง","🇭🇰",22.3,114.2],["ไต้หวัน","🇹🇼",23.7,121],["เวียดนาม","🇻🇳",16,108],["ลาว","🇱🇦",19.9,102.5],["กัมพูชา","🇰🇭",12.5,105],["เมียนมา","🇲🇲",21.9,95.9],["มาเลเซีย","🇲🇾",4.2,101.9],["สิงคโปร์","🇸🇬",1.35,103.8],["อินโดนีเซีย","🇮🇩",-2,117],["ฟิลิปปินส์","🇵🇭",12.8,121.7],["อินเดีย","🇮🇳",22.6,79],["เนปาล","🇳🇵",28.4,84.1],["ภูฏาน","🇧🇹",27.5,90.4],["ศรีลังกา","🇱🇰",7.9,80.7],["มัลดีฟส์","🇲🇻",3.2,73],["คาซัคสถาน","🇰🇿",48,66.9],["อุซเบกิสถาน","🇺🇿",41.4,64.6],["คีร์กีซสถาน","🇰🇬",41.2,74.8],["จอร์เจีย","🇬🇪",42.3,43.4],["ตุรกี","🇹🇷",39,35.2],["สหรัฐอาหรับเอมิเรตส์","🇦🇪",23.4,53.8],["กาตาร์","🇶🇦",25.3,51.2],["ซาอุดีอาระเบีย","🇸🇦",23.9,45.1],["จอร์แดน","🇯🇴",30.6,36.2],["อิสราเอล","🇮🇱",31,34.9],["โอมาน","🇴🇲",21,57],["อิหร่าน","🇮🇷",32.4,53.7],["อังกฤษ","🇬🇧",54,-2.4],["ฝรั่งเศส","🇫🇷",46.6,2.2],["อิตาลี","🇮🇹",42.5,12.6],["สเปน","🇪🇸",40,-3.7],["โปรตุเกส","🇵🇹",39.5,-8],["เยอรมนี","🇩🇪",51.2,10.4],["สวิตเซอร์แลนด์","🇨🇭",46.8,8.2],["ออสเตรีย","🇦🇹",47.5,14.5],["เนเธอร์แลนด์","🇳🇱",52.1,5.3],["เบลเยียม","🇧🇪",50.5,4.5],["กรีซ","🇬🇷",39.1,21.8],["เช็ก","🇨🇿",49.8,15.5],["ฮังการี","🇭🇺",47.2,19.5],["โปแลนด์","🇵🇱",51.9,19.1],["โครเอเชีย","🇭🇷",45.1,15.2],["นอร์เวย์","🇳🇴",60.5,8.5],["สวีเดน","🇸🇪",60.1,18.6],["เดนมาร์ก","🇩🇰",56,10],["ฟินแลนด์","🇫🇮",64,26],["ไอซ์แลนด์","🇮🇸",64.9,-19],["ไอร์แลนด์","🇮🇪",53.4,-8],["รัสเซีย","🇷🇺",61.5,105],["อียิปต์","🇪🇬",26.8,30.8],["โมร็อกโก","🇲🇦",31.8,-7.1],["แอฟริกาใต้","🇿🇦",-30.6,22.9],["เคนยา","🇰🇪",-0.02,37.9],["แทนซาเนีย","🇹🇿",-6.4,34.9],["สหรัฐฯ","🇺🇸",39.8,-100.4],["แคนาดา","🇨🇦",56.1,-106.3],["เม็กซิโก","🇲🇽",23.6,-102.5],["บราซิล","🇧🇷",-10.3,-53.2],["อาร์เจนตินา","🇦🇷",-38.4,-63.6],["เปรู","🇵🇪",-9.2,-75],["ชิลี","🇨🇱",-35.7,-71.5],["คิวบา","🇨🇺",21.5,-77.8],["ออสเตรเลีย","🇦🇺",-25.3,133.8],["นิวซีแลนด์","🇳🇿",-40.9,174.9],["ฟิจิ","🇫🇯",-17.7,178],["เอธิโอเปีย","🇪🇹",9.1,40.5],["มาดากัสการ์","🇲🇬",-18.8,46.9],["ตูนิเซีย","🇹🇳",33.9,9.5],["แอลจีเรีย","🇩🇿",28,1.7],["นามิเบีย","🇳🇦",-22.6,18.5],["บอตสวานา","🇧🇼",-22.3,24.7],["ซิมบับเว","🇿🇼",-19,29.2],["แซมเบีย","🇿🇲",-13.1,27.8],["โมซัมบิก","🇲🇿",-18.7,35.5],["ยูกันดา","🇺🇬",1.4,32.3],["รวันดา","🇷🇼",-1.9,29.9],["เซเนกัล","🇸🇳",14.5,-14.5],["กานา","🇬🇭",7.9,-1],["ไนจีเรีย","🇳🇬",9.1,8.7],["มอริเชียส","🇲🇺",-20.3,57.6],["เซเชลส์","🇸🇨",-4.7,55.5],["เลบานอน","🇱🇧",33.9,35.9],["คูเวต","🇰🇼",29.3,47.5],["บาห์เรน","🇧🇭",26,50.5],["ทาจิกิสถาน","🇹🇯",38.9,71.3],["เติร์กเมนิสถาน","🇹🇲",38.9,59.6],["อาเซอร์ไบจาน","🇦🇿",40.1,47.6],["อาร์เมเนีย","🇦🇲",40.1,45],["มองโกเลีย","🇲🇳",46.9,103.8],["บังกลาเทศ","🇧🇩",23.7,90.4],["ปากีสถาน","🇵🇰",30.4,69.3],["บรูไน","🇧🇳",4.5,114.7],["ยูเครน","🇺🇦",48.4,31.2],["โรมาเนีย","🇷🇴",45.9,24.9],["บัลแกเรีย","🇧🇬",42.7,25.5],["เซอร์เบีย","🇷🇸",44,21],["สโลวีเนีย","🇸🇮",46.1,14.8],["สโลวาเกีย","🇸🇰",48.7,19.7],["เอสโตเนีย","🇪🇪",58.6,25],["ลัตเวีย","🇱🇻",56.9,24.6],["ลิทัวเนีย","🇱🇹",55.2,23.9],["มอลตา","🇲🇹",35.9,14.4],["ไซปรัส","🇨🇾",35.1,33.4],["แอลเบเนีย","🇦🇱",41.2,20.2],["ลักเซมเบิร์ก","🇱🇺",49.8,6.1],["โคลอมเบีย","🇨🇴",4.6,-74.3],["เอกวาดอร์","🇪🇨",-1.8,-78.2],["โบลิเวีย","🇧🇴",-16.3,-63.6],["อุรุกวัย","🇺🇾",-32.5,-55.8],["คอสตาริกา","🇨🇷",9.7,-83.8],["ปานามา","🇵🇦",8.5,-80.8],["กัวเตมาลา","🇬🇹",15.8,-90.2],["ปาปัวนิวกินี","🇵🇬",-6.3,143.9],["เฟรนช์โปลินีเซีย","🇵🇫",-17.7,-149.4],["ซามัว","🇼🇸",-13.8,-172.1],["วานูอาตู","🇻🇺",-15.4,166.9]];
+  // ⚡ พิมพ์ทีละตัว = renderVals ทั้งก้อน (ดู CLAUDE.md "พิมพ์อืดบน Android")
+  //   getter อย่าง days/checkins/moments/userTrips อ่าน localStorage + JSON.parse ใหม่ทุกครั้งที่ถูกเรียก
+  //   และในรอบเดียวถูกเรียกหลายสิบครั้ง → จำผลไว้ "ภายในรอบเรนเดอร์เดียว" เท่านั้น
+  //   ⚠ นอก renderVals (ปุ่ม/handler) _rvm = null → ได้ของสดเหมือนเดิมทุกครั้ง — โค้ดที่แก้แล้วบันทึกไม่ถูกแตะ
+  //   ⚠ มีการเขียน localStorage ระหว่างรอบ (เช่น migrateStopTimes) → _lsGen ขยับ → ทิ้งที่จำไว้ทั้งหมด
+  _lsGen() {
+    if (!window.__wtnLsGenOn) {
+      window.__wtnLsGenOn = 1; window.__wtnLsGen = 0;
+      try {
+        const P = Storage.prototype, bump = () => { window.__wtnLsGen++; };
+        ['setItem', 'removeItem', 'clear'].forEach(f => { const o = P[f]; P[f] = function (k) {
+          if (!(f === 'removeItem' && P.getItem.call(this, k) === null)) bump();   // ลบคีย์ที่ไม่มีอยู่ = ไม่ได้เปลี่ยนอะไร
+          return o.apply(this, arguments); }; });
+        window.addEventListener('storage', bump);   // อีกแท็บเขียน
+      } catch (e) {}
+    }
+    return window.__wtnLsGen;
+  }
+  _rvMemo(key, fn) {
+    const m = this._rvm; if (!m) return fn();
+    const g = this._lsGen(); if (m.g !== g) { m.g = g; m.c = Object.create(null); }
+    if (key in m.c) return m.c[key];
+    const v = fn(); if (m.g === this._lsGen()) m.c[key] = v;   // fn เขียนเองระหว่างทาง = ไม่จำ
+    return v;
+  }
+  // จำข้ามรอบได้ เฉพาะค่าที่เป็นตัวเลข/สรุป (ไม่มีใครเอาไปแก้ต่อ) — หมดอายุเมื่อมีการเขียน localStorage
+  _lsCache(key, fn) {
+    const c = this._lsc || (this._lsc = {}), g = this._lsGen(), e = c[key];
+    if (e && e.g === g) return e.v;
+    const v = fn(); c[key] = { g: this._lsGen(), v }; return v;
+  }
+  // Intl.DateTimeFormat สร้างใหม่ทุกครั้งที่เรียก toLocaleDateString — แพงมากบนมือถือ · ผลลัพธ์ตรงกันทุกตัวอักษร
+  _dtf(loc, opts) {
+    const c = this._dtfC || (this._dtfC = {}), k = loc + '|' + JSON.stringify(opts);
+    return c[k] || (c[k] = new Intl.DateTimeFormat(loc, opts));
+  }
   renderVals() {
+    const prev = this._rvm; this._rvm = { g: -1, c: null };
+    try { return this._renderVals(); } finally { this._rvm = prev; }
+  }
+  _renderVals() {
     const sc = this.state.screen, active = this.state.day;
     const nowCard = this.nowBanner();
     const nowK = nowCard.k, nowT = nowCard.t, nowS = nowCard.s;
@@ -14800,7 +15219,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.10.16b',
+      appVersion: '2026.12.05a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -14821,9 +15240,11 @@ class Component extends DCLogic {
         const EN = this.lang === 'en';
         const t = at ? new Date(at).toLocaleString(this.LC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (EN ? '' : ' น.') : (EN ? 'never' : 'ยังไม่เคย');
         if (this.state.cloud === 'error') return (EN ? 'Sync failed (' : 'ซิงก์ไม่สำเร็จ (') + (this.state.cloudErr || '?') + (EN ? ') · last success ' : ') · สำเร็จล่าสุด ') + t;
+        const held = Number(localStorage.getItem('vela-stories-held') || 0);
+        if (held) return (EN ? '⚠ Stories are NOT syncing — data is ' : '⚠ เรื่องเล่าไม่ได้ซิงก์ — ข้อมูลรวม ') + (held / 1e6).toFixed(2) + (EN ? ' MB, over the limit · other data synced ' : ' MB เกินเพดาน · ส่วนอื่นซิงก์แล้ว ') + t;
         return (EN ? 'Last successful cloud sync ' : 'ซิงก์กับคลาวด์สำเร็จล่าสุด ') + t;
       })(),
-      syncLineColor: this.state.cloud === 'error' ? '#b3563a' : '#8a9b7d',
+      syncLineColor: (this.state.cloud === 'error' || localStorage.getItem('vela-stories-held')) ? '#b3563a' : '#8a9b7d',
       egLine: (() => {
         const o = this._egRead();
         const mb = n => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round((n || 0) / 1024) + ' KB');
@@ -15426,10 +15847,27 @@ class Component extends DCLogic {
             + ';width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)',
           // บอกตรงๆ ว่าบนเว็บยังเด้งไม่ได้ ดีกว่าให้เปิดแล้วเงียบโดยไม่รู้สาเหตุ
           notiNote: !cfg.on ? 'ปิดอยู่'
-            : (nat ? ('เตือน ' + (cfg.time || '20:30') + ' น. เฉพาะวันที่ยังไม่ได้บันทึก')
-                   : 'เปิดไว้แล้ว — จะเด้งเมื่อเปิดในแอป iOS/Android'),
+            : (nat || (this.webPushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'granted')
+                ? ('เตือน ' + (cfg.time || '20:30') + ' น. เฉพาะวันที่ยังไม่ได้บันทึก')
+                : (this.webPushSupported() ? 'เปิดไว้แล้ว — แตะสวิตช์ปิดแล้วเปิดใหม่ เพื่ออนุญาตการแจ้งเตือน'
+                   : 'บน iPhone ต้องเพิ่ม Vela ลงหน้าจอโฮม แล้วเปิดจากไอคอน ถึงจะเตือนได้')),
+          notiWebTest: !nat && !!cfg.on && this.webPushSupported() && typeof Notification !== 'undefined' && Notification.permission === 'granted',
+          notiTestFn: () => this.webPushTest(),
           notiToggle: async () => {
             const next = !this.notiCfg.on;
+            // เว็บแอป: ขอสิทธิ์ทันทีตอนแตะ (iOS ยอมเฉพาะจังหวะที่ผู้ใช้แตะ) ก่อน await อื่นใด
+            if (!nat && next && this.webPushSupported()) {
+              this.saveNotiCfg({ on: true }); this.forceUpdate();
+              const w = await this.webPushEnable();
+              if (w === 'no-perm') { this.saveNotiCfg({ on: false }); this.showToast('ยังไม่ได้อนุญาตให้แจ้งเตือน — เปิดได้ที่ ตั้งค่า › การแจ้งเตือน › Vela'); }
+              else if (w === 'no-login') { this.saveNotiCfg({ on: false }); this.showToast('ต้องเข้าสู่ระบบก่อน ถึงจะเตือนผ่านเว็บได้'); }
+              else if (w === 'err') { this.saveNotiCfg({ on: false }); this.showToast('เปิดการเตือนไม่สำเร็จ ลองใหม่อีกครั้ง'); }
+              else this.showToast('✓ เปิดเตือนแล้ว · ' + (this.notiCfg.time || '20:30') + ' น.');
+              this.forceUpdate();
+              return;
+            }
+            if (!nat && !next) { this.saveNotiCfg({ on: false }); this.forceUpdate(); this.webPushSync(); return; }
+            if (!nat && next) { this.saveNotiCfg({ on: true }); this.forceUpdate(); this.showToast('บน iPhone ต้องเพิ่ม Vela ลงหน้าจอโฮม แล้วเปิดจากไอคอน ถึงจะเตือนได้'); return; }
             this.saveNotiCfg({ on: next });
             this.forceUpdate();
             const r = await this.notiSync();
@@ -15687,6 +16125,10 @@ class Component extends DCLogic {
       ciSheetHost: sc === 'trip' || sc === 'map',   // ชีตเช็คอินต้องโผล่ทั้งหน้าทริปและหน้าแผนที่
       mapRef: el => { this._mapEl = el; if (el) setTimeout(() => this.initMap(), 0); },
       photoPendShow: this.pendPhotos() > 0,
+      meDotShow: this.pendPhotos() > 0 || !!this.syncWarn(),
+      meDotTitle: this.syncWarn() || ('มีรูปยังไม่ขึ้นคลาวด์ ' + this.pendPhotos() + ' ใบ'),   // จุดเดียวกัน ต้องบอกเหตุผลเดียวกันบนหน้า "ฉัน" (เจ้าของเคยเห็นจุดแล้วไม่รู้ว่าทำไม)
+      syncWarnShow: !!this.syncWarn(),
+      syncWarnText: this.syncWarn(),
       photoPendTitle: 'รูปที่ยังไม่ขึ้นคลาวด์ · ' + this.pendPhotos() + ' ใบ',
       retryPhotos: () => this.retryPendingPhotos(),
       retryPhotosLabel: this.state.retryPhBusy ? 'กำลังลองอัป…' : 'ลองอัปรูปที่ค้างอีกครั้ง',
@@ -15734,11 +16176,11 @@ class Component extends DCLogic {
             id: c.mid || ('ci' + idx), author: this.profile.name || 'nimjourney' });
         },
         del: () => this.askConfirm('ลบเช็คอินนี้? ข้อความและรูปที่บันทึกไว้จะหายไป กู้คืนไม่ได้', () => { const all = this.checkins, k = this.ciKey; const c2 = (all[k] || [])[idx]; if (c2 && c2.mid) this.deleteMoment(c2.mid); (all[k] || []).splice(idx, 1); this.saveCheckins(all); this.forceUpdate(); }),
-        edit: () => this.setState({ ciUseBook: this.ciWantsBook(c), ciUsePb: this.ciWantsPb(c), ciFormOpen: true, ciEditIdx: idx, ciName: c.name, ciNote: this.clipBody(c.note || '', this.clipOf(c.note || '')), ciClip: (this.clipOf(c.note || '') || {}).raw || '', ciPhotos: [...(c.photos || [])], ciPos: null, ciGeoStatus: null, ciAt: c.at || this.dayTs(this.state.day), ciFromPhoto: '' }) })),
+        edit: () => this.setState({ ciUseBook: this.ciWantsBook(c), ciUsePb: this.ciWantsPb(c), ciFormOpen: true, ciEditIdx: idx, ciName: c.name, ciNote: this.clipBody(c.note || '', this.clipOf(c.note || '')), ciClip: (this.clipOf(c.note || '') || {}).raw || '', ciPhotos: [...(c.photos || [])], ciPos: null, ciPosSrc: null, ciGeoStatus: null, ciAt: c.at || this.dayTs(this.state.day), ciFromPhoto: '' }) })),
       goCheckIn: () => {
         this._ciFromFab = true;
-        this.setState({ ciFormOpen: true, ciEditIdx: null, ciName: '', ciNote: '', ciClip: '', ciPhotos: [], ciPos: null, ciUseBook: true, ciUsePb: true,
-          ciGeoStatus: 'locating', ciAcc: null, ciAt: this.dayTs(this.state.day || 0), ciAmt: '', ciCat: null, ciFromPhoto: '' });
+        this.setState({ ciFormOpen: true, ciEditIdx: null, ciName: '', ciNote: '', ciClip: '', ciPhotos: [], ciPos: null, ciPosSrc: null, ciUseBook: true, ciUsePb: true,
+          ciGeoStatus: 'locating', ciAcc: null, ciAt: this.newMomentTs(), ciAmt: '', ciCat: null, ciFromPhoto: '' });
         this.grabCiPos();
       },
       ciUseBook: this.state.ciUseBook !== false, ciUsePb: this.state.ciUsePb !== false,
@@ -15750,11 +16192,15 @@ class Component extends DCLogic {
       ciFormOpen: !!this.state.ciFormOpen, ciFormClosed: !this.state.ciFormOpen,
       toggleCiForm: () => {
         const opening = !this.state.ciFormOpen;
-        this.setState({ ciUseBook: true, ciUsePb: true, ciFormOpen: opening, ciEditIdx: null, ciName: '', ciNote: '', ciPhotos: [], ciPos: null, ciGeoStatus: opening ? 'locating' : null, ciAcc: null, ciAt: opening ? this.dayTs(this.state.day) : null, ciFromPhoto: '' });
+        this.setState({ ciUseBook: true, ciUsePb: true, ciFormOpen: opening, ciEditIdx: null, ciName: '', ciNote: '', ciPhotos: [], ciPos: null, ciPosSrc: null, ciGeoStatus: opening ? 'locating' : null, ciAcc: null, ciAt: opening ? this.newMomentTs() : null, ciFromPhoto: '' });
         if (opening) this.grabCiPos();
       },
       ciGeoLocating: this.state.ciGeoStatus === 'locating',
-      ciGeoOk: this.state.ciGeoStatus === 'ok',
+      ciGeoOk: this.state.ciGeoStatus === 'ok' && !this.ciPosStale(),
+      ciGeoStale: this.state.ciGeoStatus === 'ok' && this.ciPosStale(),
+      ciDragOver: e => { e.preventDefault(); this._ciDragEl(e, true); },
+      ciDragLeave: e => this._ciDragEl(e, false),
+      ciDrop: e => this.ciDropFiles(e),
       ciGeoFail: this.state.ciGeoStatus === 'fail',
       ciAccText: this.state.ciAcc ? ('ความแม่น ~' + this.state.ciAcc + ' ม. ') : '',
       retryCiGeo: () => this.grabCiPos(),
@@ -15849,7 +16295,9 @@ class Component extends DCLogic {
       ciWhenVal: this.tsToInput(this.state.ciAt || this.dayTs(this.state.day)),
       setCiWhen: e => { const t = this.inputToTs(e.target.value); if (t) this.setState({ ciAt: t, ciFromPhoto: '' }); },
       ciFromPhoto: this.state.ciFromPhoto || '', ciHasPhotoMeta: !!this.state.ciFromPhoto,
-      setCiNote: e => this.setState({ ciNote: e.target.value }),
+      // มือถือลากมุมขยายช่องไม่ได้ (iOS ไม่มีที่จับ resize) → ช่องโตตามข้อความเอง · คอมยังลากขยายได้เหมือนเดิม
+      setCiNote: e => { this.growTa(e); this.setState({ ciNote: e.target.value }); },
+      growTa: e => this.growTa(e),
       ciDraftPhotos: (this.state.ciPhotos || []).map((p, i) => ({ src: this.px(p),
         clipStyle: this.spriteOf(p) ? "position:absolute;left:-5px;top:-5px;width:21px;height:21px;border-radius:50%;background:#2b241f;color:#fff;font:700 9px 'Anuphan';display:flex;align-items:center;justify-content:center;z-index:2" : 'display:none',
         hasMeta: !!this.photoMeta(p), metaLabel: this.photoMetaLabel(this.photoMeta(p)),
@@ -15885,7 +16333,7 @@ class Component extends DCLogic {
         const ms = this.moments.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
         const cats = this.mcats;
         const catName = i => cats[i] || cats[0] || '';
-        const tHour = ts => new Date(ts).toLocaleTimeString(this.LC, { hour: '2-digit', minute: '2-digit' });
+        const tHour = ts => this._dtf(this.LC, { hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
         const mkRow = m => ({ title: (m.text || '').trim().slice(0, 70) || (m.place || 'โมเมนต์'),
           meta: [tHour(m.at || 0), m.place || '', catName(m.cat || 0)].filter(Boolean).join(' · '),
           hasPhoto: !!(m.photos || []).length, photo: (m.photos || [])[0] ? this.pxT((m.photos || [])[0]) : '',
@@ -15931,7 +16379,7 @@ class Component extends DCLogic {
       deleteTripDay: () => this.deleteTripDay(),
       canDeleteDay: !!(this.state.editing && this.days.length > 1),
       canPrependDay: !!(this.state.editing && this.DAY_PREPEND_ON),
-      dayPills: this.days.map((d,i) => ({ n:d.n, date:d.date, on:()=>this.setState({day:i}), style: i===active ? pillBase+';background:#c05f39;color:#fff;border-color:#c05f39' : pillBase+';background:#fffaf0;color:#5c5347' })),
+      dayPills: this.days.map((d,i) => ({ n:d.n, date:d.date, on:()=>this.setState({day:i}), style: i===active ? pillBase+';background:#c05f39;color:#fff;border-color:#c05f39' : pillBase+';background:#fffaf0;color:#5c5347;border-color:rgba(43,36,32,.1)' })),   // ⚠ ต้องมี border-color ทั้งสองฝั่ง — ตัวเรนเดอร์ลบคีย์ที่หายไป แต่ไม่ใส่ shorthand border กลับ กรอบเลยกลายเป็นสีตัวอักษร (ค้างที่ทุกวันที่เคยกด)
       cur: curWithStops,
       dayEmpty: stopItems.length === 0, dayNotEmpty: stopItems.length > 0,
       showClipFilter: !!(clipCount && this.isPremium),
@@ -16004,6 +16452,11 @@ class Component extends DCLogic {
       aiDayLabel: (this.days[active] || {}).tag || '',
       genDayPlan: () => { if (this.aiGate()) this.genDayPlan(); },
       genClipScript: () => { if (this.aiGate()) this.genClipScript(); },
+      clipExtra: this.clipExtra,
+      setClipExtra: e => this.setClipExtra(e.target.value),
+      clipExtraChips: (() => { const have = this.clipExtra.split(/\n/).map(x => x.trim()); return this.CLIP_EXTRA_CHIPS.map(([label, line]) => { const on = have.includes(line);
+        return { label: (on ? '✓ ' : '+ ') + label, on: () => this.toggleClipExtraChip(line),
+          style: (on ? 'background:#2b241f;color:#fff;border:1px solid #2b241f;' : 'background:#fffaf0;color:#5c5347;border:1px solid rgba(43,36,32,.16);') + "font:600 13.5px 'Anuphan';padding:7px 12px;border-radius:16px;cursor:pointer" }; }); })(),
       clipBtnLabel: this.aiAvailable() ? '🎬 ร่างสคริปต์ถ่ายคลิปวันนี้' : '🎬 ร่างสคริปต์ถ่ายคลิป (พรีเมียม)',
       clipBusy: !!this.state.clipBusy, clipErr: this.state.clipErr || '',
       hasClipScenes: !!(this.state.clipScenes || []).length,
@@ -16011,6 +16464,22 @@ class Component extends DCLogic {
       clipScenes: (this.state.clipScenes || []).map(x => ({ time: String(x.time || '').trim(), title: String(x.title || '').trim(), blocks: this.noteBlocks(this._clipNote(x)) })),
       addClipScenes: () => this.addClipScenes(),
       dropClipScenes: () => this.setState({ clipScenes: null }),
+      editMomentCount: (() => { try { return this.editMomentsOf(active).length; } catch (e) { return 0; } })(),
+      genEditScript: () => { if (this.aiGate()) this.genEditScript(); },
+      editBtnLabel: this.aiAvailable() ? '✂️ ร่างโครงตัดต่อจากโมเมนต์' : '✂️ ร่างโครงตัดต่อจากโมเมนต์ (พรีเมียม)',
+      editBusy: !!this.state.editBusy, editErr: this.state.editErr || '',
+      hasEditPlan: !!(this.state.editPlan && (this.state.editPlan.scenes || []).length),
+      editTrunc: !!(this.state.editPlan && this.state.editTrunc),
+      editTitle: (this.state.editPlan && this.state.editPlan.title) || '',
+      editHook: (this.state.editPlan && this.state.editPlan.hook) || '',
+      editEnding: (this.state.editPlan && this.state.editPlan.ending) || '',
+      editHasHook: !!(this.state.editPlan && this.state.editPlan.hook),
+      editHasEnding: !!(this.state.editPlan && this.state.editPlan.ending),
+      editFromN: (this.state.editPlan && this.state.editPlan.n) || 0,
+      editScenes: ((this.state.editPlan && this.state.editPlan.scenes) || []).map((x, k) => ({ n: k + 1, time: String(x.time || '').trim(), title: String(x.title || '').trim(), blocks: this.noteBlocks(this._editSceneNote(x)) })),
+      copyEditPlan: () => { const t = this._editPlanText(this.state.editPlan); if (t && this.copyText(t)) this.showToast('✓ คัดลอกโครงตัดต่อแล้ว'); },
+      saveEditPlanNote: () => this.saveEditPlanNote(),
+      dropEditPlan: () => this.setState({ editPlan: null, editErr: '' }),
       aiPlanBtnLabel: this.aiAvailable() ? 'ให้ AI ร่างวันนี้' : '✦ ให้ AI ช่วยจัดวันนี้ (พรีเมียม)',
       aiPlanBusy: !!this.state.aiPlanBusy, aiPlanErr: this.state.aiPlanErr || '',
       aiPlanText: this.state.aiPlanText || '', hasAiPlan: !!this.state.aiPlanText,
@@ -16021,7 +16490,11 @@ class Component extends DCLogic {
       aiSuggest: ['วันนี้ควรเตรียมอะไรบ้าง', 'ของฝากแถวนี้ซื้ออะไรดี', 'ประโยคภาษาท้องถิ่นที่ควรรู้'].map(q => ({ label: q,
         on: () => this.askTravelAi(q) })),
       aiBusy: !!this.state.aiBusy, aiErr: this.state.aiErr || '',
-      aiAnswer: this.state.aiAnswer || '', hasAiAnswer: !!this.state.aiAnswer,
+      // ตัด **ตัวหนา** แบบ markdown ที่ AI ใส่มา — จอนี้แสดงข้อความล้วน ดอกจันจึงโผล่ให้เห็นตรงๆ
+      aiAnswer: this.aiPlain(this.state.aiAnswer), hasAiAnswer: !!this.state.aiAnswer,
+      aiCopy: () => { if (this.copyText(this.aiPlain(this.state.aiAnswer))) this.showToast('✓ คัดลอกแล้ว'); else this.showToast('คัดลอกไม่ได้ · กดค้างที่ข้อความเพื่อเลือกเองได้'); },
+      aiCanSaveNote: !!this.userTrips.find(t => t.id === this.state.trip),
+      aiSaveNote: () => this.aiSaveAsNote(),
       aiLastQ: this.state.aiLastQ || '',
       addTitle: this.state.addTitle, addTime: addTimeVal, addNote: this.state.addNote ?? '',
       periodChips, addWhenNote, addDayLabel, addHasTime: !!addTimeVal,
@@ -16102,8 +16575,8 @@ class Component extends DCLogic {
           const av = m.authorAvatar || '';
           const ci = Math.max(0, Math.min(cats.length - 1, m.cat || 0));
           const _dt = new Date(m.at || Date.now());
-          const dateStr = isNaN(_dt) ? '' : _dt.toLocaleDateString(this.LC, { weekday: 'short', day: 'numeric', month: 'short' });
-          const timeStr = isNaN(_dt) ? '' : _dt.toLocaleTimeString(this.LC, { hour: '2-digit', minute: '2-digit' });
+          const dateStr = isNaN(_dt) ? '' : this._dtf(this.LC, { weekday: 'short', day: 'numeric', month: 'short' }).format(_dt);
+          const timeStr = isNaN(_dt) ? '' : this._dtf(this.LC, { hour: '2-digit', minute: '2-digit' }).format(_dt);
           const _pos = m.pos && typeof m.pos.lat === 'number' ? m.pos : null;
           const _clip = this.clipOf(m.text);
           const _body = this.clipBody(m.text, _clip);
