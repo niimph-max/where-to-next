@@ -89,6 +89,9 @@ if ('serviceWorker' in navigator) {
     .vl-cta { margin-left:auto; }
     .vl-arrow { transform:rotate(90deg); }
   }
+  .vl-steps { grid-template-columns:repeat(4,1fr); }
+  @media (max-width:1060px) { .vl-steps { grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:600px) { .vl-steps { grid-template-columns:1fr; } }
 </style>
 </helmet>
 
@@ -299,7 +302,7 @@ if ('serviceWorker' in navigator) {
         <h2 style="font-family:'Chonburi',serif;font-weight:400;font-size:clamp(25px,3.6vw,40px);line-height:1.28;color:#f6efe2;margin:14px 0 12px;text-wrap:pretty">คลิปที่เป็นเรื่องของคุณจริงๆ</h2>
         <p style="font-size:16px;line-height:1.75;color:#c9b79b;margin:0;text-wrap:pretty">ไม่ใช่สคริปต์ AI สำเร็จรูป — Vela ร่างจากแผนและโมเมนต์ที่คุณจดเอง ไม่แต่งเรื่องที่คุณไม่ได้ทำ ช่วยตั้งแต่คิดว่าจะถ่ายอะไร จนถึงเรียงเรื่องตอนตัดต่อ ใช้กล้องตัวไหนก็ได้</p>
       </div>
-      <div style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+      <div class="vl-steps" style="position:relative;display:grid;gap:16px">
         <div style="background:rgba(246,239,226,.06);border:1px solid rgba(246,239,226,.1);border-radius:20px;padding:22px">
           <div style="font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#e9b48a;margin-bottom:8px">ก่อนถ่าย</div>
           <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px;color:#f6efe2">AI ร่างสคริปต์ทั้งวัน</h3>
