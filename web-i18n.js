@@ -175,6 +175,10 @@
 
   // ── อัปเดต 5 ธ.ค. 2569: ฟีเจอร์ใหม่ + สาย vlog ──
   "สาย vlog": "For vloggers",
+  "ตัวอย่างจากทริปจริง": "From a real trip",
+  "วังจักรพงษ์ → กุฎีจีน · จากสคริปต์ถึงคลิป": "Chakrabongse Palace → Kudi Chin · from script to clip",
+  "① AI ร่างฉากนี้จากแผนวันนั้น · ติ๊กช็อตครบระหว่างเดิน": "① AI drafted this scene from that day's plan · every shot ticked off on the walk",
+  "② คลิปที่ถ่ายออกมาจริง ตามบทพูดหน้ากล้องในสคริปต์ · กดเล่นพร้อมเสียง": "② The clip actually shot, following the lines to camera in the script · play with sound",
   // ข้อความเดิมที่ยังไม่เคยมีคำแปล (โหมด EN เคยขึ้นไทย)
   "แชร์แผนให้เพื่อน": "Share the plan with friends",
   "ส่งแผนทั้งทริปเป็นข้อความในไลน์ได้เลย เพื่อนวางกลับเข้า Vela แล้วได้แผนรายวัน ที่พัก และงบครบเหมือนกัน ไม่ต้องพิมพ์ใหม่ทีละวัน": "Send the whole trip plan as a LINE message — your friends paste it back into Vela and get the same days, stays, and budget, with nothing to retype.",
