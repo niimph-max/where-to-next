@@ -639,6 +639,17 @@
       <!-- ========== MY PLANS (home) ========== -->
       <sc-if value="{{ sMyplans }}" hint-placeholder-val="{{ true }}">
         <div class="wtn-screen wtn-dt wtn-screen-plans" style="padding:18px 20px 30px">
+          <sc-if value="{{ fbWelcomeShow }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.2);border-radius:18px;padding:15px 16px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:11px"><span style="width:38px;height:38px;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="#c05f39"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-6 1.3-6 3.5V19h7v-2.5c0-1.2.5-2.3 1.5-3.1A8 8 0 0 0 8 13zm8 0c-3 0-7 1.5-7 4v2h14v-2c0-2.5-4-4-7-4z"></path></svg></span>
+              <div style="flex:1;min-width:0"><div style="font-family:'Chonburi',serif;font-size:18px;color:#2b241f;line-height:1.3">ยินดีต้อนรับสู่ Vela</div><div style="font:500 13.5px/1.55 'Anuphan';color:#6f6255;text-wrap:pretty">มาเข้ากลุ่มคนใช้ Vela บน Facebook กัน — อวดทริป ถามวิธีใช้ และบอกเราว่าอยากได้อะไรเพิ่ม</div></div></div>
+            <div style="display:flex;gap:9px;margin-top:12px">
+              <a href="{{ fbGroupUrl }}" onClick="{{ fbGroupJoin }}" target="_blank" rel="noopener" style="flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#c05f39;color:#fff;font:600 14.5px 'Anuphan';text-decoration:none">เข้ากลุ่ม</a>
+              <button onClick="{{ fbGroupLater }}" style="min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(43,36,32,.16);background:transparent;color:#6f6255;font:600 14.5px 'Anuphan';cursor:pointer">ไว้ทีหลัง</button>
+            </div>
+            <div style="font:500 12px/1.5 'Anuphan';color:#a08f7c;margin-top:8px">ปุ่มนี้อยู่ในหน้า "ฉัน" เสมอ กดทีหลังก็ได้</div>
+          </div>
+          </sc-if>
           <sc-if value="{{ showNow }}" hint-placeholder-val="{{ false }}">
           <div style="display:flex;align-items:center;gap:13px;background:#fbf3e6;border:1px solid rgba(192,95,57,.16);border-radius:18px;padding:14px 16px;margin-bottom:16px">
             <span style="position:relative;width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center">
@@ -2540,6 +2551,13 @@
             <sc-if value="{{ meDotShow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goSettings }}" style="display:block;width:100%;text-align:left;margin-top:12px;padding:11px 13px;min-height:44px;background:#fff4ec;border:1px solid rgba(192,95,57,.35);border-radius:12px;cursor:pointer;font:600 14px/1.5 'Anuphan';color:#b3563a;text-wrap:pretty">⚠ {{ meDotTitle }}<span style="display:block;font:500 12.5px/1.5 'Anuphan';color:#8a7d6f">ข้อมูลยังอยู่ในเครื่องนี้ครบ · แตะเพื่อดู/ซิงก์ใหม่</span></button></sc-if>
             <div style="display:flex;gap:22px;margin-top:14px;padding:14px 0;border-top:1px solid rgba(43,36,32,.08);border-bottom:1px solid rgba(43,36,32,.08)"><div><span style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f">{{ profTripCount }}</span> <span style="font:500 14px 'Anuphan';color:#8a7d6f">ทริป</span></div><div><span style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f">{{ profStoryCount }}</span> <span style="font:500 14px 'Anuphan';color:#8a7d6f">เรื่องเล่า</span></div><div><span style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f">{{ profMomentCount }}</span> <span style="font:500 14px 'Anuphan';color:#8a7d6f">โมเมนต์</span></div></div>
           </div>
+          <div style="padding:14px 20px 0">
+            <a href="{{ fbGroupUrl }}" onClick="{{ fbGroupJoin }}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:11px;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:12px 14px;min-height:44px;text-decoration:none">
+              <span style="width:36px;height:36px;border-radius:10px;background:#f6efe2;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="#c05f39"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-6 1.3-6 3.5V19h7v-2.5c0-1.2.5-2.3 1.5-3.1A8 8 0 0 0 8 13zm8 0c-3 0-7 1.5-7 4v2h14v-2c0-2.5-4-4-7-4z"></path></svg></span>
+              <span style="flex:1;min-width:0"><span style="display:block;font:600 15px 'Anuphan';color:#2b241f">เข้ากลุ่มคนใช้ Vela</span><span style="display:block;font:500 12.5px 'Anuphan';color:#8a7d6f">กลุ่มปิดบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้</span></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9b79b" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>
+            </a>
+          </div>
           <div style="padding:16px 20px 0">
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px"><span style="font-family:'Chonburi',serif;font-size:19px;color:#2b241f">โลกของฉัน</span><span style="font:600 13.5px 'Anuphan';color:#c05f39" data-no-i18n="1">{{ beenCountLine }}</span></div>
             <div style="position:relative;width:100%;aspect-ratio:5/2;border-radius:16px;overflow:hidden;border:1px solid rgba(43,36,32,.12);background:#efe5d3">
@@ -3747,6 +3765,14 @@ class Component extends DCLogic {
   // จุดเตือนบนไอคอน "ฉัน" — เจ้าของ: "ไม่รู้ว่าโมเมนต์จะหายไปตอนไหน" (30 ต.ค. 69)
   //   เรื่องเล่าเคยหยุดซิงก์เงียบๆ ตั้งแต่ 12 ต.ค. เพราะสถานะซ่อนอยู่ท้ายหน้า "ฉัน" ไม่มีใครเลื่อนไปดู
   //   คืนข้อความเหตุผล หรือ '' ถ้าปกติ · ค้างส่งนับเฉพาะตอนออนไลน์ (ออฟไลน์ระหว่างเที่ยว = ปกติ ไม่ต้องเตือน)
+  // กลุ่มปิด Facebook ของคนใช้ Vela (5 ธ.ค. 69 · เจ้าของสั่ง) — ระบบเพิ่มคนเข้ากลุ่มเองไม่ได้ (FB ปิด Groups API) จึงพาไปหน้ากลุ่ม
+  // การ์ดต้อนรับขึ้นครั้งเดียวหลังล็อกอิน · คีย์ wtn- ซิงก์ข้ามเครื่อง ปิดที่เครื่องไหนก็ไม่ขึ้นที่อื่นอีก
+  fbGroupDismiss() { try { localStorage.setItem('wtn-fbgroup-seen', String(Date.now())); } catch (e) {} this.forceUpdate(); }
+  fbWelcomeShow() {
+    const be = window.WTNBackend;
+    if (!(be && be._uid)) return false;
+    try { return !localStorage.getItem('wtn-fbgroup-seen'); } catch (e) { return false; }
+  }
   syncWarn() {
     const be = window.WTNBackend;
     if (!be || !be._uid) return '';
@@ -15341,7 +15367,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.05b',
+      appVersion: '2026.12.06a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -16247,6 +16273,10 @@ class Component extends DCLogic {
       ciSheetHost: sc === 'trip' || sc === 'map',   // ชีตเช็คอินต้องโผล่ทั้งหน้าทริปและหน้าแผนที่
       mapRef: el => { this._mapEl = el; if (el) setTimeout(() => this.initMap(), 0); },
       photoPendShow: this.pendPhotos() > 0,
+      fbGroupUrl: 'https://www.facebook.com/groups/1112021235137883',
+      fbWelcomeShow: this.fbWelcomeShow(),
+      fbGroupJoin: () => { setTimeout(() => this.fbGroupDismiss(), 0); },   // ไม่ preventDefault — ให้ลิงก์เปิดหน้ากลุ่มตามปกติ
+      fbGroupLater: () => this.fbGroupDismiss(),
       meDotShow: this.pendPhotos() > 0 || !!this.syncWarn(),
       meDotTitle: this.syncWarn() || ('มีรูปยังไม่ขึ้นคลาวด์ ' + this.pendPhotos() + ' ใบ'),   // จุดเดียวกัน ต้องบอกเหตุผลเดียวกันบนหน้า "ฉัน" (เจ้าของเคยเห็นจุดแล้วไม่รู้ว่าทำไม)
       syncWarnShow: !!this.syncWarn(),
