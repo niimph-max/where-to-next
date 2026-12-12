@@ -1975,7 +1975,6 @@
             </div>
             <div style="background:#f6efe2;padding:12px 18px;display:flex;align-items:center;justify-content:space-between"><div style="font:500 13px 'Anuphan';color:#8a7d6f">ผู้โดยสาร</div><div style="font:600 15px 'Anuphan';color:#2b241f">Nim</div></div>
           </div>
-          <a href="uploads/airasia-ticket.pdf" target="_blank" hidden></a>
           <div onClick="{{ viewFlightFile }}" style="display:block;text-decoration:none;margin-top:16px;cursor:pointer"><div style="display:flex;align-items:center;justify-content:center;gap:9px;background:#2b241f;color:#f6efe2;border-radius:14px;padding:15px;font:600 16px 'Anuphan'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e9b48a" stroke-width="1.7"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg>เปิดไฟล์ตั๋วจริง (PDF)</div></div>
           <div style="font:500 13px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin-top:10px">ตั๋วต้นฉบับที่คุณอัปโหลดไว้ · เปิดในแอป กดย้อนกลับได้ปกติ</div>
         </div>
@@ -9153,7 +9152,7 @@ class Component extends DCLogic {
   esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   defaultDocs() {
     if (this.state.trip === 'kazakh') return [
-      { id: 'flight', name: 'ตั๋วเครื่องบิน AirAsia', sub: 'กรุงเทพ ⇄ อัลมาตี · e-ticket', kind: 'flight', url: 'uploads/airasia-ticket.pdf', mime: 'application/pdf' },
+      { id: 'flight', name: 'ตั๋วเครื่องบิน AirAsia', sub: 'กรุงเทพ ⇄ อัลมาตี · e-ticket', kind: 'flight', url: '', mime: '' },
       { id: 'tour', name: 'โปรแกรมทัวร์ 8 วัน', sub: 'Private Jeep Tour', kind: 'file', url: '', mime: '' },
       { id: 'hotel', name: 'ที่พัก / โรงแรม', sub: 'Yurt camp, Glamping, Rancho…', kind: 'file', url: '', mime: '' } ];
     return [];
