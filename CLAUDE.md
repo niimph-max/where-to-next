@@ -1301,6 +1301,15 @@ iPhone เร็วพอจะกลบ · Android ช้ากว่าหล�
 - หน้าแก้ไข (`chEditorRef`) ยังใส่ HTML ตรง — เป็นเนื้อของเจ้าของบัญชีเอง และตัวแก้ไขต้องใช้ `data-newfig`/`data-cap` ที่ตัวกรองตัดทิ้ง
 - ทดสอบ (Chromium): payload 7 แบบ (onerror · javascript: ตัวพิมพ์ผสม · embed ซ่อน img · svg script · iframe · onclick · details ontoggle) ยิง 0 ครั้ง · เปิดตอนแชร์ปลอมในแอปจริง ยิง 0 ครั้ง คลิป YouTube ยังขึ้น
 
+### ข้อ 4 + 9 — Worker รูป `vela-media` (12 ธ.ค. 2569)
+- อัปโหลดรับเฉพาะ `jpg/jpeg/png/webp/gif/avif` **และ `pdf`** — นามสกุลอื่น/ไม่มีนามสกุล = 415
+  ⚠ **ต้องรับ pdf** เพราะไฟล์ใน "ตั๋ว & เอกสาร" (ตั๋วเครื่องบิน) อัปผ่าน `uploadImage()` เส้นเดียวกัน (`extOf` ใน index.html) — ตัด pdf = ตั๋วอัปไม่ขึ้นเงียบๆ
+- content-type ไม่เชื่อผู้ส่ง: ใช้ได้เฉพาะชนิดในรายการ (รวม heic — ตั๋วถ่ายจาก iPhone เก็บเป็น `.jpg` เนื้อ heic) และกลุ่มต้องตรงนามสกุล ไม่งั้นคิดจากนามสกุล · ไฟล์เก่าที่เก็บชนิดแปลก (เช่น text/html) เสิร์ฟเป็นชนิดตามนามสกุล
+- ตอนเสิร์ฟ: `X-Content-Type-Options: nosniff` ทุกไฟล์ · `Content-Security-Policy: … sandbox` ทุกไฟล์ยกเว้น pdf (sandbox ทำให้ตัวเปิด PDF ของ Chrome ขึ้นหน้าว่าง)
+- แคชใน Worker ใช้คีย์ `?cv=<CACHE_VER>` — ของเดิมในแคชไม่มี header ใหม่ และเก็บได้ถึงปี · **เปลี่ยน header ตอนเสิร์ฟเมื่อไหร่ ให้ขยับ `CACHE_VER`**
+- เอา `/i/_keys` `/i/_copy` `/i/_has` ออก (ตอบ 404) → Secret `ADMIN_TOKEN` + `SUPABASE_SERVICE` ใน Worker ไม่มีโค้ดใช้แล้ว ลบทิ้งได้
+- ทดสอบ (Node · R2/แคชจำลอง 20 ข้อ): jpg/pdf/heic อัปได้ · html/svg/ไม่มีนามสกุล 415 · ชนิดโกหกถูกแก้ · header ครบทั้งจาก R2/แคช/ทางสำรอง Supabase · เส้นทางแอดมิน 404 · purge ยังทำงาน
+
 ## สถานะปัจจุบัน (11 ต.ค. 2569)
 - เว็บนำหน้า native อยู่ — เป็นเรื่องปกติตามนโยบาย "ไม่ต้อง sync native ทุกครั้งที่แก้เว็บ"
 
