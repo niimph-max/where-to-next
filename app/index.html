@@ -519,8 +519,8 @@
           </div>
           <sc-if value="{{ buyOnWeb }}" hint-placeholder-val="{{ false }}">
             <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.1);border-radius:18px;padding:20px 18px;text-align:center">
-              <div style="font:700 16.5px 'Anuphan';color:#2b241f;margin-bottom:8px">อัปเกรดได้ที่เว็บ</div>
-              <div style="font:500 14.5px/1.7 'Anuphan';color:#6c5f4f;text-wrap:pretty">เปิด <b>onevela.net</b> ในเบราว์เซอร์ แล้วเข้าด้วยบัญชีเดียวกับที่ใช้ในแอปนี้ · สมัครเสร็จแล้วสิทธิ์พรีเมียมจะมาโผล่ในแอปเองเมื่อซิงก์ครั้งถัดไป</div>
+              <div style="font:700 16.5px 'Anuphan';color:#2b241f;margin-bottom:8px">ฟีเจอร์ของพรีเมียม</div>
+              <div style="font:500 14.5px/1.7 'Anuphan';color:#6c5f4f;text-wrap:pretty">ถ้าบัญชีของคุณเป็นพรีเมียมอยู่แล้ว เข้าด้วยบัญชีเดียวกัน สิทธิ์จะขึ้นในแอปเองเมื่อซิงก์ครั้งถัดไป</div>
             </div>
           </sc-if>
           <sc-if value="{{ canBuyHere }}" hint-placeholder-val="{{ true }}">
@@ -5048,7 +5048,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.08.29d'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.12f'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -11119,7 +11119,8 @@ class Component extends DCLogic {
     this.back();
   }
   async startCheckout(plan) {
-    if (this.isNativeApp) { this.showToast('อัปเกรดได้ที่ onevela.net'); return; }
+    // ⚠ App Store 3.1.1: ในแอปห้ามชี้ทางไปซื้อข้างนอก (ห้ามเอ่ยถึงเว็บ/ลิงก์) — บอกแค่ว่าเป็นพรีเมียม
+    if (this.isNativeApp) { this.showToast(this.AI_PREMIUM_MSG); return; }
     const be = window.WTNBackend;
     if (be && be.startCheckout && be._uid) {
       try {
@@ -11166,7 +11167,7 @@ class Component extends DCLogic {
         if (e && e.code === 'premium-only') { this.setState({ aiCredits: 0 }); this.go('premium'); throw e; }
         if (e && e.code === 'no-credits') {
           this.setState({ aiCredits: 0 });
-          this.showToast('ใช้ AI ครบโควตาแล้ว — ซื้อ Trip Pass ฿99 เพื่อใช้ต่อ');
+          this.showToast(this.isNativeApp ? 'ใช้ AI ครบโควตาแล้ว' : 'ใช้ AI ครบโควตาแล้ว — ซื้อ Trip Pass ฿99 เพื่อใช้ต่อ');   // native: ห้ามชี้ไปซื้อ (App Store 3.1.1)
           throw e;
         }
         last = e;
@@ -12886,7 +12887,7 @@ class Component extends DCLogic {
   SHARE_PREMIUM_MSG = 'แชร์เล่มเป็นลิงก์เป็นฟีเจอร์ของพรีเมียม — เพราะรูปในเล่มต้องอยู่บนคลาวด์ คนอื่นถึงจะเปิดดูได้';
   shareGate() {
     if (this.isPremium) return true;
-    if (this.isNativeApp) { this.showToast(this.SHARE_PREMIUM_MSG + ' · ดูแพ็กได้ที่ onevela.net'); return false; }
+    if (this.isNativeApp) { this.showToast(this.SHARE_PREMIUM_MSG); return false; }   // ห้ามชี้ไปซื้อบนเว็บ (App Store 3.1.1)
     this.askConfirm(this.SHARE_PREMIUM_MSG, () => this.go('premium'), 'ดูแพ็กพรีเมียม');
     return false;
   }
@@ -13567,7 +13568,7 @@ class Component extends DCLogic {
   EPUB_PREMIUM_MSG = 'ไฟล์ EPUB เป็นฟีเจอร์ของพรีเมียม — อ่านเล่มในแอปใช้ได้ฟรีเต็มที่';
   epubGate() {
     if (this.isPremium) return true;
-    if (this.isNativeApp) { this.showToast(this.EPUB_PREMIUM_MSG + ' · เปิดใช้ได้ที่ onevela.net'); return false; }
+    if (this.isNativeApp) { this.showToast(this.EPUB_PREMIUM_MSG); return false; }   // ห้ามชี้ไปซื้อบนเว็บ (App Store 3.1.1)
     this.showToast(this.EPUB_PREMIUM_MSG);
     this.go('premium');
     return false;
@@ -15495,7 +15496,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.12e',
+      appVersion: '2026.12.12f',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
