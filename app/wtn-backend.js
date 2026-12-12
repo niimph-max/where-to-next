@@ -732,15 +732,18 @@ async function boot() {
       const { data, error } = await SB.functions.invoke("ai-complete", { body: { prompt } });
       if (data && data.code === "no-credits") { const e = new Error(data.error || "เครดิต AI หมดแล้ว"); e.code = "no-credits"; e.credits = data.credits; throw e; }
       if (error) {
-        let detail = "";
+        let detail = "", code = "";
         try {
           const r = error.context;
           if (r && typeof r.text === "function") {
             const t = await r.text();
-            try { detail = (JSON.parse(t) || {}).error || t; } catch (e) { detail = t; }
+            try { const j = JSON.parse(t) || {}; detail = j.error || t; code = j.code || ""; } catch (e) { detail = t; }
           }
         } catch (e) {}
-        throw new Error(detail || (error && error.message) || "เรียก AI ไม่สำเร็จ");
+        // เก็บ code ด้วย (premium-only / no-credits / empty-answer) — เดิมทิ้ง ฝั่งแอปเลยแยกกรณีไม่ได้
+        const err = new Error(detail || (error && error.message) || "เรียก AI ไม่สำเร็จ");
+        if (code) err.code = code;
+        throw err;
       }
       if (data && data.error) throw new Error(data.error);
       if (data && typeof data.credits === "number") this._credits = data.credits;

@@ -5048,7 +5048,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.12f'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.12g'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -11171,7 +11171,7 @@ class Component extends DCLogic {
           throw e;
         }
         last = e;
-        if (!this.AI_BUSY_RE.test(String((e && e.message) || ''))) throw e;
+        if (!this.AI_BUSY_RE.test(String((e && e.message) || ''))) throw this._aiErrThai(e);
         if (i < 2) await new Promise(r => setTimeout(r, 3000 * (i + 1)));
       }
     }
@@ -11179,6 +11179,27 @@ class Component extends DCLogic {
     busy.code = 'ai-busy';
     busy.cause = last;
     throw busy;
+  }
+  // error ภาษาอังกฤษดิบจาก Gemini/เครือข่าย → ข้อความไทย (ข้อ 12 · 12 ธ.ค. 2569)
+  //   เคยเจอจริง: "Your project has been denied access. Please contact support." (บัตรที่ผูกบิลมีปัญหา 12 ต.ค. 69)
+  //   ข้อความไทยจากเซิร์ฟเวอร์เราเอง (เครดิตหมด · ยาวเกินโควตา ฯลฯ) ผ่านไปตามเดิม · ของเดิมเก็บใน cause + console ไว้ไล่ปัญหา
+  _aiErrThai(e) {
+    const m = String((e && e.message) || e || '');
+    if (/[\u0E00-\u0E7F]/.test(m)) return e;
+    let t;
+    if (/failed to fetch|networkerror|network request|load failed|internet/i.test(m))
+      t = 'เชื่อมต่อผู้ช่วย AI ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง';
+    else if (/timeout|timed out|deadline/i.test(m))
+      t = 'ผู้ช่วย AI ตอบช้าเกินไป — ลองใหม่อีกครั้ง';
+    else if (/quota|rate.?limit|resource.?exhausted|too many requests|429/i.test(m))
+      t = 'ตอนนี้มีคนใช้ผู้ช่วย AI เยอะ — รอสักครู่แล้วลองใหม่';
+    else
+      t = 'ผู้ช่วย AI ใช้ไม่ได้ชั่วคราว — ลองใหม่ภายหลัง';
+    try { console.warn('[ai] error', m); } catch (x) {}
+    const out = new Error(t);
+    if (e && e.code) out.code = e.code;
+    out.cause = e;
+    return out;
   }
   async loadCredits() {
     const be = window.WTNBackend;
@@ -15496,7 +15517,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.12f',
+      appVersion: '2026.12.12g',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
