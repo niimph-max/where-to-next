@@ -1273,10 +1273,10 @@ iPhone เร็วพอจะกลบ · Android ช้ากว่าหล�
 รายการตรวจ 16 ข้อ (11 ธ.ค. 69) · รอบนี้ทำข้อ 1 (บางส่วน) · 2 · 3
 
 ### ข้อ 1 — ไฟล์ส่วนตัวใน repo สาธารณะ
+- ✅ ล้างประวัติ git แล้ว (12 ธ.ค. 69 · git filter-repo + force-push main) — branch เก่า 3 อันยังมีประวัติเดิมอยู่
 - ลบ `uploads/` (ตั๋ว AirAsia 2 ไฟล์ · `Yamagata.xlsx` · รูปส่วนตัว 81 ไฟล์ 25 MB) และ `screenshots/` (3 MB) ออกแล้ว — เจ้าของอนุญาต 12 ธ.ค. 69
 - แอปเคยอ้าง `uploads/airasia-ticket.pdf` ในเอกสารตัวอย่างทริป kazakh (path ผิดอยู่แล้ว ชี้ไป `/app/uploads/` ที่ไม่มีจริง) → เอาออก เหลือเป็นเอกสารยังไม่แนบไฟล์
 - `nimjourney App.dc.html` / `Where to Next.dc.html` (ของเก่า เลิกใช้) ยังอ้างรูปใน `uploads/` — รูปจะไม่ขึ้นในไฟล์เก่าพวกนั้น ไม่กระทบแอป
-- ⚠ **ไฟล์ยังอยู่ในประวัติ git** ใครก็โหลดจากคอมมิตเก่าได้ · ต้อง rewrite history + force-push main ถึงจะหายจริง
 - ⚠ ห้ามเอาไฟล์ส่วนตัวเข้า repo อีก — repo เป็น public และ GitHub Pages เสิร์ฟทุกไฟล์จาก root
 
 ### ข้อ 2 — ปุ่ม "ลบบัญชี" ลบจริงแล้ว
@@ -1287,9 +1287,12 @@ iPhone เร็วพอจะกลบ · Android ช้ากว่าหล�
 3. `delete-account` `{stage:'final'}` — ลบแถวทุกตาราง (ยกเว้น `payments`) · ลบรูปใน Supabase Storage (ไม่งั้น Worker ดึงกลับมาเก็บ R2 ใหม่) · `auth.admin.deleteUser`
 4. sign out · ล้าง `wtn-*` + IndexedDB `wtn-photos` ในเครื่อง
 - ล้มขั้นไหน = ไม่ล้างเครื่อง ไม่ออกจากระบบ ขึ้นข้อความให้กดใหม่ (ทุกขั้นเรียกซ้ำได้) · กันกดซ้ำด้วย `delBusy` · `pushBackup` ไม่ดันระหว่างลบ (`_deleting`)
-- ⚠ **ยังไม่ได้ deploy** ต้องทำเอง: `supabase/functions/delete-account/index.ts` (เช็กชื่อ secret Stripe — โค้ดใช้ `STRIPE_SECRET_KEY`) · วาง `cloudflare/vela-media-worker.js` ใหม่
-- ⚠ ชื่อตาราง/คอลัมน์เดาจาก `wtn-backend.js` — ตารางที่ไม่มีจริงถูกข้าม · ถ้า `payments.user_id` อ้าง `auth.users` แบบไม่มี on delete → ลบผู้ใช้ล้ม ต้องเปลี่ยน FK เป็น `on delete set null`
-- ทดสอบ (Chromium · Supabase จำลอง): ลำดับเรียกถูก · purge วนสองรอบ · กดซ้ำยิงชุดเดียว · Stripe ล้ม → ข้อมูลในเครื่องอยู่ครบ ขึ้นข้อความ · **ยังไม่ได้ลองกับ Supabase/Stripe จริง**
+- ✅ **deploy แล้ว (12 ธ.ค. 69)** Edge Function `delete-account` (Verify JWT เปิด · secret `STRIPE_SECRET_KEY` มีอยู่แล้ว) + Worker `vela-media` ตัวใหม่ (`/i/purge`)
+- FK ที่อ้าง `auth.users` (เช็ก 12 ธ.ค. 69): ทุกตารางเป็น cascade ยกเว้น `payments` · `comments` · `support_tickets` = set null → **ลบผู้ใช้ได้ แถว payments อยู่ต่อแบบไม่ผูกคน**
+- ⚠ วางโค้ดใน editor ของ Cloudflare ต้องใช้ **Ctrl+V** — คลิกขวา Paste ขึ้น "Unable to read from the browser's clipboard"
+- ทดสอบ (Chromium · Supabase จำลอง): ลำดับเรียกถูก · purge วนสองรอบ · กดซ้ำยิงชุดเดียว · Stripe ล้ม → ข้อมูลในเครื่องอยู่ครบ ขึ้นข้อความ
+- ✅ **ทดสอบกับของจริงผ่านแล้ว (12 ธ.ค. 69)** เจ้าของลบบัญชีทดลอง: แอปกลับหน้าแรก · ผู้ใช้หายจาก Authentication · โฟลเดอร์ `users/<uid>/` บน R2 หาย
+  ยังไม่ได้ลอง: บัญชีที่มี subscription Stripe จริง (เส้นยกเลิก subscription ยังไม่เคยวิ่งกับของจริง)
 
 ### ข้อ 3 — XSS ผ่านลิงก์แชร์ตอน
 - `sanitizeHtml` เขียนใหม่: แยกใน `DOMParser` (document ไม่ทำงาน — `<img onerror>` ไม่ยิง) · ลิงก์เฉพาะ http/https · รูป http/https/`idb:`/`blob:`/`data:image` · กล่อง `.wtn-embed` สร้างใหม่จาก `data-yt` ที่ผ่าน regex
