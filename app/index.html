@@ -4395,6 +4395,16 @@ class Component extends DCLogic {
     if (rs === undefined) return ls;   // ค่าที่มีอยู่ ไม่ถูกลบเพราะอีกฝั่งไม่มี (กันรูป/ค่าหาย)
     if (ls === bs) return rs;
     if (rs === bs) return ls;
+    // ขัดแย้งทั้งคู่ + ค่ามีเวลาแก้ (_m) เช่น wtn-profile → ฉบับที่แก้ล่าสุดชนะ (12 ธ.ค. 2569)
+    //   เดิมตกไปกฎ "ยาวกว่าชนะ" ข้างล่าง: แก้ชื่อให้สั้นลง แล้วอีกเครื่องที่ baseline ไม่ตรงเลือกชื่อเก่า (ยาวกว่า)
+    //   ดันกลับขึ้นคลาวด์ → เครื่องที่แก้ดึงลงมาทับ ชื่อเด้งกลับเป็นชื่อเดิม (เจ้าของเจอเอง)
+    //   ฉบับที่ไม่มี _m = ฉบับก่อนมีกฎนี้ → แพ้ฉบับที่มี
+    {
+      const lo = this._parseJSON(ls), ro = this._parseJSON(rs);
+      const mOf = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (+o._m || 0) : 0;
+      const lm = mOf(lo), rm = mOf(ro);
+      if ((lm || rm) && lm !== rm) return lm > rm ? ls : rs;
+    }
     // ขัดแย้งทั้งคู่ (มักเกิดตอน baseline หาย) — เลือกฝั่งที่ "มีของมากกว่า"
     // เสียของที่เพิ่งเพิ่มคือกู้คืนไม่ได้ ส่วนของที่ลบแล้วโผล่กลับมา ผู้ใช้ลบซ้ำได้
     const lz = (ls || '').length, rz = (rs || '').length;
@@ -15417,7 +15427,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.12a',
+      appVersion: '2026.12.12b',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -15953,7 +15963,7 @@ class Component extends DCLogic {
       saveAcctName: () => {
         const name = (this.state.acctNameDraft || '').trim();
         if (!name) return;
-        try { localStorage.setItem('wtn-profile', JSON.stringify({ ...this.profile, name })); } catch (e) {}
+        try { localStorage.setItem('wtn-profile', JSON.stringify({ ...this.profile, name, _m: Date.now() })); } catch (e) {}   // _m = เวลาแก้ ให้ตัวซิงก์เลือกฉบับล่าสุด
         this.setState({ acctEditOpen: false });
       },
       profName: this.defName,
@@ -15980,7 +15990,7 @@ class Component extends DCLogic {
           const name = (this.state.profNameDraft || '').trim() || this.defName;
           const bio = (this.state.profBioDraft || '').trim();
           const link = (this.state.profLinkDraft || '').trim();
-          try { localStorage.setItem('wtn-profile', JSON.stringify({ name, bio, link })); } catch (e) {}
+          try { localStorage.setItem('wtn-profile', JSON.stringify({ name, bio, link, _m: Date.now() })); } catch (e) {}   // _m = เวลาแก้ ให้ตัวซิงก์เลือกฉบับล่าสุด
           this.setState({ profEditing: false });
         }
       },
