@@ -4069,12 +4069,16 @@ class Component extends DCLogic {
       const h = hash(d);
       if (map[h]) { urlFor[d] = map[h]; stat.cached++; continue; }
       // ลองใหม่ 3 ครั้ง ถอยจังหวะขึ้นเรื่อยๆ — เน็ตมือถือสะดุดแวบเดียวไม่ควรทำให้รูปค้างถาวร
-      let u = null;
+      let u = null, quota = false;
       for (let attempt = 0; attempt < 3 && !u; attempt++) {
         if (attempt) await new Promise(r => setTimeout(r, 500 * attempt * attempt));
         try { u = await be.uploadImage(d, 'img.jpg'); }
-        catch (e) { stat.lastErr = (e && (e.code || e.message)) || String(e); }
+        catch (e) {
+          stat.lastErr = (e && e.noFallback ? e.message : (e && (e.code || e.message))) || String(e);
+          if (e && e.noFallback) { quota = !!e.quota; break; }   // ลองซ้ำก็ไม่ผ่าน
+        }
       }
+      if (quota) { stat.fail += found.size - stat.ok - stat.cached - stat.fail; break; }   // ถึงเพดานวันนี้ — หยุดรอบนี้ ไม่ยิงต่อทุกรูป
       if (u) {
         map[h] = u; urlFor[d] = u; stat.ok++;
         try { const tb = await this.makeThumbBlob(d); if (tb) await be.uploadThumbFor(u, tb); } catch (e2) {}
@@ -13816,7 +13820,7 @@ class Component extends DCLogic {
     const list = [...urls].filter(u => !tmap[u]);
     if (!list.length) return { done: 0, failed: 0, total: 0 };
     const saveMap = () => { try { localStorage.setItem('wtn-thumb-map', JSON.stringify(tmap)); } catch (e) {} };
-    let done = 0, failed = 0;
+    let done = 0, failed = 0, quota = '';
     for (let i = 0; i < list.length; i++) {
       // รูปที่โหลด/ย่อ/อัปไม่ผ่าน (ถูกลบไปแล้ว ไฟล์เสีย ฯลฯ) ต้องทำเครื่องหมายไว้ด้วย
       // ไม่งั้นกล่อง "ดูแลรูปภาพ" จะเด้งกลับมาให้กดซ้ำไม่รู้จบ
@@ -13830,13 +13834,16 @@ class Component extends DCLogic {
         const t = tb ? await this._imgCap(be.uploadThumbFor(list[i], tb), 20000) : null;
         tmap[list[i]] = t ? 1 : 'x';
         if (t) done++; else failed++;
-      } catch (e) { tmap[list[i]] = 'x'; failed++; }
+      } catch (e) {
+        if (e && e.quota) { quota = e.message; break; }   // ถึงเพดานวันนี้ — ไม่ตีตรา 'x' (รูปไม่ได้เสีย) ไว้ทำต่อพรุ่งนี้
+        tmap[list[i]] = 'x'; failed++;
+      }
       saveMap();                                     // บันทึกทีละรูป — หลุดกลางทางก็ไม่เสียของเดิม
       this.setState({ rehostPct: Math.round((i + 1) / list.length * 100) });
     }
     saveMap();
     this._thumbN = undefined;
-    return { done, failed, total: list.length };
+    return { done, failed, total: list.length, quota };
   }
   // แยกข้อความเป็นชิ้นๆ เพื่อให้ URL กดออกไปได้จริง (template hole เรนเดอร์ได้แค่ text)
   _linkify(s) {
@@ -14060,6 +14067,7 @@ class Component extends DCLogic {
         // ⚠ ห้ามบอก "ครบแล้ว" ลอยๆ — ของเดิมขึ้นข้อความนี้ทุกครั้งแม้ไม่ได้ทำอะไรเลยสักรูป
         //   เจ้าของเลยเห็นว่าสำเร็จ แต่กล่องเด้งกลับมา งงว่าตกลงมันทำหรือไม่ทำ
         this.showToast(!r ? 'ยังทำรูปย่อไม่ได้ — ต้องล็อกอินและเป็นสมาชิกพรีเมียมก่อน'
+          : r.quota ? ('ทำรูปย่อแล้ว ' + r.done + ' รูป · ' + r.quota)
           : (r.failed ? ('ทำรูปย่อแล้ว ' + r.done + ' รูป · ไม่สำเร็จ ' + r.failed + ' — กดซ้ำได้ ระบบจะข้ามที่ทำไปแล้ว')
                       : ('✓ ทำรูปย่อครบ ' + r.done + ' รูป')));
         return;
@@ -15487,7 +15495,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.12d',
+      appVersion: '2026.12.12e',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}

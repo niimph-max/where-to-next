@@ -332,10 +332,19 @@ async function boot() {
           headers: { authorization: "Bearer " + tok, "content-type": body.type || "image/jpeg" },
           body
         });
+        // ถูกปฏิเสธเพราะตัวไฟล์/โควตา → ห้ามตกไปอัป Supabase แทน (ไม่งั้นเพดานไม่มีผล)
+        // ตกกลับเฉพาะตอน R2 ล่ม/เน็ตหลุด (5xx / fetch พัง)
+        if (r.status === 429 || r.status === 413 || r.status === 415) {
+          const err = new Error(r.status === 429
+            ? "วันนี้อัปรูปถึงเพดานแล้ว (1,500 รูป หรือ 1 GB ต่อวัน) — รูปที่เหลือจะขึ้นคลาวด์เองพรุ่งนี้"
+            : r.status === 413 ? "ไฟล์ใหญ่เกิน 12 MB" : "ไฟล์ชนิดนี้อัปขึ้นคลาวด์ไม่ได้");
+          err.noFallback = true; err.quota = r.status === 429;
+          throw err;
+        }
         if (!r.ok) return null;
         const j = await r.json();
         return (j && j.url) || null;
-      } catch (e) { return null; }
+      } catch (e) { if (e && e.noFallback) throw e; return null; }
     },
     async uploadImage(blobOrDataUrl, name) {
       if (!this._uid) throw new Error("ต้องล็อกอินก่อน");

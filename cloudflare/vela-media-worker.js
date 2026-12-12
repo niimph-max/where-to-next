@@ -39,12 +39,19 @@
  * - ตอนเสิร์ฟใส่ nosniff + CSP sandbox → ต่อให้มีไฟล์ HTML หลุดเข้ามา ก็รันสคริปต์บน onevela.net ไม่ได้
  * - เอาเส้นทางแอดมิน /i/_keys /i/_copy /i/_has ออกแล้ว (ย้ายรูปเสร็จนานแล้ว)
  *   → ลบ Secret ADMIN_TOKEN และ SUPABASE_SERVICE ออกจาก Worker ได้เลย ไม่มีโค้ดไหนใช้
+ * - เพดานอัปต่อคนต่อวัน (QUOTA_FILES / QUOTA_BYTES) นับในไฟล์เล็ก _q/<uid> บน R2 เอง ไม่ต้องตั้งค่าเพิ่ม
+ *   เกินเพดาน = 429 { error: 'quota' } · แอปต้องไม่ตกไปอัป Supabase แทน (wtn-backend.js _r2Put)
+ *   ⚠ ไฟล์ _q/ ไม่ถูกเสิร์ฟ (เส้นทางขึ้นต้น _ ตอบ 404) และถูกลบตอนลบบัญชี
  */
 
 const PREFIX = '/i/';
 // ขยับเลขนี้เมื่อเปลี่ยน header ตอนเสิร์ฟ — ของในแคชเดิม (เก็บไว้ได้ถึงปี) จะไม่ถูกใช้อีก
 const CACHE_VER = '2';
 const SB_MEDIA = '/storage/v1/object/public/media/';
+// เพดานต่อคนต่อวัน (เวลา UTC) — กันอัปไม่จำกัด ไม่ใช่โควตาการใช้งานปกติ
+// การใช้หนักสุดที่เคยเจอ: ทำรูปย่อย้อนหลัง 434 รูปในวันเดียว (~45 KB/รูป) · รูปเพิ่มเข้าโฟโต้บุ๊ก ~1–1.5 MB/รูป
+const QUOTA_FILES = 1500;
+const QUOTA_BYTES = 1024 * 1024 * 1024;   // 1 GB
 
 const cors = (r) => {
   const h = new Headers(r.headers);
@@ -153,8 +160,21 @@ async function upload(req, env) {
   if (!buf.byteLength) return json({ error: 'empty' }, 400);
   if (buf.byteLength > 12 * 1024 * 1024) return json({ error: 'too large' }, 413);
 
+  // เพดานต่อวัน — ทับไฟล์เดิมชื่อเดิม (เช่นรูปย่อซ้ำ) ก็นับ เพราะเขียน R2 จริงทุกครั้ง
+  const qk = '_q/' + uid;
+  const day = new Date().toISOString().slice(0, 10);
+  let q = { d: day, n: 0, b: 0 };
+  try {
+    const qo = await env.MEDIA.get(qk);
+    if (qo) { const v = await qo.json(); if (v && v.d === day) q = { d: day, n: +v.n || 0, b: +v.b || 0 }; }
+  } catch (e) {}
+  if (q.n + 1 > QUOTA_FILES || q.b + buf.byteLength > QUOTA_BYTES)
+    return json({ error: 'quota', files: q.n, bytes: q.b, maxFiles: QUOTA_FILES, maxBytes: QUOTA_BYTES }, 429);
+
   const ct = pickType(key, req.headers.get('content-type'));
   await env.MEDIA.put(key, buf, { httpMetadata: { contentType: ct } });
+  q.n += 1; q.b += buf.byteLength;
+  try { await env.MEDIA.put(qk, JSON.stringify(q), { httpMetadata: { contentType: 'application/json' } }); } catch (e) {}
   return json({ url: new URL(req.url).origin + PREFIX + key });
 }
 
@@ -170,7 +190,10 @@ async function purge(req, env) {
     // ไม่ต้องใช้ cursor — ลบของหน้าแรกแล้ว list ใหม่ หน้าถัดไปก็กลายเป็นหน้าแรกเอง
     const page = await env.MEDIA.list({ prefix: prefix, limit: 1000 });
     const keys = (page.objects || []).map(o => o.key);
-    if (!keys.length) return json({ deleted: deleted, more: false });
+    if (!keys.length) {
+      try { await env.MEDIA.delete('_q/' + uid); } catch (e) {}   // ตัวนับเพดานรายวัน
+      return json({ deleted: deleted, more: false });
+    }
     await env.MEDIA.delete(keys);
     deleted += keys.length;
   }
