@@ -3,6 +3,7 @@
  *
  *   GET  https://onevela.net/i/users/<uid>/img/<file>.jpg   → รูป (จาก R2)
  *   POST https://onevela.net/i/u?k=users/<uid>/img/x.jpg    → อัปโหลด (ต้องมี token)
+ *   POST https://onevela.net/i/purge                         → ลบรูปทั้งหมดใต้ users/<uid>/ (ต้องมี token · ใช้ตอนลบบัญชี)
  *
  * ทำไม: Supabase Free ให้ egress 5 GB/เดือน — รูปกินเกือบหมด
  *       R2 อ่านฟรีไม่จำกัด เก็บฟรี 10 GB → ค่าโหลดรูปเหลือ 0
@@ -183,6 +184,25 @@ async function upload(req, env) {
   return json({ url: new URL(req.url).origin + PREFIX + key });
 }
 
+// ลบบัญชี: ลบทุกไฟล์ใต้ users/<uid>/ ของคนที่ถือ token เท่านั้น
+// ทำทีละ 1,000 ไฟล์ · จำกัดเวลา ~20 วิ ต่อคำขอ → ตอบ { more: true } ให้แอปเรียกซ้ำจนหมด
+async function purge(req, env) {
+  const uid = await uidOf(req, env);
+  if (!uid) return json({ error: 'unauthorized' }, 401);
+  const prefix = 'users/' + uid + '/';
+  const t0 = Date.now();
+  let deleted = 0;
+  while (Date.now() - t0 < 20000) {
+    // ไม่ต้องใช้ cursor — ลบของหน้าแรกแล้ว list ใหม่ หน้าถัดไปก็กลายเป็นหน้าแรกเอง
+    const page = await env.MEDIA.list({ prefix: prefix, limit: 1000 });
+    const keys = (page.objects || []).map(o => o.key);
+    if (!keys.length) return json({ deleted: deleted, more: false });
+    await env.MEDIA.delete(keys);
+    deleted += keys.length;
+  }
+  return json({ deleted: deleted, more: true });
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -193,6 +213,11 @@ export default {
     if (rest === 'u') {
       if (req.method !== 'POST') return json({ error: 'method' }, 405);
       return upload(req, env);
+    }
+    if (rest === 'purge') {
+      if (req.method !== 'POST') return json({ error: 'method' }, 405);
+      try { return await purge(req, env); }
+      catch (e) { return json({ error: String((e && e.message) || e) }, 500); }
     }
     if (rest.charAt(0) === '_') {
       try { return await admin(req, env, rest.slice(1)); }

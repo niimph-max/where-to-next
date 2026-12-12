@@ -2847,8 +2847,11 @@
                 <input value="{{ delText }}" onInput="{{ setDelText }}" placeholder="DELETE" autoCapitalize="characters" autoCorrect="off" spellCheck="{{ false }}" style="min-height:46px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#2b241f;font:600 15.5px 'Anuphan';letter-spacing:.06em;border-radius:12px;padding:0 14px;outline:none;width:100%;box-sizing:border-box" />
                 <div style="display:flex;gap:8px">
                   <button onClick="{{ cancelDelete }}" style="flex:1;min-height:46px;border:1px solid rgba(43,36,32,.15);background:transparent;color:#2b241f;font:600 15.5px 'Anuphan';border-radius:12px;cursor:pointer">ยกเลิก</button>
-                  <button onClick="{{ confirmDelete }}" disabled="{{ delLocked }}" style="{{ delBtnStyle }}">ยืนยันลบบัญชี</button>
+                  <button onClick="{{ confirmDelete }}" disabled="{{ delLocked }}" style="{{ delBtnStyle }}">{{ delCta }}</button>
                 </div>
+                <sc-if value="{{ delErr }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:500 14px/1.6 'Anuphan';color:#b3402a">{{ delErr }}</div>
+                </sc-if>
               </div>
             </sc-if>
           </div>
@@ -7168,6 +7171,29 @@ class Component extends DCLogic {
     this._synced = false; this._lastSyncSig = null; this._pendingPush = false; this._verList = null;
     try { window.dispatchEvent(new Event('photopick-change')); } catch (e) {}
   }
+  // ลบบัญชีจริง (12 ธ.ค. 69) — เดิมปุ่มนี้ลบแค่ localStorage 3 ค่าแล้วกลับหน้าแรก ทั้งที่หน้าจอบอก "ลบถาวร"
+  //   ยกเลิก Stripe → ลบรูป R2 → ลบแถว/รูป Supabase/ผู้ใช้ → sign out → ล้างข้อมูลในเครื่อง (ดู WTNBackend.deleteAccount)
+  //   ⚠ ล้มกลางทาง = ไม่ล้างเครื่อง ไม่ออกจากระบบ บอก error ให้กดใหม่ได้ (ทุกขั้นเรียกซ้ำได้)
+  async deleteAccountNow() {
+    if (this.state.delBusy) return;                                   // กันกดซ้ำ
+    if ((this.state.delText || '').trim().toUpperCase() !== 'DELETE') return;
+    const be = window.WTNBackend;
+    this.setState({ delBusy: true, delErr: '' });
+    clearTimeout(this._cloudT);
+    try {
+      if (be && be._uid) await be.deleteAccount();
+    } catch (e) {
+      this.setState({ delBusy: false, delErr: 'ลบบัญชีไม่สำเร็จ: ' + ((e && e.message) || e) + ' · ลองกดใหม่ได้' });
+      return;
+    }
+    this.clearLocalAppData();
+    this._baseMem = null;
+    try { ['wtn-auth', 'wtn-links', 'wtn-pass', 'wtn-cloud-uid', 'wtn-cloud-at', 'wtn-sync-base', 'wtn-img-map'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { indexedDB.deleteDatabase('wtn-photos'); } catch (e) {}
+    this.setState({ delBusy: false, delConfirm: false, delText: '', delErr: '', screen: 'onboard', history: [], auth: 'choice' });
+    this.showToast('ลบบัญชีและข้อมูลทั้งหมดแล้ว');
+    this.forceUpdate();
+  }
   // ล้างข้อมูลบัญชีนี้ทั้งเครื่อง+คลาวด์ แล้วเริ่มใหม่ (เคลียร์บัญชีที่ถูกข้อมูลอื่นปนจากบั๊กเดิม)
   async wipeAccount() {
     if (!confirm('ล้างข้อมูลทั้งหมดของบัญชีนี้ (ทั้งในเครื่องและบนคลาวด์) แล้วเริ่มใหม่?\n\nการกระทำนี้ย้อนกลับไม่ได้')) return;
@@ -7742,13 +7768,11 @@ class Component extends DCLogic {
   }
   get contList() { return ['เอเชีย', 'ยุโรป', 'แอฟริกา', 'อเมริกาเหนือ', 'อเมริกาใต้', 'โอเชียเนีย', 'ขั้วโลก']; }
   _wpText(h) {
-    const d = document.createElement('div');
-    d.innerHTML = String(h || '');
+    const d = this._inertDoc(h).body;
     return (d.textContent || '').replace(/\s+/g, ' ').trim();
   }
   _wpHtml(raw) {
-    const d = document.createElement('div');
-    d.innerHTML = String(raw || '');
+    const d = this._inertDoc(raw).body;
     d.querySelectorAll('script,style').forEach(n => n.remove());
     // คลิป YouTube → ตัวฝังของแอป (หน้าอ่านแปลงเป็นวิดีโอเต็มความกว้างให้เอง)
     const emb = id => {
@@ -7971,37 +7995,65 @@ class Component extends DCLogic {
     root.appendChild(out);
     return root;
   }
+  // ⚠⚠ ตัวกรอง HTML — ใช้ทั้งตอนวาง/นำเข้า และ "ทุกครั้งที่หน้าอ่านแสดงเนื้อ" (12 ธ.ค. 69 · ข้อ 3 จากการตรวจโค้ด)
+  //   ลิงก์แชร์ /s/... เปิดตอนของคนอื่น — เนื้อที่ไม่กรองคือสคริปต์ที่ขโมย token Supabase ใน localStorage ได้
+  //   ① แยกใน document ที่ไม่ทำงาน (DOMParser) — ห้ามใช้ div ของหน้าจริง: <img onerror> ยิงก่อนกรองเสร็จ
+  //   ② ลิงก์เฉพาะ http/https · รูปเฉพาะ http/https/idb:/data:image/blob: — ห้าม javascript: ฯลฯ
+  //   ③ กล่องคลิป .wtn-embed สร้างใหม่จาก data-yt ที่ผ่านการตรวจ ไม่ปล่อยผ่านทั้งกล่อง
+  _inertDoc(raw) {
+    return new DOMParser().parseFromString('<!doctype html><body>' + String(raw || ''), 'text/html');
+  }
+  _safeUrl(u, img) {
+    const v = String(u || '').trim();
+    if (/^https?:\/\//i.test(v)) return v;
+    if (img && /^(idb:|blob:|data:image\/(png|jpe?g|gif|webp|avif);)/i.test(v)) return v;
+    return '';
+  }
   sanitizeHtml(raw) {
-    const wrap = document.createElement('div');
-    wrap.innerHTML = String(raw || '');
-    wrap.querySelectorAll('script,style,meta,link,title,head,noscript,iframe,object').forEach(n => n.remove());
+    const doc = this._inertDoc(raw);
+    const wrap = doc.body;
+    wrap.querySelectorAll('script,style,meta,link,title,head,noscript,iframe,frame,frameset,object,embed,svg,math,form,input,button,textarea,select,template,base,video,audio,source,canvas').forEach(n => n.remove());
     const keep = { P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, A: 1, IMG: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, H3: 1, H4: 1, HR: 1, FIGURE: 1, FIGCAPTION: 1 };
+    const swap = (el, tag) => { const h = doc.createElement(tag); h.append(...Array.from(el.childNodes)); el.replaceWith(h); return h; };
+    const embed = id => {
+      const sp = doc.createElement('span');
+      sp.className = 'wtn-embed'; sp.setAttribute('contenteditable', 'false'); sp.setAttribute('data-yt', id);
+      const ic = doc.createElement('span'); ic.className = 'wtn-embed-ic'; ic.textContent = '▶';
+      sp.append(ic, doc.createTextNode('คลิป YouTube'));
+      return sp;
+    };
     const walk = el => {
+      if (el.classList && el.classList.contains('wtn-embed')) {
+        const id = String(el.getAttribute('data-yt') || '');
+        if (/^[A-Za-z0-9_-]{6,20}$/.test(id)) el.replaceWith(embed(id)); else el.remove();
+        return;
+      }
       Array.from(el.children).forEach(walk);
-      const t = el.tagName;
-      if (t === 'SPAN' && el.classList.contains('wtn-embed')) return;
-      if (el.closest && el.closest('.wtn-embed') !== el && el.closest('.wtn-embed')) return;
-      if (t === 'H1' || t === 'H2') {
-        const h = document.createElement('h3'); h.innerHTML = el.innerHTML; el.replaceWith(h); return;
-      }
-      if (t === 'H5' || t === 'H6') {
-        const h = document.createElement('h4'); h.innerHTML = el.innerHTML; el.replaceWith(h); return;
-      }
-      if (t === 'DIV' || t === 'SECTION' || t === 'ARTICLE' || t === 'PRE') {
-        const p = document.createElement('p'); p.innerHTML = el.innerHTML; el.replaceWith(p); return;
-      }
-      if (!keep[t]) { el.replaceWith(...Array.from(el.childNodes)); return; }
+      let t = el.tagName;
+      if (t === 'H1' || t === 'H2') el = swap(el, 'h3');
+      else if (t === 'H5' || t === 'H6') el = swap(el, 'h4');
+      else if (t === 'DIV' || t === 'SECTION' || t === 'ARTICLE' || t === 'PRE') el = swap(el, 'p');
+      else if (!keep[t]) { el.replaceWith(...Array.from(el.childNodes)); return; }
+      t = el.tagName;
       Array.from(el.attributes).forEach(a => {
         const n = a.name.toLowerCase();
-        const ok = (t === 'A' && (n === 'href' || n === 'target')) || (t === 'IMG' && (n === 'src' || n === 'alt'));
+        const ok = (t === 'A' && n === 'href') || (t === 'IMG' && (n === 'src' || n === 'alt'));
         if (!ok) el.removeAttribute(a.name);
       });
-      if (t === 'A') el.setAttribute('target', '_blank');
+      if (t === 'A') {
+        const h = this._safeUrl(el.getAttribute('href'), false);
+        if (h) { el.setAttribute('href', h); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
+        else el.removeAttribute('href');
+      }
+      if (t === 'IMG') {
+        const u = this._safeUrl(el.getAttribute('src'), true);
+        if (u) el.setAttribute('src', u); else el.remove();
+      }
     };
     Array.from(wrap.children).forEach(walk);
     this.wrapNakedBlocks(wrap);
     wrap.querySelectorAll('figcaption').forEach(c => { if (!c.textContent.trim()) c.innerHTML = ''; });
-    wrap.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,br')) p.remove(); });
+    wrap.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,br,.wtn-embed')) p.remove(); });
     return wrap.innerHTML;
   }
   // วางแล้วใช้ตัวหนังสือของแอป (ค่าเริ่มต้น: เปิด) — ตัดตัวหนา/หัวข้อ/ขนาดที่ติดมาจากที่อื่นทิ้ง
@@ -8014,8 +8066,7 @@ class Component extends DCLogic {
   }
   // ดึงข้อความเปล่าจาก html ที่วางมา (เก็บการขึ้นบรรทัดของย่อหน้าไว้)
   _plainFromHtml(html) {
-    const d = document.createElement('div');
-    d.innerHTML = String(html || '');
+    const d = this._inertDoc(html).body;
     d.querySelectorAll('script,style,figcaption').forEach(n => n.remove());
     d.querySelectorAll('p,div,li,br,h1,h2,h3,h4,h5,h6,blockquote,tr').forEach(n => n.appendChild(document.createTextNode('\n')));
     return d.textContent || '';
@@ -15367,7 +15418,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.06a',
+      appVersion: '2026.12.12a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -15947,20 +15998,18 @@ class Component extends DCLogic {
       savePass: () => this.savePass(),
       delConfirm: !!this.state.delConfirm, notDelConfirm: !this.state.delConfirm,
       askDelete: () => this.setState({ delConfirm: true, delText: '' }),
-      cancelDelete: () => this.setState({ delConfirm: false, delText: '' }),
+      cancelDelete: () => { if (!this.state.delBusy) this.setState({ delConfirm: false, delText: '', delErr: '' }); },
       delText: this.state.delText || '',
       setDelText: e => this.setState({ delText: e.target.value }),
-      delLocked: (this.state.delText || '').trim().toUpperCase() !== 'DELETE',
+      delLocked: !!this.state.delBusy || (this.state.delText || '').trim().toUpperCase() !== 'DELETE',
       delBtnStyle: (() => {
-        const okd = (this.state.delText || '').trim().toUpperCase() === 'DELETE';
+        const okd = !this.state.delBusy && (this.state.delText || '').trim().toUpperCase() === 'DELETE';
         return 'flex:1;min-height:46px;border:none;border-radius:12px;font:600 15.5px \'Anuphan\';'
           + (okd ? 'background:#b3402a;color:#fff;cursor:pointer' : 'background:rgba(179,64,42,.22);color:rgba(255,255,255,.85);cursor:not-allowed');
       })(),
-      confirmDelete: () => {
-        if ((this.state.delText || '').trim().toUpperCase() !== 'DELETE') return;
-        try { ['wtn-auth', 'wtn-links', 'wtn-pass'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-        this.setState({ delConfirm: false, delText: '', screen: 'onboard', history: [], auth: 'choice' });
-      },
+      confirmDelete: () => this.deleteAccountNow(),
+      delBusy: !!this.state.delBusy, delErr: this.state.delErr || '',
+      delCta: this.state.delBusy ? 'กำลังลบ…' : 'ยืนยันลบบัญชี',
       authLoginMode: this.state.auth === 'login',
       authMsg: this.state.authMsg || '',
       forgotCta: this.state.authBusy ? 'กำลังส่งลิงก์…' : 'ลืมรหัสผ่าน?',
@@ -17586,7 +17635,7 @@ class Component extends DCLogic {
           previewChapterFn: () => { if (this._chEl && oc) chPatch(oc.id, { html: this.chHtml(), photos: (this.state.chPhotos || []).slice(0, 4), clip: (this.state.chClip || '').trim(), cover: this.state.chCover || '' }); this.openChapterRead(this.state.openChapterId, true); },
           crStoryTitle: os.title, crChapterTitle: (oc || {}).title || '', crAuthor: this.profile.name || os.author || 'Nim',
           crPreview: !!this.state.chReadPreview, crLive: !this.state.chReadPreview,
-          chReaderRef: el => { const key = this.state.openChapterId + ':' + (((oc || {}).html) ? 'y' : 'n'); if (el && el._loadedId !== key) { el.innerHTML = (oc || {}).html || (this.isRemoteOpen ? '<p style=\"color:#a1927c\">กำลังโหลด...</p>' : '<p style=\"color:#a1927c\">ยังไม่มีเนื้อหาในตอนนี้</p>'); el._loadedId = key; this.enrichRead(el); if (this.isRemoteOpen && (oc || {}).html) this.armViewTimer(this.state.openStoryId, this.state.openChapterId, (oc || {}).html || ''); } },
+          chReaderRef: el => { const key = this.state.openChapterId + ':' + (((oc || {}).html) ? 'y' : 'n'); if (el && el._loadedId !== key) { el.innerHTML = ((oc || {}).html ? this.sanitizeHtml(oc.html) : '') || (this.isRemoteOpen ? '<p style=\"color:#a1927c\">กำลังโหลด...</p>' : '<p style=\"color:#a1927c\">ยังไม่มีเนื้อหาในตอนนี้</p>'); el._loadedId = key; this.enrichRead(el); if (this.isRemoteOpen && (oc || {}).html) this.armViewTimer(this.state.openStoryId, this.state.openChapterId, (oc || {}).html || ''); } },
           crEditFromRead: () => this.openChapterEdit(this.state.openChapterId),
           crShare: () => this.shareChapter(),
           shareLinkOpen: !!this.state.shareLinkOpen,

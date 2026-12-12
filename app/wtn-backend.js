@@ -217,6 +217,36 @@ async function boot() {
       return await this._invoke("billing-portal", {}, "เปิดหน้าจัดการไม่สำเร็จ");
     },
 
+    // ---------- ลบบัญชีจริง (12 ธ.ค. 69) ----------
+    // ลำดับสำคัญ: ① ยกเลิก Stripe (ล้ม = ไม่ลบอะไรเลย) ② ลบรูปบน R2 (ต้องทำตอนบัญชียังอยู่ Worker ตรวจ token)
+    //             ③ ลบแถว/รูปใน Supabase/ผู้ใช้ ④ sign out — ฝั่งแอปล้างข้อมูลในเครื่องต่อเอง
+    async deleteAccount() {
+      if (!this._uid) throw new Error("ต้องล็อกอินก่อน");
+      this._deleting = true;
+      let done = false;
+      try {
+      await this._invoke("delete-account", { stage: "billing" }, "ยกเลิกการต่ออายุไม่สำเร็จ");
+      const base = (window.WTN_SUPABASE && window.WTN_SUPABASE.mediaBase) || "";
+      if (base) {
+        const { data } = await SB.auth.getSession();
+        const tok = data && data.session && data.session.access_token;
+        if (!tok) throw new Error("ต้องล็อกอินก่อน");
+        for (let i = 0; i < 50; i++) {
+          const r = await fetch(base + "/purge", { method: "POST", headers: { authorization: "Bearer " + tok } });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error("ลบรูปไม่สำเร็จ (" + (j.error || r.status) + ")");
+          if (!j.more) break;
+        }
+      }
+      await this._invoke("delete-account", { stage: "final" }, "ลบบัญชีไม่สำเร็จ");
+      done = true;
+      } finally { if (!done) this._deleting = false; }
+      try { await SB.auth.signOut(); } catch (e) {}
+      this._uid = null;
+      this._deleting = false;
+      return true;
+    },
+
     // ---------- ADMIN ----------
     // ตัวเลขต้อง "ตรงจริง": แยกคนจ่ายเงินจริง (มี stripe_customer) ออกจากคนที่เซ็ตพรีเมียมด้วยมือ
     // (บัญชีแอดมิน / บัญชีให้ Apple reviewer ทดสอบ) และไม่นับคนที่หมดอายุแล้วแต่ธง premium ยังค้าง
@@ -484,7 +514,7 @@ async function boot() {
       this._seenAt = 0; this._lastVerAt = 0; this._verList = null;
     },
     async pushBackup(obj) {
-      if (!this._uid) return;
+      if (!this._uid || this._deleting) return;   // กำลังลบบัญชี — ห้ามดันก้อนกลับขึ้นไปสร้างแถวใหม่
       const blob = JSON.stringify(obj);
       if (blob.length > 4000000) { const e = new Error("backup ใหญ่เกิน 4MB"); e.code = "backup/too-large"; throw e; }
       const at = obj._at || Date.now();
