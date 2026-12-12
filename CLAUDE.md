@@ -1312,6 +1312,16 @@ iPhone เร็วพอจะกลบ · Android ช้ากว่าหล�
 - ✅ **deploy แล้ว + ลองของจริงผ่าน (12 ธ.ค. 69)** รูปเดิมขึ้นปกติ · อัปรูปใหม่ได้ · ยังไม่ได้ลองแนบ PDF ใน "ตั๋ว & เอกสาร" กับของจริง
 - ทดสอบ (Node · R2/แคชจำลอง 20 ข้อ): jpg/pdf/heic อัปได้ · html/svg/ไม่มีนามสกุล 415 · ชนิดโกหกถูกแก้ · header ครบทั้งจาก R2/แคช/ทางสำรอง Supabase · เส้นทางแอดมิน 404 · purge ยังทำงาน
 
+### ข้อ 5 — สิทธิ์ตาราง `profiles` (12 ธ.ค. 2569 · `supabase/profiles-lockdown.sql`)
+- เดิม: ผู้ใช้ UPDATE ได้ทุกคอลัมน์ของแถวตัวเอง (ไม่มี trigger กัน) → ตั้ง `premium` / `ai_credits` / `is_admin` เองได้ · `is_admin` เปิดทางอ่าน payments + support_tickets ของทุกคน
+  และ `profiles_read` = `true` → anon key อ่านอีเมล (`data.email`) + `stripe_customer` ของทุกคนได้
+- แก้: authenticated เขียนได้แค่ `id, data, updated_at` (insert/update) · ห้าม delete · อ่านได้เฉพาะแถวตัวเอง หรือทุกแถวถ้า `public.is_admin()` (security definer — กัน policy วนอ่านตัวเอง)
+- ช่องเงิน/สิทธิ์ เขียนได้เฉพาะ service_role: `ai-complete` · `stripe-checkout` (เช็กแล้ว บรรทัด 85–90 ใช้ `SUPABASE_SERVICE_ROLE_KEY`) · Stripe webhook · `delete-account`
+- ⚠ **คอลัมน์ใหม่ที่ผู้ใช้ต้องเขียนเอง ต้อง `grant insert/update (คอลัมน์)` เพิ่ม** ไม่งั้นบันทึกล้มด้วย permission denied · คอลัมน์เงิน/สิทธิ์ห้าม grant
+- ⚠ ฟีเจอร์ที่ต้องโชว์ชื่อ/รูปของคนอื่น อย่าเปิด `profiles_read` กลับเป็น `true` — ทำ view/RPC ที่คืนเฉพาะชื่อ+รูป
+- ทดสอบ (Postgres 16 จำลองโครง Supabase · 14 ข้อ) แล้ว ✅ **รันบน Supabase จริงแล้ว (12 ธ.ค. 69)** แก้ชื่อได้ · ป้ายพรีเมียมยังอยู่ · หน้าแอดมินนับผู้ใช้ได้
+- ค้าง: `stories_read` = `true` (ชื่อเรื่องที่ยังไม่เผยแพร่อ่านได้) — ทำพร้อมข้อ 6
+
 ## สถานะปัจจุบัน (11 ต.ค. 2569)
 - เว็บนำหน้า native อยู่ — เป็นเรื่องปกติตามนโยบาย "ไม่ต้อง sync native ทุกครั้งที่แก้เว็บ"
 
