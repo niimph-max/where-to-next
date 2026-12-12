@@ -22,6 +22,9 @@ window.WTN_SUPABASE = {
   webBase: "https://onevela.net/app/",
   // Web Push (เตือนบันทึกบนเว็บแอป · 22 ต.ค. 69) — กุญแจสาธารณะ VAPID เปิดเผยได้
   //   คู่กับ VAPID_PRIVATE ใน secrets ของฟังก์ชัน push-reminders · ⚠ เปลี่ยนคู่นี้ = ทุกเครื่องต้องกดเปิดเตือนใหม่
+  // ข้อ 7 (12 ธ.ค. 69): เนื้อตอนยาวแยกเก็บตาราง story_bodies — ก้อนซิงก์เหลือแค่ตัวชี้ (ดู supabase/story-bodies.sql)
+  //   false = หยุดย้ายเนื้อ (ส่งก้อนเต็มแบบเดิม) · ยังอ่านตัวชี้ที่มีอยู่ได้ตามปกติ · ⚠ ต้องรัน SQL ก่อนเปิด
+  cloudBodies: true,
   vapidPublic: "BOhi1eqlQbhXCHp2KfcW8OVtDkTs0OiP8eYcFAzWs13Ul3Qp2XWZqgL3jYyxdhqZmhNrDJ_Omr5bDAINtN4ITW0"
 };
 // true = ใช้คลาวด์, false = โหมด local อย่างเดียว

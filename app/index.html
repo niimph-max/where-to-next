@@ -4496,6 +4496,19 @@ class Component extends DCLogic {
     //   ⚠⚠ เดิมเส้นอยู่ที่ 3.5 MB แล้ว "เงียบ" — บัญชีเจ้าของโตถึง 3.51 MB เรื่องเล่าเลยหยุดซิงก์ทุกเครื่องตั้งแต่ 12 ต.ค. 69 โดยไม่มีใครรู้
     //   (มือถือเขียนวันที่ 2–6 · คอมเห็นแค่ 3 ตอน) → ขยับเส้นมาใกล้เพดานจริงใน pushBackup (4 MB ทั้งก้อน) + จดไว้ให้ขึ้นเตือนในหน้า "ฉัน"
     let sz = 0; try { sz = JSON.stringify(out).length; } catch (e) {}
+    // ข้อ 7: เนื้อตอนยาวจะถูกย้ายไป story_bodies ตอนส่ง (wtn-backend.js deflateBodies) — วัดขนาด "หลังย้าย" ไม่ใช่ก้อนเต็ม
+    //   ประมาณ: หักความยาวเนื้อตอน > BODY_MIN ออก + ค่าตัวชี้ ~80 ตัวอักษรต่อตอน · ย้ายไม่สำเร็จ pushBackup ยังกันที่ 4 MB เหมือนเดิม
+    try {
+      const be = window.WTNBackend;
+      if (sz > this.STORIES_HOLD_AT && be && be.bodiesOn && be.bodiesOn() && typeof out['wtn-stories'] === 'string') {
+        const min = be.BODY_MIN || 4000;
+        let cut = 0;
+        (JSON.parse(out['wtn-stories']) || []).forEach(st => (st && Array.isArray(st.chapters) ? st.chapters : []).forEach(c => {
+          if (c && typeof c.html === 'string' && c.html.length > min) cut += JSON.stringify(c.html).length - 80;
+        }));
+        sz -= cut;
+      }
+    } catch (e) {}
     let held = 0;
     if (sz > this.STORIES_HOLD_AT) {
       held = sz;
@@ -4693,13 +4706,17 @@ class Component extends DCLogic {
       const merged = this._mergeData(rData);                           // รวมกับของล่าสุดบนคลาวด์ก่อนเสมอ (ไม่ทับทั้งก้อน)
       this._writeLocal(merged);
       const payload = this._filterForPush(merged, rData);              // ตัดรูปใหญ่เฉพาะตอนส่ง (ในเครื่องยังอยู่ครบ)
-      this._setBase(payload);
+      const needPush = !rData || this._sigOf(payload) !== this._sigOf(rData);
+      // ⚠ baseline = "สิ่งที่อยู่บนคลาวด์" → ตั้งหลังดันสำเร็จเท่านั้น (12 ธ.ค. 69)
+      //   เดิมตั้งก่อนดัน: ดันล้ม (เช่นก้อนเกิน 4 MB) → รอบหน้าถือว่าคลาวด์มีของนี้แล้ว → ไม่ดันอีก ขึ้น "บันทึกแล้ว" ทั้งที่ไม่มีอะไรขึ้นไป
+      if (!needPush) this._setBase(payload);
       this._lastSyncSig = this._sigOf(merged);
       this.loadFeed && this.loadFeed();
       window.dispatchEvent(new Event('photopick-change'));
-      if (!rData || this._sigOf(payload) !== this._sigOf(rData)) {     // คลาวด์ยังไม่ตรง → ดันขึ้น
+      if (needPush) {                                                   // คลาวด์ยังไม่ตรง → ดันขึ้น
         const at = Date.now();
         await be.pushBackup({ _app: 'where-to-next', _at: at, data: payload });
+        this._setBase(payload);
         try { localStorage.setItem('wtn-cloud-at', String(at)); } catch (e) {}
       }
       this._errN = 0; try { localStorage.removeItem('wtn-sync-pending'); localStorage.removeItem('vela-pending-at'); } catch (e) {} this.setState({ cloud: 'saved' }); this.forceUpdate();
@@ -7506,7 +7523,13 @@ class Component extends DCLogic {
     if (this._hMiss) return null;
     const bad = (Array.isArray(full) ? full : []).some(st => (st && st.chapters || []).some(c => c && c.hRef && !c.html));
     if (bad) return null;
-    try { return JSON.stringify(full); } catch (e) { return null; }
+    // ตัวชี้ idb: เป็นของเครื่องนี้เท่านั้น — ตอนที่มีเนื้อแล้วตัดทิ้งก่อนส่ง (ข้อ 7: ก้อนบนคลาวด์ต้องเป็นรูปเดียวกันทุกเครื่อง
+    //   ไม่งั้นย่อ/ขยายเนื้อตอนแล้วสตริงไม่ตรงกับ baseline → ตัวรวมมองว่าเรื่องเล่าเปลี่ยนทุกรอบ)
+    const clean = full.map(st => (!st || !Array.isArray(st.chapters)) ? st : { ...st, chapters: st.chapters.map(c => {
+      if (!c || !c.html || typeof c.hRef !== 'string' || c.hRef.indexOf('idb:') !== 0) return c;
+      const o = {}; Object.keys(c).forEach(k => { if (k !== 'hRef' && k !== 'hLen') o[k] = c[k]; }); return o;
+    }) });
+    try { return JSON.stringify(clean); } catch (e) { return null; }
   }
   // เนื้อไม่ครบ → ตัดคีย์เรื่องเล่าออกจากก้อนที่เอาไป merge/push (ค่าบนคลาวด์จะไหลกลับมากู้ให้)
   storiesOmit() {
@@ -15464,7 +15487,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.12c',
+      appVersion: '2026.12.12d',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
