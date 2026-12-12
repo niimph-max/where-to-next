@@ -465,7 +465,7 @@ merge ถูกอย่างเดียวไม่พอ ถ้าปลา�
 - **ข้อมูล**: Supabase (โปรเจกต์ onevela) — anon key เปิดเผยได้ ปลอดภัยเพราะมี RLS คุม
 - **รูป**: Cloudflare R2 bucket `vela-media` เสิร์ฟผ่าน Worker ที่ `onevela.net/i/*` — key ใช้ path เดียวกับ Supabase Storage (`users/<uid>/img/<file>.jpg`) Worker ย้ายรูปเข้า R2 เองตอนถูกเรียกครั้งแรก
 - **ลิงก์แชร์**: Worker ที่ `onevela.net/s/*` (ตอน) และ `/b/*` (เล่ม) — ต้องมี RPC `share_chapter` / `share_book` ใน Supabase
-- ⚠ โค้ดเรียก RPC `share_book_plan` ด้วย แต่ใน `supabase/books.sql` มีแค่ `share_book` — **ไม่พัง** เพราะมีทางสำรองอ่านจากตาราง `books` ตรง แต่ทุกครั้งที่เปิดลิงก์เล่มจะยิงคำขอที่ล้มเหลวไปหนึ่งครั้งก่อน
+- RPC `share_book_plan` มีแล้ว (12 ธ.ค. 69 · `supabase/books-lockdown.sql`) — เป็น**ทางเดียว**ที่คนไม่ล็อกอินเปิดเล่ม `vis='link'` ได้ ทางสำรองอ่านตาราง `books` ตรงใช้ได้แค่เล่ม `public` แล้ว
 - **PDF worker** `/pdf/*` ยังไม่ได้ทำ (`pdfBase` ว่าง) — ดู "ตัดโรงพิมพ์" ข้างบน
 - สวิตช์เปิด/ปิด worker อยู่ที่ `app/supabase-config.js` (`mediaBase` / `shareBase` / `pdfBase`) — ค่าว่าง = fallback กลับทางเดิม ไม่พัง
 
@@ -1320,7 +1320,14 @@ iPhone เร็วพอจะกลบ · Android ช้ากว่าหล�
 - ⚠ **คอลัมน์ใหม่ที่ผู้ใช้ต้องเขียนเอง ต้อง `grant insert/update (คอลัมน์)` เพิ่ม** ไม่งั้นบันทึกล้มด้วย permission denied · คอลัมน์เงิน/สิทธิ์ห้าม grant
 - ⚠ ฟีเจอร์ที่ต้องโชว์ชื่อ/รูปของคนอื่น อย่าเปิด `profiles_read` กลับเป็น `true` — ทำ view/RPC ที่คืนเฉพาะชื่อ+รูป
 - ทดสอบ (Postgres 16 จำลองโครง Supabase · 14 ข้อ) แล้ว ✅ **รันบน Supabase จริงแล้ว (12 ธ.ค. 69)** แก้ชื่อได้ · ป้ายพรีเมียมยังอยู่ · หน้าแอดมินนับผู้ใช้ได้
-- ค้าง: `stories_read` = `true` (ชื่อเรื่องที่ยังไม่เผยแพร่อ่านได้) — ทำพร้อมข้อ 6
+- ~~ค้าง:~~ ทำแล้วในข้อ 6: `stories_read` = `true` (ชื่อเรื่องที่ยังไม่เผยแพร่อ่านได้) — ทำพร้อมข้อ 6
+
+### ข้อ 6 — เล่มแชร์ด้วยลิงก์ + เรื่องเล่า (12 ธ.ค. 2569 · `supabase/books-lockdown.sql`)
+- เดิม: `books_read` เปิดทุกเล่ม `vis='link'` → anon key ไล่รายชื่อเล่ม "แชร์ด้วยลิงก์" ของทุกคนพร้อมแปลนได้ · `stories_read` = `true` → เห็นเรื่องที่ยังไม่เผยแพร่ของทุกคน
+- แก้: สร้าง RPC `share_book_plan(p_id)` (security definer · คืน jsonb title/cover/author/photos/pages/plan เฉพาะ link/public) · `books_read` = `vis='public' or owner` · `stories_read` = owner หรือมีตอน `published` อย่างน้อยหนึ่งตอน
+- ⚠ **ห้ามเปิด `books_read` กลับให้ `link`** — ฟีเจอร์ที่ต้องอ่านเล่มของคนอื่นให้ผ่าน RPC ที่ต้องรู้ id
+- ทดสอบ (Postgres 16 จำลอง): anon เห็นแค่เล่ม public · เปิดเล่ม link ผ่าน RPC ได้ · เล่ม private/ไม่มี = null · เจ้าของเห็น/แก้ของตัวเองครบ · เรื่องร่างไม่โผล่ให้คนอื่น · รันซ้ำได้
+- ✅ **รันบน Supabase จริงแล้ว (12 ธ.ค. 69)** · ยังไม่ได้ยืนยันว่าเปิดลิงก์ `/b/` และ `/s/` ของจริงได้
 
 ## แก้ชื่อในโปรไฟล์แล้วเด้งกลับเป็นชื่อเดิม (12 ธ.ค. 2569 · `2026.12.12b`)
 
