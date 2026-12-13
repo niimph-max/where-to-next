@@ -663,11 +663,17 @@
             </div>
           </div>
           </sc-if>
+          <div style="display:flex;gap:8px;margin-bottom:16px">
+            <button onClick="{{ plansSegTrips }}" style="{{ plansSegTripsStyle }}">{{ plansSegTripsLabel }}</button>
+            <button onClick="{{ plansSegInspo }}" style="{{ plansSegInspoStyle }}">{{ plansSegInspoLabel }}</button>
+          </div>
+          <sc-if value="{{ plansTabTrips }}" hint-placeholder-val="{{ true }}">
           <div style="background:linear-gradient(135deg,#c05f39,#8a3f24);border-radius:22px;padding:22px;color:#fff;margin-bottom:20px">
             <div style="font-family:'Chonburi',serif;font-size:24px;line-height:1.25;margin-bottom:6px">ทริปหน้าไปไหน?</div>
             <p style="font:500 15px/1.6 'Anuphan';color:#f6d9c6;margin:0 0 16px">ตั้งชื่อ ใส่ช่วงวันกับงบ แล้วเริ่มวางแผนรายวันได้เลย</p>
             <button onClick="{{ goCreate }}" style="border:none;background:#fff;color:#a4482a;font:600 16px 'Anuphan';padding:12px 20px;border-radius:22px;cursor:pointer">+ สร้างทริปใหม่</button>
           </div>
+          </sc-if>
           <sc-if value="{{ plansTabTrips }}" hint-placeholder-val="{{ true }}">
           <sc-for list="{{ myTrips }}" as="t" hint-placeholder-count="0">
             <sc-if value="{{ t.sec }}" hint-placeholder-val="{{ false }}"><div style="font:600 14px 'Anuphan';color:#8a7d6f;letter-spacing:.3px;margin:6px 0 12px">{{ t.sec }}</div></sc-if>
@@ -689,6 +695,31 @@
           <sc-if value="{{ noMyTrips }}" hint-placeholder-val="{{ false }}">
             <div style="padding:26px 16px 34px;text-align:center"><div style="font:600 16px 'Anuphan';color:#6f6157;margin-bottom:5px">เริ่มจากสร้างทริปแรกของคุณ</div><div style="font:500 14.5px/1.6 'Anuphan';color:#9c8d7e;margin-bottom:14px">ตั้งชื่อ ใส่ช่วงวันกับงบ แล้ววางแผนทีละวัน<br>เที่ยวเสร็จค่อยกลับมาเขียนเป็นเรื่องเล่า</div><button onClick="{{ goCreate }}" style="border:none;background:#c05f39;color:#fff;font:600 15.5px 'Anuphan';min-height:46px;padding:0 22px;border-radius:14px;cursor:pointer">+ สร้างทริปใหม่</button></div>
           </sc-if>
+          </sc-if>
+          <sc-if value="{{ plansTabInspo }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ addInspoFn }}" style="width:100%;min-height:50px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เก็บแรงบันดาลใจ</button>
+            <div style="font:500 13px/1.6 'Anuphan';color:#8a7d6f;text-align:center;margin:9px 6px 16px;text-wrap:pretty">เห็นร้านหรือที่เที่ยวจาก Facebook · TikTok · IG · Threads วางลิงก์เก็บไว้ แอปจัดกองตามประเทศและเมืองให้</div>
+            <sc-if value="{{ inspoEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:22px 16px 30px;text-align:center"><div style="font:600 16px 'Anuphan';color:#6f6157;margin-bottom:5px">ยังไม่มีแรงบันดาลใจ</div><div style="font:500 14px/1.6 'Anuphan';color:#9c8d7e">เก็บไว้ก่อน มีทริปเมื่อไหร่ค่อยดึงเข้าแผน</div></div>
+            </sc-if>
+            <sc-for list="{{ inspoGroups }}" as="g" hint-placeholder-count="0">
+              <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:18px;padding:14px 14px 15px;margin-bottom:14px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><div style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f;line-height:1.3">{{ g.country }}</div><div style="font:500 13px 'Anuphan';color:#8a7d6f;flex:none">{{ g.count }}</div></div>
+                <sc-if value="{{ g.hasTrip }}" hint-placeholder-val="{{ false }}"><div style="margin-top:9px;font:600 12.5px/1.5 'Anuphan';color:#a4482a;background:#fbefe6;border-radius:10px;padding:7px 10px">{{ g.tripNote }}</div></sc-if>
+                <sc-for list="{{ g.cities }}" as="cg" hint-placeholder-count="0">
+                  <div style="display:flex;justify-content:space-between;gap:10px;margin-top:14px;font:600 14px 'Anuphan';color:#2b241f"><span>{{ cg.city }}</span><span style="font-weight:500;color:#8a7d6f;flex:none">{{ cg.count }}</span></div>
+                  <sc-for list="{{ cg.items }}" as="it" hint-placeholder-count="0">
+                  <button onClick="{{ it.open }}" style="width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid rgba(43,36,32,.07);border-radius:14px;padding:9px 10px 9px 9px;margin-top:8px;cursor:pointer;font:inherit">
+                    <sc-if value="{{ it.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ it.photo }}" alt="" style="width:56px;height:56px;flex:none;border-radius:11px;object-fit:cover;display:block"></sc-if>
+                    <sc-if value="{{ it.noPhoto }}" hint-placeholder-val="{{ true }}"><span style="{{ it.phStyle }}">{{ it.initial }}</span></sc-if>
+                    <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:600 15px/1.35 'Anuphan';color:#2b241f;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ it.title }}</span><span style="font:500 12.5px/1.4 'Anuphan';color:#8a7d6f">{{ it.meta }}</span><sc-if value="{{ it.hasTrip }}" hint-placeholder-val="{{ false }}"><span style="font:600 12px 'Anuphan';color:#3f7a4a">{{ it.tripLabel }}</span></sc-if></span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b8aa99" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+                  </sc-for>
+                </sc-for>
+                <sc-if value="{{ g.canCreate }}" hint-placeholder-val="{{ false }}"><button onClick="{{ g.create }}" style="margin-top:12px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #c05f39;background:transparent;color:#a4482a;font:600 14px 'Anuphan';cursor:pointer">สร้างทริปจากกองนี้</button></sc-if>
+              </div>
+            </sc-for>
           </sc-if>
 
         </div>
@@ -751,6 +782,112 @@
               <div style="margin-top:10px;font:500 13px/1.5 'Anuphan';color:#a99e8e">AI จะอ่านแล้วแยกเป็นรายวันให้แก้ต่อได้ · ไฟล์ PDF อ่านในเครื่องคุณ ส่งขึ้นไปแค่ข้อความ · PDF ที่เป็นภาพสแกนอ่านไม่ได้ ให้ก็อปข้อความมาวางแทน</div>
             </div>
           </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ========== แรงบันดาลใจ: เก็บ/แก้ (2026.12.13a) ========== -->
+      <sc-if value="{{ sInspoEdit }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="padding:16px 20px 34px;display:flex;flex-direction:column;gap:17px">
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ลิงก์ที่เห็น</div>
+            <div style="display:flex;gap:8px">
+              <input value="{{ inEdUrl }}" onInput="{{ setInUrl }}" inputmode="url" autocapitalize="off" placeholder="วางลิงก์จาก Facebook · TikTok · IG · Threads" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none;flex:1;min-width:0;width:auto">
+              <button onClick="{{ pasteInUrl }}" style="flex:none;min-height:47px;padding:0 14px;border-radius:11px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 14.5px 'Anuphan';cursor:pointer">วาง</button>
+            </div>
+            <sc-if value="{{ inEdHasSrc }}" hint-placeholder-val="{{ false }}"><div style="margin-top:7px;font:600 12.5px 'Anuphan';color:#a4482a">{{ inEdSrc }}</div></sc-if>
+            <div style="margin-top:6px;font:500 12.5px/1.5 'Anuphan';color:#a99e8e">วางลิงก์อย่างเดียวก็เก็บได้ — ที่เหลือมาเติมทีหลัง</div>
+          </div>
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ชื่อร้าน / สถานที่</div>
+            <input value="{{ inEdTitle }}" onInput="{{ setInTitle }}" placeholder="เช่น ร้านทาโกะยากิริมคลอง" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none">
+          </div>
+          <div style="display:flex;gap:10px">
+            <div style="flex:1;min-width:0"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ประเทศ</div><input value="{{ inEdCountry }}" onInput="{{ setInCountry }}" placeholder="เช่น ญี่ปุ่น" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
+            <div style="flex:1;min-width:0"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เมือง</div><input value="{{ inEdCity }}" onInput="{{ setInCity }}" placeholder="เช่น โอซาก้า" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
+          </div>
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ประเภท</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <sc-for list="{{ inEdKinds }}" as="k" hint-placeholder-count="4"><button onClick="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for>
+            </div>
+          </div>
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ภาพแคปหน้าจอ</div>
+            <div style="display:flex;gap:9px;flex-wrap:wrap">
+              <sc-for list="{{ inEdPhotos }}" as="ph" hint-placeholder-count="0">
+                <span style="position:relative;width:84px;height:112px;flex:none;border-radius:11px;overflow:hidden;background:#efe4d3"><img src="{{ ph.src }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><button onClick="{{ ph.del }}" aria-label="เอารูปออก" style="position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(43,36,32,.6);color:#fff;font:600 16px/1 'Anuphan';cursor:pointer">×</button></span>
+              </sc-for>
+              <sc-if value="{{ inEdCanAddPhoto }}" hint-placeholder-val="{{ true }}">
+                <label style="width:84px;height:112px;flex:none;border-radius:11px;border:1.5px dashed rgba(43,36,32,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8a7d6f;font:600 12.5px 'Anuphan';cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เพิ่มรูป<input type="file" accept="image/*" multiple="multiple" onChange="{{ addInPhotos }}" style="display:none"></label>
+              </sc-if>
+            </div>
+          </div>
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ลิงก์ Google Maps <span style="font-weight:500">(ถ้ามี)</span></div>
+            <input value="{{ inEdMap }}" onInput="{{ setInMap }}" inputmode="url" autocapitalize="off" placeholder="วางลิงก์จาก Google Maps" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none">
+          </div>
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">โน้ต</div>
+            <textarea value="{{ inEdNote }}" onInput="{{ setInNote }}" rows="3" placeholder="เช่น ไปก่อนเที่ยง · ต้องสั่งเมนูนี้" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px/1.55 'Anuphan';color:#2b241f;outline:none;resize:vertical"></textarea>
+          </div>
+          <div>
+            <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เก็บไว้ที่</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <sc-for list="{{ inEdTrips }}" as="o" hint-placeholder-count="1">
+                <button onClick="{{ o.on }}" style="{{ o.style }}"><span style="{{ o.dotStyle }}"></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font:600 14.5px 'Anuphan';color:#2b241f">{{ o.label }}</span><sc-if value="{{ o.hasSub }}" hint-placeholder-val="{{ true }}"><span style="font:500 12.5px 'Anuphan';color:#8a7d6f">{{ o.sub }}</span></sc-if></span></button>
+              </sc-for>
+            </div>
+          </div>
+          <sc-if value="{{ inEdHasOpenUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ inEdOpenUrl }}" target="_blank" rel="noopener" style="min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 15px 'Anuphan';text-decoration:none">เปิดลิงก์ต้นทาง</a></sc-if>
+          <sc-if value="{{ inEdHasOpenMap }}" hint-placeholder-val="{{ false }}"><a href="{{ inEdOpenMap }}" target="_blank" rel="noopener" style="min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 15px 'Anuphan';text-decoration:none">เปิดใน Google Maps</a></sc-if>
+          <button onClick="{{ saveInspoFn }}" style="width:100%;border:none;background:#c05f39;color:#fff;font:600 17px 'Anuphan';padding:14px;border-radius:14px;cursor:pointer">{{ inEdSaveLabel }}</button>
+          <sc-if value="{{ inEdIsEdit }}" hint-placeholder-val="{{ false }}"><button onClick="{{ inEdDel }}" style="width:100%;border:none;background:transparent;color:#b23b2a;font:600 15.5px 'Anuphan';padding:8px;cursor:pointer">ลบแรงบันดาลใจนี้</button></sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ========== แรงบันดาลใจ: ในทริป (2026.12.13a) ========== -->
+      <sc-if value="{{ sInspoTrip }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="padding:16px 20px 34px">
+          <sc-if value="{{ inHasCand }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fbefe6;border:1.5px solid rgba(192,95,57,.3);border-radius:16px;padding:14px;margin-bottom:16px">
+              <div style="font:600 14.5px/1.5 'Anuphan';color:#2b241f">{{ inCandTitle }}</div>
+              <sc-for list="{{ inCand }}" as="it" hint-placeholder-count="0">
+                <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+                  <div style="flex:1;min-width:0"><div style="font:600 14.5px/1.35 'Anuphan';color:#2b241f">{{ it.title }}</div><div style="font:500 12.5px 'Anuphan';color:#8a7d6f">{{ it.meta }}</div></div>
+                  <button onClick="{{ it.pull }}" style="flex:none;min-height:40px;padding:0 13px;border-radius:20px;border:none;background:#c05f39;color:#fff;font:600 13.5px 'Anuphan';cursor:pointer">ดึงเข้าทริป</button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ inCandMany }}" hint-placeholder-val="{{ false }}"><button onClick="{{ inPullAll }}" style="margin-top:12px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid #c05f39;background:transparent;color:#a4482a;font:600 14px 'Anuphan';cursor:pointer">ดึงเข้าทริปทั้งหมด</button></sc-if>
+            </div>
+          </sc-if>
+          <button onClick="{{ addInspoHere }}" style="width:100%;min-height:48px;border:1.5px dashed rgba(192,95,57,.5);background:transparent;color:#a4482a;font:600 15px 'Anuphan';border-radius:14px;cursor:pointer;margin-bottom:6px">+ เก็บแรงบันดาลใจของทริปนี้</button>
+          <sc-if value="{{ inTripEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:22px 12px;text-align:center;font:500 14px/1.65 'Anuphan';color:#9c8d7e;text-wrap:pretty">ยังไม่มีแรงบันดาลใจในทริปนี้ — เก็บร้านหรือที่เที่ยวที่เห็นจากโซเชียลไว้ แล้วกด "ใส่ลงวัน" ให้เข้าแผนรายวัน</div>
+          </sc-if>
+          <sc-for list="{{ inTripItems }}" as="it" hint-placeholder-count="0">
+            <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:4px 10px 12px;margin-top:12px">
+              <button onClick="{{ it.open }}" style="width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:1px solid rgba(43,36,32,.07);border-radius:14px;padding:9px 10px 9px 9px;margin-top:8px;cursor:pointer;font:inherit">
+                    <sc-if value="{{ it.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ it.photo }}" alt="" style="width:56px;height:56px;flex:none;border-radius:11px;object-fit:cover;display:block"></sc-if>
+                    <sc-if value="{{ it.noPhoto }}" hint-placeholder-val="{{ true }}"><span style="{{ it.phStyle }}">{{ it.initial }}</span></sc-if>
+                    <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font:600 15px/1.35 'Anuphan';color:#2b241f;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">{{ it.title }}</span><span style="font:500 12.5px/1.4 'Anuphan';color:#8a7d6f">{{ it.meta }}</span><sc-if value="{{ it.hasTrip }}" hint-placeholder-val="{{ false }}"><span style="font:600 12px 'Anuphan';color:#3f7a4a">{{ it.tripLabel }}</span></sc-if></span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b8aa99" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>
+                  </button>
+              <sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ false }}"><div style="margin:9px 2px 0;font:500 13.5px/1.55 'Anuphan';color:#5c5347;background:#f6efe2;border-radius:10px;padding:8px 10px;white-space:pre-line">{{ it.note }}</div></sc-if>
+              <sc-if value="{{ it.placed }}" hint-placeholder-val="{{ false }}"><div style="margin:9px 2px 0;font:600 13px 'Anuphan';color:#3f7a4a">{{ it.placedLabel }}</div></sc-if>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button onClick="{{ it.togglePlace }}" style="min-height:42px;padding:0 15px;border-radius:21px;border:1.5px solid #c05f39;background:#fff;color:#a4482a;font:600 14px 'Anuphan';cursor:pointer">{{ it.placeLabel }}</button>
+                <sc-if value="{{ it.hasMap }}" hint-placeholder-val="{{ false }}"><a href="{{ it.mapUrl }}" target="_blank" rel="noopener" style="min-height:42px;display:flex;align-items:center;padding:0 14px;border-radius:21px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 14px 'Anuphan';text-decoration:none">Google Maps</a></sc-if>
+                <sc-if value="{{ it.hasUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ it.url }}" target="_blank" rel="noopener" style="min-height:42px;display:flex;align-items:center;padding:0 14px;border-radius:21px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 14px 'Anuphan';text-decoration:none">{{ it.srcBtn }}</a></sc-if>
+              </div>
+              <sc-if value="{{ it.placeOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top:11px;font:500 12.5px 'Anuphan';color:#8a7d6f">{{ it.placeHint }}</div>
+                <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:7px">
+                  <sc-for list="{{ it.dayChips }}" as="dc" hint-placeholder-count="0"><button onClick="{{ dc.on }}" style="{{ dc.style }}"><span>{{ dc.label }}</span><span style="font-weight:500;font-size:11.5px;opacity:.85">{{ dc.sub }}</span></button></sc-for>
+                </div>
+                <button onClick="{{ it.unlink }}" style="margin-top:10px;border:none;background:none;color:#8a7d6f;font:600 13px 'Anuphan';padding:8px 2px;cursor:pointer">เอาออกจากทริปนี้ (กลับไปกองกลาง)</button>
+              </sc-if>
+            </div>
+          </sc-for>
         </div>
       </sc-if>
 
@@ -880,6 +1017,11 @@
             <div onClick="{{ goBooking }}" style="display:flex;align-items:center;gap:11px;background:#fffaf0;border:1.5px solid #c05f39;border-radius:13px;padding:12px 14px;margin-top:9px;cursor:pointer">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.7"><path d="M4 10h16M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M5 10h14v9H5z"/></svg>
               <div style="flex:1"><div style="font:600 15px 'Anuphan';color:#2b241f">จองทริปนี้</div><div style="font:500 13px 'Anuphan';color:#8a7d6f">ที่พัก · ตั๋ว · รถรับ-ส่ง · ทัวร์</div></div>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a99e8e" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
+            </div>
+            <div onClick="{{ goInspoTrip }}" style="display:flex;align-items:center;gap:11px;background:#fffaf0;border:1px solid rgba(43,36,32,.1);border-radius:13px;padding:12px 14px;margin-top:9px;cursor:pointer">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.7"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <div style="flex:1;min-width:0"><div style="font:600 15px 'Anuphan';color:#2b241f">แรงบันดาลใจ</div><div style="font:500 13px 'Anuphan';color:#8a7d6f">{{ inTripSub }}</div></div>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a99e8e" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg>
             </div>
           </div>
@@ -3568,8 +3710,8 @@ class Component extends DCLogic {
     history: [], day: 2, sum: 'book', profileTab: 'trips', trip: 'yamagata', editing: false, added: {}, addKind: 'ที่เที่ยว', addTitle: '', addTime: '', addPeriod: '', addNote: '', coverIdx: 0, aiConnected: false, aiKey: '' };
 
   tabRoot = { today: 'today', plan: 'myplans', stories: 'feed', discover: 'discover', me: 'profile' };
-  tabOf = { today:'today', myplans:'plan', create:'plan', trip:'plan', budget:'plan', ai:'plan', summary:'plan', map:'plan', addStop:'plan', askAi:'plan', pbFrame:'plan', pbCheck:'plan', ebPhotos:'plan', docs:'plan', ticket:'plan', feed:'stories', story:'stories', comments:'stories', storyEdit:'stories', chapterEdit:'stories', chapterRead:'stories', discover:'discover', profile:'me', docView:'plan', country:'discover', city:'discover', wpImport:'me' };
-  titles = { today:'วันนี้', premium:'Vela พรีเมียม', admin:'แดชบอร์ดแอดมิน', restore:'เวอร์ชันสำรอง', myplans:'แผนของฉัน', create:'สร้างทริปใหม่', trip:'ยามากาตะ 8 วัน', budget:'สรุปงบ', ai:'ผู้ช่วย AI', summary:'สรุปทริป', map:'แผนที่ · เส้นทาง', addStop:'เพิ่มกิจกรรม', askAi:'ถาม AI ระหว่างทาง', ebPhotos:'จัดรูปในเล่ม', pbFrame:'ปรับกรอบรูปในเล่ม', pbCheck:'ตรวจก่อนสั่งพิมพ์', docs:'ตั๋ว & เอกสาร', ticket:'ตั๋วเครื่องบิน AirAsia', feed:'เรื่องเล่า', story:'เรื่องเล่า', comments:'ถาม-ตอบ', storyEdit:'สร้างบันทึก', chapterEdit:'เขียนตอน', chapterRead:'ทดลองอ่าน', discover:'สำรวจ', profile:'โปรไฟล์', wpImport:'นำเข้าจากบล็อกเก่า' };
+  tabOf = { today:'today', myplans:'plan', create:'plan', trip:'plan', budget:'plan', ai:'plan', summary:'plan', map:'plan', addStop:'plan', askAi:'plan', pbFrame:'plan', pbCheck:'plan', ebPhotos:'plan', docs:'plan', ticket:'plan', feed:'stories', story:'stories', comments:'stories', storyEdit:'stories', chapterEdit:'stories', chapterRead:'stories', discover:'discover', profile:'me', docView:'plan', inspoEdit:'plan', inspoTrip:'plan', country:'discover', city:'discover', wpImport:'me' };
+  titles = { today:'วันนี้', premium:'Vela พรีเมียม', admin:'แดชบอร์ดแอดมิน', restore:'เวอร์ชันสำรอง', myplans:'แผนของฉัน', create:'สร้างทริปใหม่', trip:'ยามากาตะ 8 วัน', budget:'สรุปงบ', ai:'ผู้ช่วย AI', summary:'สรุปทริป', map:'แผนที่ · เส้นทาง', addStop:'เพิ่มกิจกรรม', askAi:'ถาม AI ระหว่างทาง', ebPhotos:'จัดรูปในเล่ม', pbFrame:'ปรับกรอบรูปในเล่ม', pbCheck:'ตรวจก่อนสั่งพิมพ์', docs:'ตั๋ว & เอกสาร', ticket:'ตั๋วเครื่องบิน AirAsia', feed:'เรื่องเล่า', story:'เรื่องเล่า', comments:'ถาม-ตอบ', storyEdit:'สร้างบันทึก', chapterEdit:'เขียนตอน', chapterRead:'ทดลองอ่าน', discover:'สำรวจ', inspoEdit:'เก็บแรงบันดาลใจ', inspoTrip:'แรงบันดาลใจ', profile:'โปรไฟล์', wpImport:'นำเข้าจากบล็อกเก่า' };
   roots = ['today','myplans','feed','discover','profile'];
 
   signIn(provider, name, email) {
@@ -3942,7 +4084,7 @@ class Component extends DCLogic {
       .sort((a, b) => b.b - a.b).slice(0, 5);
     return { total, b64, imgs, rows: list };
   }
-  LS_LABEL = { 'wtn-stories': 'เรื่องเล่า', 'wtn-moments': 'โมเมนต์', 'wtn-checkins': 'เช็คอิน', 'wtn-sprite': 'ฟิล์มคลิปวิดีโอ', 'wtn-docs': 'เอกสาร/ตั๋ว', 'wtn-itinerary': 'แผนรายวัน', 'wtn-trips': 'ทริป', 'wtn-sync-base': 'สำเนาสำหรับเทียบซิงก์', 'wtn-expenses': 'ค่าใช้จ่าย', 'wtn-packing': 'ของที่ต้องเตรียม', 'wtn-explore-cache': 'แคชสำรวจ' };
+  LS_LABEL = { 'wtn-stories': 'เรื่องเล่า', 'wtn-moments': 'โมเมนต์', 'wtn-checkins': 'เช็คอิน', 'wtn-sprite': 'ฟิล์มคลิปวิดีโอ', 'wtn-docs': 'เอกสาร/ตั๋ว', 'wtn-itinerary': 'แผนรายวัน', 'wtn-trips': 'ทริป', 'wtn-sync-base': 'สำเนาสำหรับเทียบซิงก์', 'wtn-expenses': 'ค่าใช้จ่าย', 'wtn-packing': 'ของที่ต้องเตรียม', 'wtn-explore-cache': 'แคชสำรวจ', 'wtn-inspo': 'แรงบันดาลใจ' };
   mb(b) { return b >= 1048576 ? (Math.round(b / 1048576 * 10) / 10 + ' MB') : (Math.max(1, Math.round(b / 1024)) + ' KB'); }
   storyBodyBytes() { return this._lsCache('bodyBytes', () => this._storyBodyBytes()); }
   _storyBodyBytes() {                                    // เนื้อตอนที่ยังนอนในพื้นที่หลัก
@@ -4379,7 +4521,7 @@ class Component extends DCLogic {
       if (ls === rs) return ls;
       return this._mergeItin(bs, ls, rs);
     }
-    const ARR = { 'wtn-moments': 1, 'wtn-stories': 1, 'wtn-trips': 1 };                      // array ตรงๆ มี id ต่อชิ้น
+    const ARR = { 'wtn-moments': 1, 'wtn-stories': 1, 'wtn-trips': 1, 'wtn-inspo': 1 };                      // array ตรงๆ มี id ต่อชิ้น
     const MAP = { 'wtn-checkins': 1, 'wtn-expenses': 1, 'wtn-docs': 1 };                     // object ต่อทริป → array มี id/mid
     if (ARR[k] || MAP[k]) {
       if (ls === undefined) return rs;
@@ -9164,6 +9306,257 @@ class Component extends DCLogic {
   patchDocNote(patch) {
     const id = this.state.openDocId; if (!id) return;
     this.saveDocs(this.docs.map(d => d.id === id ? { ...d, ...patch } : d));
+  }
+  // ===== แรงบันดาลใจ (13 ธ.ค. 2569 · `2026.12.13a`) — ร้าน/ที่เที่ยวที่เห็นจากโซเชียล =====
+  //   คนละอย่างกับแท็บ "แรงบันดาลใจ" เดิมที่ถอดไป 2026.10.08a (อันนั้นเก็บเรื่องเล่าจากฟีดสาธารณะ)
+  //   เก็บใน wtn-inspo = array มี id → ตัวรวมข้อมูลรวมรายชิ้น (ARR ใน _mergeVal) · ลบ = ใบสั่งลบ wtn-tombs
+  //   รูปเก็บเป็น idb: → hoistImages อัปขึ้นคลาวด์เอง (ห้ามเขียนโค้ดอัปซ้ำ)
+  INSPO_KINDS = ['กิน', 'ที่เที่ยว', 'ที่พัก', 'ช้อป'];
+  INSPO_MAX_PHOTOS = 6;
+  get inspo() { return this._rvMemo('inspo', () => { try { const a = JSON.parse(localStorage.getItem('wtn-inspo') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }); }
+  _saveInspo(list) {
+    try { localStorage.setItem('wtn-inspo', JSON.stringify(list)); return true; }
+    catch (e) { this.showToast('พื้นที่เก็บในเครื่องเต็ม'); return false; }
+  }
+  patchInspo(ids, patch) {
+    const set = new Set([].concat(ids)), now = Date.now();
+    this._saveInspo(this.inspo.map(x => set.has(x.id) ? { ...x, ...patch, _m: now } : x));
+    this.forceUpdate();
+  }
+  _normUrl(s) {
+    s = String(s || '').trim(); if (!s) return '';
+    const m = s.match(/https?:\/\/[^\s<>"']+/i); if (m) return m[0];
+    if (/^[\w-]+(\.[\w-]+)+\/\S*$/.test(s)) return 'https://' + s;
+    return s;
+  }
+  _isMapUrl(u) { return /(google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(String(u || '')); }
+  _mapName(u) {
+    const m = String(u || '').match(/\/maps\/place\/([^/@?#]+)/); if (!m) return '';
+    try { return decodeURIComponent(m[1].replace(/\+/g, ' ')).trim(); } catch (e) { return ''; }
+  }
+  inspoSrc(url) {
+    const u = String(url || '').toLowerCase(); if (!u) return '';
+    if (/tiktok\./.test(u)) return 'TikTok';
+    if (/instagram\.|instagr\.am/.test(u)) return 'Instagram';
+    if (/threads\.(net|com)/.test(u)) return 'Threads';
+    if (/facebook\.|fb\.watch|fb\.me|fb\.com/.test(u)) return 'Facebook';
+    if (/youtube\.|youtu\.be/.test(u)) return 'YouTube';
+    if (this._isMapUrl(u)) return 'Google Maps';
+    return /^https?:/.test(u) ? 'เว็บ' : '';
+  }
+  // ทริปที่ "ประเทศ/เมืองตรงกัน" — เทียบแบบมีคำอยู่ในกัน (คนพิมพ์ "ญี่ปุ่น" กับ "ประเทศญี่ปุ่น")
+  _inspoMatchTrip(it, t) {
+    if (!it || !t) return false;
+    const n = s => String(s || '').trim().toLowerCase();
+    const c = n(it.country), ci = n(it.city), tc = n(t.country), tw = n(t.city) + ' ' + n(t.name);
+    return !!((c && tc && (tc.includes(c) || c.includes(tc))) || (ci && tw.includes(ci)));
+  }
+  _tripOpen(t) { return !!t && (!t.end || t.end >= this._ymd(Date.now())); }
+  openInspoEdit(id, preset) {
+    const it = id ? this.inspo.find(x => x.id === id) : null;
+    const blank = { id: null, url: '', title: '', mapUrl: '', note: '', kind: '', country: '', city: '', photos: [], tripId: '' };
+    this.setState({ inEd: it ? { ...blank, ...it, photos: [...(it.photos || [])] } : { ...blank, ...(preset || {}) } });
+    this.go('inspoEdit');
+  }
+  setInEd(patch) { this.setState(s => ({ inEd: { ...(s.inEd || {}), ...patch } })); }
+  setInUrl(v) {
+    const p = { url: v }, ed = this.state.inEd || {}, u = this._normUrl(v);
+    if (!String(ed.title || '').trim()) { const nm = this._mapName(u); if (nm) p.title = nm; }
+    this.setInEd(p);
+  }
+  async pasteInspoUrl() {
+    try { const t = await navigator.clipboard.readText(); if (t) { this.setInUrl(this._normUrl(t) || t); return; } } catch (e) {}
+    this.showToast('วางไม่ได้ — แตะช่องลิงก์ค้างไว้แล้วกด "วาง" แทน');
+  }
+  addInspoPhotos(ev) {
+    const MAXP = this.INSPO_MAX_PHOTOS;
+    let files = Array.from((ev && ev.target && ev.target.files) || []).filter(f => /^image\//.test(f.type || ''));
+    if (ev && ev.target) ev.target.value = '';
+    const have = ((this.state.inEd || {}).photos || []).length;
+    if (files.length > MAXP - have) this.showToast('ใส่ได้สูงสุด ' + MAXP + ' รูป');
+    files = files.slice(0, Math.max(0, MAXP - have));
+    files.forEach(f => {
+      const rd = new FileReader();
+      rd.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const M = 1100, r = Math.min(1, M / Math.max(im.width, im.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          this.stashPhoto(c.toDataURL('image/jpeg', 0.72)).then(ref => {
+            this.setState(s => ({ inEd: { ...(s.inEd || {}), photos: [...((s.inEd || {}).photos || []), ref].slice(0, MAXP) } }));
+          });
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
+  }
+  saveInspo() {
+    const ed = this.state.inEd || {};
+    const url = this._normUrl(ed.url);
+    const mapUrl = this._normUrl(ed.mapUrl) || (this._isMapUrl(url) ? url : '');
+    const title = String(ed.title || '').trim() || this._mapName(mapUrl);
+    const photos = (ed.photos || []).slice(0, this.INSPO_MAX_PHOTOS);
+    if (!url && !title && !mapUrl && !photos.length) { this.showToast('วางลิงก์หรือใส่ชื่อที่ก่อนนะ'); return; }
+    const now = Date.now();
+    const rec = { id: ed.id || ('in' + now + Math.floor(Math.random() * 1000)), url, mapUrl, title,
+      note: String(ed.note || '').trim(), kind: ed.kind || '', country: String(ed.country || '').trim(), city: String(ed.city || '').trim(),
+      photos, tripId: ed.tripId || '', src: this.inspoSrc(url), createdAt: ed.createdAt || now, _m: now };
+    const list = this.inspo.slice(), i = list.findIndex(x => x.id === rec.id);
+    if (i >= 0) list[i] = { ...list[i], ...rec }; else list.push(rec);
+    if (!this._saveInspo(list)) return;
+    this.showToast(ed.id ? '✓ บันทึกแล้ว' : '✓ เก็บแรงบันดาลใจแล้ว');
+    this.back();
+  }
+  delInspo(id) {
+    if (!id || !confirm('ลบแรงบันดาลใจนี้? (กิจกรรมที่ใส่ลงแผนไปแล้วยังอยู่)')) return;
+    this._addTombs([id]);
+    this._saveInspo(this.inspo.filter(x => x.id !== id));
+    this.showToast('ลบแล้ว');
+    if (this.state.screen === 'inspoEdit') this.back(); else this.forceUpdate();
+  }
+  // ใส่ลงแผน = กิจกรรมธรรมดาหนึ่งรายการ + ธง inspo ไว้รู้ว่ามาจากไหน (ตัวรวมข้อมูลเทียบด้วย kind|title|time|period จึงไม่กระทบ)
+  inspoToDay(id, i) {
+    const it = this.inspo.find(x => x.id === id); if (!it) return;
+    const days = this.days.map(d => ({ ...d, stops: [...(d.stops || [])] }));
+    if (!days[i]) return;
+    if (days[i].stops.some(s => s && s.inspo === id)) { this.showToast('อยู่ในวันนี้แล้ว'); return; }
+    const kind = it.kind === 'ช้อป' ? 'อื่นๆ' : (it.kind || 'ที่เที่ยว');
+    const note = [it.note, it.mapUrl ? 'Google Maps: ' + it.mapUrl : '', it.url && it.url !== it.mapUrl ? 'ที่มา: ' + it.url : ''].filter(Boolean).join('\n');
+    days[i].stops.push({ ...this.mkWhen('', ''), kind, title: it.title || ('ที่จาก ' + (it.src || 'ลิงก์')), note, inspo: id });
+    this.saveItinerary(this.state.trip, days);
+    this.setState({ inPlace: '' });
+    this.showToast('✓ ใส่ลงวันที่ ' + (days[i].n || (i + 1)) + ' แล้ว');
+  }
+  _inspoVals() {
+    const S = this.state, sc = S.screen;
+    const trips = this.userTrips || [];
+    const tab = S.plansTab === 'inspo' ? 'inspo' : 'trips';
+    const segOn = "flex:1;min-height:44px;border:none;border-radius:13px;background:#2b241f;color:#fff;font:600 15px 'Anuphan';cursor:pointer";
+    const segOff = "flex:1;min-height:44px;border:none;border-radius:13px;background:#efe4d3;color:#5c5347;font:600 15px 'Anuphan';cursor:pointer";
+    const out = {
+      plansTabTrips: tab === 'trips', plansTabInspo: tab === 'inspo',
+      plansSegTrips: () => this.setState({ plansTab: 'trips' }), plansSegInspo: () => this.setState({ plansTab: 'inspo' }),
+      plansSegTripsStyle: tab === 'trips' ? segOn : segOff, plansSegInspoStyle: tab === 'inspo' ? segOn : segOff,
+      sInspoEdit: sc === 'inspoEdit', sInspoTrip: sc === 'inspoTrip',
+      addInspoFn: () => this.openInspoEdit(null),
+    };
+    const need = sc === 'myplans' || sc === 'inspoEdit' || sc === 'inspoTrip' || sc === 'trip';
+    if (!need) return out;
+    const all = this.inspo;
+    out.plansSegTripsLabel = 'ทริป · ' + trips.length;
+    out.plansSegInspoLabel = 'แรงบันดาลใจ · ' + all.length;
+    const tName = id => { const t = trips.find(x => x.id === id); return t ? (t.name || t.city || 'ทริป') : ''; };
+    const PH = { 'กิน': '#e7c6a8', 'ที่เที่ยว': '#c9d6c0', 'ที่พัก': '#c8d3df', 'ช้อป': '#e0cbdc' };
+    const card = it => {
+      const ph = it.photos && it.photos[0];
+      return {
+        id: it.id, title: it.title || ('ลิงก์จาก ' + (it.src || 'เว็บ')),
+        meta: [it.city, it.kind, it.src].filter(Boolean).join(' · ') || 'ยังไม่ได้ใส่รายละเอียด',
+        note: it.note || '', hasNote: !!it.note,
+        hasPhoto: !!ph, noPhoto: !ph, photo: ph ? this.pxT(ph) : '',
+        initial: String(it.title || it.src || '•').trim().slice(0, 1),
+        phStyle: "width:56px;height:56px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;font:600 20px 'Anuphan';color:#5c5347;background:" + (PH[it.kind] || '#efe4d3'),
+        hasTrip: !!(it.tripId && tName(it.tripId)), tripLabel: it.tripId ? ('ทริป ' + tName(it.tripId)) : '',
+        hasMap: !!it.mapUrl, mapUrl: it.mapUrl || '', hasUrl: !!it.url && it.url !== it.mapUrl, url: it.url || '',
+        srcBtn: it.src && it.src !== 'Google Maps' ? 'ดูใน ' + it.src : 'ดูต้นทาง',
+        open: () => this.openInspoEdit(it.id),
+      };
+    };
+    const newest = (a, b) => (b.createdAt || 0) - (a.createdAt || 0);
+    if (sc === 'myplans' && tab === 'inspo') {
+      const groups = {};
+      all.slice().sort(newest).forEach(it => { const c = String(it.country || '').trim(); (groups[c] = groups[c] || []).push(it); });
+      const keys = Object.keys(groups).sort((a, b) => (!a) - (!b) || groups[b].length - groups[a].length || a.localeCompare(b, 'th'));
+      out.inspoGroups = keys.map(c => {
+        const items = groups[c], cities = {};
+        items.forEach(it => { const k = String(it.city || '').trim(); (cities[k] = cities[k] || []).push(it); });
+        const ck = Object.keys(cities).sort((a, b) => (!a) - (!b) || cities[b].length - cities[a].length || a.localeCompare(b, 'th'));
+        const tr = c ? trips.filter(t => this._tripOpen(t) && this._inspoMatchTrip({ country: c }, t)) : [];
+        const inTrip = tr.length ? items.filter(it => tr.some(t => t.id === it.tripId)).length : 0;
+        return {
+          country: c || 'ยังไม่ได้ระบุประเทศ', count: items.length + ' ที่',
+          hasTrip: !!tr.length, tripNote: tr.length ? ('มีทริป ' + (tr[0].name || tr[0].city || '') + ' · ' + inTrip + ' ที่อยู่ในทริปแล้ว') : '',
+          canCreate: !!c && !tr.length,
+          create: () => { this.openCreate(null); this.setState({ ncCountry: c, ncName: c }); },
+          cities: ck.map(k => ({ city: k || (c ? 'ไม่ระบุเมือง' : 'วางลิงก์ไว้เฉยๆ รอเติมประเทศ/เมือง'), count: String(cities[k].length), items: cities[k].map(card) })),
+        };
+      });
+      out.inspoEmpty = !all.length;
+    }
+    if (sc === 'trip' || sc === 'inspoTrip') {
+      const t = trips.find(x => x.id === S.trip) || {};
+      const mine = all.filter(x => x.tripId === S.trip).sort(newest);
+      const cand = t.id ? all.filter(x => !x.tripId && this._inspoMatchTrip(x, t)).sort(newest) : [];
+      out.inTripSub = mine.length ? (mine.length + ' ที่ในทริปนี้' + (cand.length ? ' · อีก ' + cand.length + ' ที่ในกองที่ตรงกับทริป' : ''))
+        : (cand.length ? 'มี ' + cand.length + ' ที่ในกองที่ตรงกับทริปนี้' : 'เก็บร้านและที่เที่ยวที่เห็นจากโซเชียลไว้ใส่แผน');
+      out.goInspoTrip = () => this.go('inspoTrip');
+      if (sc === 'inspoTrip') {
+        const days = this.days || [];
+        const where = id => days.findIndex(d => (d.stops || []).some(s => s && s.inspo === id));
+        const chipBase = "min-height:48px;border-radius:11px;font:600 12.5px/1.3 'Anuphan';cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 2px;";
+        out.inTripItems = mine.map(it => {
+          const c = card(it), wi = where(it.id), open = S.inPlace === it.id;
+          const ic = String(it.city || '').trim().toLowerCase();
+          return { ...c, hasTrip: false, placed: wi >= 0, placedLabel: wi >= 0 ? '✓ อยู่ในวันที่ ' + (days[wi].n || (wi + 1)) : '',
+            placeOpen: open, placeLabel: open ? 'ปิด' : (wi >= 0 ? 'ใส่อีกวัน' : 'ใส่ลงวัน'),
+            togglePlace: () => this.setState({ inPlace: open ? '' : it.id }),
+            placeHint: ic ? 'วันที่ขอบสีส้ม = วันที่อยู่' + it.city : 'แตะวันที่จะไป',
+            dayChips: open ? days.map((d, i) => {
+              const m = ic && String(d.city || '').toLowerCase().includes(ic);
+              return { label: 'วันที่ ' + (d.n || (i + 1)), sub: d.date || '',
+                style: chipBase + (m ? 'border:2px solid #c05f39;background:#fbefe6;color:#a4482a' : 'border:1px solid rgba(43,36,32,.14);background:#fff;color:#5c5347'),
+                on: () => this.inspoToDay(it.id, i) };
+            }) : [],
+            unlink: () => this.patchInspo(it.id, { tripId: '' }) };
+        });
+        out.inTripEmpty = !mine.length;
+        out.inCand = cand.map(it => ({ ...card(it), pull: () => this.patchInspo(it.id, { tripId: S.trip }) }));
+        out.inHasCand = cand.length > 0;
+        out.inCandTitle = 'ในกอง' + (t.country || 'ที่เก็บไว้') + 'มีอีก ' + cand.length + ' ที่ ที่ยังไม่อยู่ในทริปนี้';
+        out.inPullAll = () => this.patchInspo(cand.map(x => x.id), { tripId: S.trip });
+        out.inCandMany = cand.length > 1;
+        out.addInspoHere = () => this.openInspoEdit(null, { tripId: S.trip, country: t.country || '' });
+      }
+    }
+    if (sc === 'inspoEdit') {
+      const ed = S.inEd || {};
+      const chipOn = "min-height:40px;background:#c05f39;color:#fff;font:600 14px 'Anuphan';padding:0 16px;border-radius:20px;border:none;cursor:pointer";
+      const chipOff = "min-height:40px;background:#efe4d3;color:#5c5347;font:600 14px 'Anuphan';padding:0 16px;border-radius:20px;border:none;cursor:pointer";
+      const u = this._normUrl(ed.url), src = this.inspoSrc(u);
+      Object.assign(out, {
+        inEdUrl: ed.url || '', inEdTitle: ed.title || '', inEdMap: ed.mapUrl || '', inEdNote: ed.note || '',
+        inEdCountry: ed.country || '', inEdCity: ed.city || '',
+        inEdHasSrc: !!src, inEdSrc: 'จาก ' + src,
+        setInUrl: e => this.setInUrl(e.target.value), setInTitle: e => this.setInEd({ title: e.target.value }),
+        setInMap: e => this.setInEd({ mapUrl: e.target.value }), setInNote: e => this.setInEd({ note: e.target.value }),
+        setInCountry: e => this.setInEd({ country: e.target.value }), setInCity: e => this.setInEd({ city: e.target.value }),
+        pasteInUrl: () => this.pasteInspoUrl(), addInPhotos: e => this.addInspoPhotos(e),
+        inEdKinds: this.INSPO_KINDS.map(k => ({ label: k, style: ed.kind === k ? chipOn : chipOff, on: () => this.setInEd({ kind: ed.kind === k ? '' : k }) })),
+        inEdPhotos: (ed.photos || []).map((p, pi) => ({ src: this.pxT(p),
+          del: () => this.setState(s => ({ inEd: { ...(s.inEd || {}), photos: ((s.inEd || {}).photos || []).filter((_, j) => j !== pi) } })) })),
+        inEdCanAddPhoto: (ed.photos || []).length < this.INSPO_MAX_PHOTOS,
+        inEdIsEdit: !!ed.id, inEdDel: () => this.delInspo(ed.id),
+        inEdHasOpenUrl: !!(ed.id && u && /^https?:/.test(u)), inEdOpenUrl: u,
+        inEdHasOpenMap: !!(ed.id && this._normUrl(ed.mapUrl)), inEdOpenMap: this._normUrl(ed.mapUrl),
+        inEdSaveLabel: ed.id ? 'บันทึก' : 'เก็บไว้',
+        saveInspoFn: () => this.saveInspo(),
+      });
+      const opts = [{ id: '', label: 'กองกลาง' + (ed.country ? ' · ' + ed.country + (ed.city ? ' › ' + ed.city : '') : ''), sub: 'ยังไม่ผูกทริป เก็บเป็นแรงบันดาลใจ' }];
+      trips.filter(t => this._tripOpen(t) || t.id === ed.tripId)
+        .map(t => ({ t, m: this._inspoMatchTrip(ed, t) }))
+        .sort((a, b) => (b.m - a.m) || String(a.t.start || '9').localeCompare(String(b.t.start || '9')))
+        .forEach(({ t, m }) => opts.push({ id: t.id, label: 'ทริป ' + (t.name || t.city || ''), sub: (m ? 'ประเทศ/เมืองตรงกัน · ' : '') + (this.fmtRange ? this.fmtRange(t.start, t.end) : [t.start, t.end].filter(Boolean).join(' – ')) }));
+      out.inEdTrips = opts.map(o => {
+        const on = (ed.tripId || '') === o.id;
+        return { label: o.label, sub: o.sub, hasSub: !!o.sub, on: () => this.setInEd({ tripId: o.id }),
+          style: 'width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:12px 13px;border-radius:13px;cursor:pointer;font:inherit;' + (on ? 'background:#fbefe6;border:1.5px solid #c05f39' : 'background:#fff;border:1px solid rgba(43,36,32,.12)'),
+          dotStyle: 'width:18px;height:18px;flex:none;border-radius:50%;box-sizing:border-box;background:#fff;' + (on ? 'border:5px solid #c05f39' : 'border:2px solid #b8aa99') };
+      });
+    }
+    return out;
   }
   _noteSub(t) { const l = String(t || '').split(/\r?\n/).map(x => x.replace(/^\s*(?:[-•*–]|\d{1,2}[.)])\s+/, '').trim()).find(Boolean) || ''; return l.length > 48 ? l.slice(0, 47) + '…' : l; }
   // เซสชันคืนค่าแบบ async — ถ้ากดก่อนคืนเสร็จ _uid ยังว่าง ต้องเช็คของจริงก่อนค่อยฟ้อง
@@ -15367,7 +15760,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.06a',
+      appVersion: '2026.12.13a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -16251,8 +16644,8 @@ class Component extends DCLogic {
         del: e => { if (e && e.stopPropagation) e.stopPropagation(); if (confirm('ลบทริป “' + (t.name || '') + '”?')) this.saveUserTrips(this.userTrips.filter(x => x.id !== t.id)); } }));
       })(),
       hasMyTrips: this.userTrips.length > 0, noMyTrips: this.userTrips.length === 0,
-      // แรงบันดาลใจถอดออก 2026.10.08a — แผนของฉันเหลือแท็บเดียว
-      plansTabTrips: true,
+      // แท็บ "แรงบันดาลใจ" เดิม (เรื่องเล่าจากฟีด) ถอดออก 2026.10.08a · 2026.12.13a กลับมาเป็นที่เก็บร้าน/ที่เที่ยว — ดู _inspoVals
+      ...this._inspoVals(),
       tripTitle: this.tripInfo.title, tripHero: this.tripInfo.hero, coverSlotId: 'wtn-cover-' + this.state.trip, tripM1: this.tripInfo.m1, tripM2: this.tripInfo.m2,
       tripLive: this.tripPhaseInfo().live, tripPlanned: !this.tripPhaseInfo().live, tripStatus: this.tripPhaseInfo().status,
       tripLiveLabel: (() => {
