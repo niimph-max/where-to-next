@@ -3,6 +3,7 @@
  *
  *   GET  https://onevela.net/i/users/<uid>/img/<file>.jpg   → รูป (จาก R2)
  *   POST https://onevela.net/i/u?k=users/<uid>/img/x.jpg    → อัปโหลด (ต้องมี token)
+ *   POST https://onevela.net/i/purge                         → ลบรูปทั้งหมดใต้ users/<uid>/ (ต้องมี token · ใช้ตอนลบบัญชี)
  *
  * ทำไม: Supabase Free ให้ egress 5 GB/เดือน — รูปกินเกือบหมด
  *       R2 อ่านฟรีไม่จำกัด เก็บฟรี 10 GB → ค่าโหลดรูปเหลือ 0
@@ -31,10 +32,26 @@
  * 6) ในโปรเจกต์: supabase-config.js → mediaBase: "https://onevela.net/i"
  *
  * หมายเหตุ: bucket ไม่ต้องเปิด public access — Worker เป็นคนเสิร์ฟให้
+ *
+ * ══ ความปลอดภัย (12 ธ.ค. 2569) ══
+ * - รับเฉพาะ jpg/jpeg/png/webp/gif/avif และ pdf (ตั๋ว/เอกสารในหน้า "ตั๋ว & เอกสาร") · นามสกุลอื่น = 415
+ * - content-type ไม่เชื่อที่ผู้ส่งบอก — ใช้ได้เฉพาะชนิดในรายการ ไม่งั้นคิดจากนามสกุล
+ * - ตอนเสิร์ฟใส่ nosniff + CSP sandbox → ต่อให้มีไฟล์ HTML หลุดเข้ามา ก็รันสคริปต์บน onevela.net ไม่ได้
+ * - เอาเส้นทางแอดมิน /i/_keys /i/_copy /i/_has ออกแล้ว (ย้ายรูปเสร็จนานแล้ว)
+ *   → ลบ Secret ADMIN_TOKEN และ SUPABASE_SERVICE ออกจาก Worker ได้เลย ไม่มีโค้ดไหนใช้
+ * - เพดานอัปต่อคนต่อวัน (QUOTA_FILES / QUOTA_BYTES) นับในไฟล์เล็ก _q/<uid> บน R2 เอง ไม่ต้องตั้งค่าเพิ่ม
+ *   เกินเพดาน = 429 { error: 'quota' } · แอปต้องไม่ตกไปอัป Supabase แทน (wtn-backend.js _r2Put)
+ *   ⚠ ไฟล์ _q/ ไม่ถูกเสิร์ฟ (เส้นทางขึ้นต้น _ ตอบ 404) และถูกลบตอนลบบัญชี
  */
 
 const PREFIX = '/i/';
+// ขยับเลขนี้เมื่อเปลี่ยน header ตอนเสิร์ฟ — ของในแคชเดิม (เก็บไว้ได้ถึงปี) จะไม่ถูกใช้อีก
+const CACHE_VER = '2';
 const SB_MEDIA = '/storage/v1/object/public/media/';
+// เพดานต่อคนต่อวัน (เวลา UTC) — กันอัปไม่จำกัด ไม่ใช่โควตาการใช้งานปกติ
+// การใช้หนักสุดที่เคยเจอ: ทำรูปย่อย้อนหลัง 434 รูปในวันเดียว (~45 KB/รูป) · รูปเพิ่มเข้าโฟโต้บุ๊ก ~1–1.5 MB/รูป
+const QUOTA_FILES = 1500;
+const QUOTA_BYTES = 1024 * 1024 * 1024;   // 1 GB
 
 const cors = (r) => {
   const h = new Headers(r.headers);
@@ -61,19 +78,41 @@ async function uidOf(req, env) {
   } catch (e) { return null; }
 }
 
+// นามสกุลที่รับ → ชนิดไฟล์
+const EXT_TYPE = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp',
+  gif: 'image/gif', avif: 'image/avif', pdf: 'application/pdf'
+};
+// ชนิดที่ยอมใช้ตามที่ผู้ส่งบอก (heic: ตั๋วที่ถ่ายจาก iPhone อัปเป็น .jpg แต่เนื้อเป็น heic)
+const SAFE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif',
+  'image/heic', 'image/heif', 'application/pdf'];
+
+const extOf = (key) => {
+  const last = key.split('/').pop() || '';
+  return last.indexOf('.') === -1 ? '' : (last.split('.').pop() || '').toLowerCase();
+};
 function guessType(key) {
-  const e = (key.split('.').pop() || '').toLowerCase();
-  return e === 'png' ? 'image/png'
-    : e === 'webp' ? 'image/webp'
-    : e === 'gif' ? 'image/gif'
-    : e === 'avif' ? 'image/avif'
-    : 'image/jpeg';
+  return EXT_TYPE[extOf(key)] || 'image/jpeg';
+}
+// ชนิดที่จะใช้จริง: ที่บอกมาใช้ได้ถ้าอยู่ในรายการ และกลุ่มตรงกับนามสกุล (pdf ↔ pdf · รูป ↔ รูป)
+function pickType(key, claimed) {
+  const t = String(claimed || '').split(';')[0].trim().toLowerCase();
+  const byExt = guessType(key);
+  if (SAFE_TYPES.indexOf(t) === -1) return byExt;
+  return (t === 'application/pdf') === (byExt === 'application/pdf') ? t : byExt;
+}
+// header กันไฟล์ถูกตีความเป็นหน้าเว็บ — PDF ไม่ใส่ sandbox เพราะตัวเปิด PDF ของ Chrome จะขึ้นหน้าว่าง
+function harden(h, ct) {
+  h.set('x-content-type-options', 'nosniff');
+  if (ct !== 'application/pdf') h.set('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
 }
 
 async function serve(req, env, key, ctx) {
   const cache = caches.default;
-  const hit = await cache.match(req);
-  if (hit) return hit;
+  const u = new URL(req.url);
+  const ck = new Request(u.origin + u.pathname + '?cv=' + CACHE_VER, { method: 'GET' });
+  const hit = await cache.match(ck);
+  if (hit) return req.method === 'HEAD' ? new Response(null, { headers: hit.headers }) : hit;
 
   let obj = await env.MEDIA.get(key);
 
@@ -82,87 +121,29 @@ async function serve(req, env, key, ctx) {
     const up = await fetch(env.SUPABASE_URL + SB_MEDIA + key);
     if (!up.ok) return cors(new Response('not found', { status: 404 }));
     const buf = await up.arrayBuffer();
-    const ct = up.headers.get('content-type') || guessType(key);
+    const ct = pickType(key, up.headers.get('content-type'));
     ctx.waitUntil(env.MEDIA.put(key, buf, { httpMetadata: { contentType: ct } }));
-    const res = cors(new Response(buf, {
-      headers: { 'content-type': ct, 'cache-control': 'public, max-age=31536000, immutable', 'x-vela-src': 'supabase' }
-    }));
-    ctx.waitUntil(cache.put(req, res.clone()));
-    return res;
+    const sh = new Headers({ 'content-type': ct, 'cache-control': 'public, max-age=31536000, immutable', 'x-vela-src': 'supabase' });
+    harden(sh, ct);
+    const res = cors(new Response(buf, { headers: sh }));
+    ctx.waitUntil(cache.put(ck, res.clone()));
+    return req.method === 'HEAD' ? new Response(null, { headers: res.headers }) : res;
   }
 
   const h = new Headers();
   obj.writeHttpMetadata(h);
-  if (!h.get('content-type')) h.set('content-type', guessType(key));
+  // ไฟล์เก่าที่เก็บชนิดแปลกๆ ไว้ (เช่น text/html) → เสิร์ฟเป็นชนิดตามนามสกุลแทน
+  const ct = pickType(key, h.get('content-type'));
+  h.set('content-type', ct);
+  harden(h, ct);
   h.set('etag', obj.httpEtag);
   h.set('cache-control', 'public, max-age=31536000, immutable');
   h.set('access-control-allow-origin', '*');
   h.set('x-vela-src', 'r2');
-  const res = new Response(req.method === 'HEAD' ? null : obj.body, { headers: h });
-  ctx.waitUntil(cache.put(req, res.clone()));
+  if (req.method === 'HEAD') return new Response(null, { headers: h });
+  const res = new Response(obj.body, { headers: h });
+  ctx.waitUntil(cache.put(ck, res.clone()));
   return res;
-}
-
-// ══ แอดมิน: ย้ายรูปเก่าทั้งถังจาก Supabase Storage → R2 รอบเดียว ══
-// ต้องเพิ่ม Secret ใน Worker 2 ตัว (Settings → Variables and Secrets):
-//   ADMIN_TOKEN      = รหัสเดายาก (ใส่ในหน้าเครื่องมือ Vela Media Migration)
-//   SUPABASE_SERVICE = service_role key (ใช้อ่าน "รายชื่อไฟล์" เท่านั้น)
-async function sbList(env, prefix, limit, offset) {
-  const r = await fetch(env.SUPABASE_URL + '/storage/v1/object/list/media', {
-    method: 'POST',
-    headers: {
-      apikey: env.SUPABASE_SERVICE,
-      authorization: 'Bearer ' + env.SUPABASE_SERVICE,
-      'content-type': 'application/json'
-    },
-    body: JSON.stringify({ prefix: prefix, limit: limit, offset: offset, sortBy: { column: 'name', order: 'asc' } })
-  });
-  if (!r.ok) throw new Error('list ' + r.status);
-  return r.json();
-}
-
-async function admin(req, env, cmd) {
-  const url = new URL(req.url);
-  if (!env.ADMIN_TOKEN || url.searchParams.get('t') !== env.ADMIN_TOKEN)
-    return json({ error: 'forbidden' }, 403);
-
-  // รายชื่อไฟล์/โฟลเดอร์ในชั้นเดียว (หน้าเครื่องมือเดินลงชั้นเอง)
-  if (cmd === 'keys') {
-    if (!env.SUPABASE_SERVICE) return json({ error: 'no SUPABASE_SERVICE' }, 500);
-    const prefix = (url.searchParams.get('prefix') || '').replace(/^\/+|\/+$/g, '');
-    const offset = +(url.searchParams.get('offset') || 0);
-    const rows = await sbList(env, prefix, 1000, offset);
-    const files = [], folders = [];
-    for (const it of rows) {
-      const key = prefix ? prefix + '/' + it.name : it.name;
-      if (it.id) files.push({ k: key, n: (it.metadata && it.metadata.size) || 0 });
-      else folders.push(key);
-    }
-    return json({ files: files, folders: folders, more: rows.length >= 1000 });
-  }
-
-  // ก๊อปทีละไฟล์ (ข้ามถ้ามีใน R2 แล้ว) — เรียกซ้ำได้ ไม่เสียหาย
-  if (cmd === 'copy') {
-    const key = url.searchParams.get('k') || '';
-    if (!key || key.indexOf('..') !== -1) return json({ error: 'bad key' }, 400);
-    if (await env.MEDIA.head(key)) return json({ s: 'exists' });
-    const up = await fetch(env.SUPABASE_URL + SB_MEDIA + key.split('/').map(encodeURIComponent).join('/'));
-    if (!up.ok) return json({ s: 'missing', code: up.status });
-    const buf = await up.arrayBuffer();
-    await env.MEDIA.put(key, buf, {
-      httpMetadata: { contentType: up.headers.get('content-type') || guessType(key) }
-    });
-    return json({ s: 'copied', n: buf.byteLength });
-  }
-
-  // เช็กว่าคีย์นี้อยู่ใน R2 แล้วหรือยัง (ใช้ตรวจหลังย้าย)
-  if (cmd === 'has') {
-    const key = url.searchParams.get('k') || '';
-    const o = key ? await env.MEDIA.head(key) : null;
-    return json({ r2: !!o, n: o ? o.size : 0 });
-  }
-
-  return json({ error: 'unknown command' }, 404);
 }
 
 async function upload(req, env) {
@@ -173,14 +154,50 @@ async function upload(req, env) {
   if (!/^users\/[\w-]+\/[\w./-]+$/.test(key) || key.indexOf('..') !== -1)
     return json({ error: 'bad key' }, 400);
   if (key.indexOf('users/' + uid + '/') !== 0) return json({ error: 'forbidden' }, 403);
+  if (!EXT_TYPE[extOf(key)]) return json({ error: 'unsupported type' }, 415);
 
   const buf = await req.arrayBuffer();
   if (!buf.byteLength) return json({ error: 'empty' }, 400);
   if (buf.byteLength > 12 * 1024 * 1024) return json({ error: 'too large' }, 413);
 
-  const ct = req.headers.get('content-type') || guessType(key);
+  // เพดานต่อวัน — ทับไฟล์เดิมชื่อเดิม (เช่นรูปย่อซ้ำ) ก็นับ เพราะเขียน R2 จริงทุกครั้ง
+  const qk = '_q/' + uid;
+  const day = new Date().toISOString().slice(0, 10);
+  let q = { d: day, n: 0, b: 0 };
+  try {
+    const qo = await env.MEDIA.get(qk);
+    if (qo) { const v = await qo.json(); if (v && v.d === day) q = { d: day, n: +v.n || 0, b: +v.b || 0 }; }
+  } catch (e) {}
+  if (q.n + 1 > QUOTA_FILES || q.b + buf.byteLength > QUOTA_BYTES)
+    return json({ error: 'quota', files: q.n, bytes: q.b, maxFiles: QUOTA_FILES, maxBytes: QUOTA_BYTES }, 429);
+
+  const ct = pickType(key, req.headers.get('content-type'));
   await env.MEDIA.put(key, buf, { httpMetadata: { contentType: ct } });
+  q.n += 1; q.b += buf.byteLength;
+  try { await env.MEDIA.put(qk, JSON.stringify(q), { httpMetadata: { contentType: 'application/json' } }); } catch (e) {}
   return json({ url: new URL(req.url).origin + PREFIX + key });
+}
+
+// ลบบัญชี: ลบทุกไฟล์ใต้ users/<uid>/ ของคนที่ถือ token เท่านั้น
+// ทำทีละ 1,000 ไฟล์ · จำกัดเวลา ~20 วิ ต่อคำขอ → ตอบ { more: true } ให้แอปเรียกซ้ำจนหมด
+async function purge(req, env) {
+  const uid = await uidOf(req, env);
+  if (!uid) return json({ error: 'unauthorized' }, 401);
+  const prefix = 'users/' + uid + '/';
+  const t0 = Date.now();
+  let deleted = 0;
+  while (Date.now() - t0 < 20000) {
+    // ไม่ต้องใช้ cursor — ลบของหน้าแรกแล้ว list ใหม่ หน้าถัดไปก็กลายเป็นหน้าแรกเอง
+    const page = await env.MEDIA.list({ prefix: prefix, limit: 1000 });
+    const keys = (page.objects || []).map(o => o.key);
+    if (!keys.length) {
+      try { await env.MEDIA.delete('_q/' + uid); } catch (e) {}   // ตัวนับเพดานรายวัน
+      return json({ deleted: deleted, more: false });
+    }
+    await env.MEDIA.delete(keys);
+    deleted += keys.length;
+  }
+  return json({ deleted: deleted, more: true });
 }
 
 export default {
@@ -194,10 +211,12 @@ export default {
       if (req.method !== 'POST') return json({ error: 'method' }, 405);
       return upload(req, env);
     }
-    if (rest.charAt(0) === '_') {
-      try { return await admin(req, env, rest.slice(1)); }
+    if (rest === 'purge') {
+      if (req.method !== 'POST') return json({ error: 'method' }, 405);
+      try { return await purge(req, env); }
       catch (e) { return json({ error: String((e && e.message) || e) }, 500); }
     }
+    if (rest.charAt(0) === '_') return json({ error: 'not found' }, 404);   // เส้นทางแอดมินเดิม — ปิดแล้ว
     if (req.method !== 'GET' && req.method !== 'HEAD') return json({ error: 'method' }, 405);
 
     const key = decodeURIComponent(rest);

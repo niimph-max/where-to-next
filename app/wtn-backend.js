@@ -81,6 +81,38 @@ async function boot() {
     return { trips: n("wtn-trips"), moments: n("wtn-moments") };
   };
 
+  // ---------- เนื้อตอนยาวแยกเก็บ (ข้อ 7 · 12 ธ.ค. 69 · supabase/story-bodies.sql) ----------
+  // ก้อนซิงก์ (backups) เก็บแค่ตัวชี้ hRef:'sbh:<hash>' · เนื้อจริงอยู่ตาราง story_bodies แถวละตอน
+  // ⚠ ใช้ช่อง hRef เดิมโดยตั้งใจ — แอปรุ่นเก่าเห็น hRef แล้วถือว่า "เนื้อยังโหลดไม่ครบ" → คงเรื่องเล่าฉบับคลาวด์ไว้ ไม่ดันทับ
+  //   (prefix ต้องยาว 4 ตัว: แอปเก่าตัด .slice(4) แล้วไปหาใน IDB — หาไม่เจอก็แค่ขึ้นว่าโหลดไม่ได้ ไม่พัง)
+  // ⚠ hash ต้องเหมือนกันทุกเครื่องทุกเบราว์เซอร์ → JS ล้วน (ไม่ใช้ crypto.subtle ซึ่งบางที่ไม่มี)
+  const BODY_MIN = 4000, BODY_PFX = "sbh:";
+  const bodiesOn = () => cfg.cloudBodies !== false;
+  const bodyHash = (s) => {   // cyrb128 → 128 บิต + ความยาว
+    let h1 = 1779033703, h2 = 3144134277, h3 = 1013904242, h4 = 2773480762;
+    for (let i = 0, k; i < s.length; i++) {
+      k = s.charCodeAt(i);
+      h1 = h2 ^ Math.imul(h1 ^ k, 597399067); h2 = h3 ^ Math.imul(h2 ^ k, 2869860233);
+      h3 = h4 ^ Math.imul(h3 ^ k, 951274213); h4 = h1 ^ Math.imul(h4 ^ k, 2716044179);
+    }
+    h1 = Math.imul(h3 ^ (h1 >>> 18), 597399067); h2 = Math.imul(h4 ^ (h2 >>> 22), 2869860233);
+    h3 = Math.imul(h1 ^ (h3 >>> 17), 951274213); h4 = Math.imul(h2 ^ (h4 >>> 19), 2716044179);
+    h1 ^= (h2 ^ h3 ^ h4); h2 ^= h1; h3 ^= h1; h4 ^= h1;
+    return [h1, h2, h3, h4].map(x => (x >>> 0).toString(16).padStart(8, "0")).join("") + s.length.toString(36);
+  };
+  // ที่เก็บในเครื่อง: เนื้อที่ "รู้แน่ว่ามีบนคลาวด์แล้ว" (ดึงมา หรืออัปสำเร็จ) · คีย์ = uid:hash กันสองบัญชีในเครื่องเดียวปนกัน
+  let _bdbP = null;
+  const bdb = () => _bdbP || (_bdbP = new Promise((res, rej) => {
+    const r = indexedDB.open("wtn-bodies", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("b");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const bGet = async (k) => { try { const db = await bdb(); return await new Promise(res => { const q = db.transaction("b").objectStore("b").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(undefined); }); } catch (e) { return undefined; } };
+  const bPut = async (k, v) => { try { const db = await bdb(); await new Promise(res => { const tx = db.transaction("b", "readwrite"); tx.objectStore("b").put(v, k); tx.oncomplete = res; tx.onerror = res; tx.onabort = res; }); } catch (e) {} };
+  const bodyMem = new Map();     // uid:hash → เนื้อ
+  const hashMemo = new Map();    // เนื้อ → hash (ไม่ต้องคิดใหม่ทุกรอบ)
+  const hashOf = (s) => { let h = hashMemo.get(s); if (!h) { h = bodyHash(s); if (hashMemo.size > 3000) hashMemo.clear(); hashMemo.set(s, h); } return h; };
+
   const api = {
     _uid: null,
     _sb: SB,
@@ -217,6 +249,36 @@ async function boot() {
       return await this._invoke("billing-portal", {}, "เปิดหน้าจัดการไม่สำเร็จ");
     },
 
+    // ---------- ลบบัญชีจริง (12 ธ.ค. 69) ----------
+    // ลำดับสำคัญ: ① ยกเลิก Stripe (ล้ม = ไม่ลบอะไรเลย) ② ลบรูปบน R2 (ต้องทำตอนบัญชียังอยู่ Worker ตรวจ token)
+    //             ③ ลบแถว/รูปใน Supabase/ผู้ใช้ ④ sign out — ฝั่งแอปล้างข้อมูลในเครื่องต่อเอง
+    async deleteAccount() {
+      if (!this._uid) throw new Error("ต้องล็อกอินก่อน");
+      this._deleting = true;
+      let done = false;
+      try {
+      await this._invoke("delete-account", { stage: "billing" }, "ยกเลิกการต่ออายุไม่สำเร็จ");
+      const base = (window.WTN_SUPABASE && window.WTN_SUPABASE.mediaBase) || "";
+      if (base) {
+        const { data } = await SB.auth.getSession();
+        const tok = data && data.session && data.session.access_token;
+        if (!tok) throw new Error("ต้องล็อกอินก่อน");
+        for (let i = 0; i < 50; i++) {
+          const r = await fetch(base + "/purge", { method: "POST", headers: { authorization: "Bearer " + tok } });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error("ลบรูปไม่สำเร็จ (" + (j.error || r.status) + ")");
+          if (!j.more) break;
+        }
+      }
+      await this._invoke("delete-account", { stage: "final" }, "ลบบัญชีไม่สำเร็จ");
+      done = true;
+      } finally { if (!done) this._deleting = false; }
+      try { await SB.auth.signOut(); } catch (e) {}
+      this._uid = null;
+      this._deleting = false;
+      return true;
+    },
+
     // ---------- ADMIN ----------
     // ตัวเลขต้อง "ตรงจริง": แยกคนจ่ายเงินจริง (มี stripe_customer) ออกจากคนที่เซ็ตพรีเมียมด้วยมือ
     // (บัญชีแอดมิน / บัญชีให้ Apple reviewer ทดสอบ) และไม่นับคนที่หมดอายุแล้วแต่ธง premium ยังค้าง
@@ -270,10 +332,19 @@ async function boot() {
           headers: { authorization: "Bearer " + tok, "content-type": body.type || "image/jpeg" },
           body
         });
+        // ถูกปฏิเสธเพราะตัวไฟล์/โควตา → ห้ามตกไปอัป Supabase แทน (ไม่งั้นเพดานไม่มีผล)
+        // ตกกลับเฉพาะตอน R2 ล่ม/เน็ตหลุด (5xx / fetch พัง)
+        if (r.status === 429 || r.status === 413 || r.status === 415) {
+          const err = new Error(r.status === 429
+            ? "วันนี้อัปรูปถึงเพดานแล้ว (1,500 รูป หรือ 1 GB ต่อวัน) — รูปที่เหลือจะขึ้นคลาวด์เองพรุ่งนี้"
+            : r.status === 413 ? "ไฟล์ใหญ่เกิน 12 MB" : "ไฟล์ชนิดนี้อัปขึ้นคลาวด์ไม่ได้");
+          err.noFallback = true; err.quota = r.status === 429;
+          throw err;
+        }
         if (!r.ok) return null;
         const j = await r.json();
         return (j && j.url) || null;
-      } catch (e) { return null; }
+      } catch (e) { if (e && e.noFallback) throw e; return null; }
     },
     async uploadImage(blobOrDataUrl, name) {
       if (!this._uid) throw new Error("ต้องล็อกอินก่อน");
@@ -484,8 +555,12 @@ async function boot() {
       this._seenAt = 0; this._lastVerAt = 0; this._verList = null;
     },
     async pushBackup(obj) {
-      if (!this._uid) return;
-      const blob = JSON.stringify(obj);
+      if (!this._uid || this._deleting) return;   // กำลังลบบัญชี — ห้ามดันก้อนกลับขึ้นไปสร้างแถวใหม่
+      // เนื้อตอนยาวไปอยู่ story_bodies ก่อน — ย่อไม่สำเร็จ (เช่นยังไม่ได้รัน SQL / เน็ตหลุด) = ส่งก้อนเต็มแบบเดิม
+      let lean = obj;
+      try { lean = await this.deflateBodies(obj); this._bodiesFail = 0; }
+      catch (e) { console.warn("[wtn] deflateBodies", e); lean = obj; this._bodiesFail = Date.now(); }   // ล้ม = รอบหน้าแอปกลับไปกั้นเรื่องเล่าแบบเดิม (bodiesOn() คืน false 10 นาที)
+      const blob = JSON.stringify(lean);
       if (blob.length > 4000000) { const e = new Error("backup ใหญ่เกิน 4MB"); e.code = "backup/too-large"; throw e; }
       const at = obj._at || Date.now();
       // เนื้อหาไม่เปลี่ยน = ไม่ต้องเขียนซ้ำ (ลด Disk IO/Egress ของ Supabase)
@@ -529,7 +604,9 @@ async function boot() {
       if (!this._uid) return null;
       const { data } = await SB.from("backup_versions").select("blob").eq("user_id", this._uid).eq("at", Number(id)).maybeSingle();
       if (!data) return null;
-      try { return JSON.parse(data.blob); } catch (e) { return null; }
+      let o = null;
+      try { o = JSON.parse(data.blob); } catch (e) { return null; }
+      return await this.inflateBodies(o);
     },
     // อ่านแค่เวลาล่าสุดของก้อนสำรอง (ไม่กี่ไบต์) — ใช้เช็กก่อนโหลด blob เต็ม เพื่อประหยัด egress
     async backupAt() {
@@ -544,8 +621,97 @@ async function boot() {
       const { data } = await T(SB.from("backups").select("blob,at").eq("user_id", this._uid).maybeSingle(), 90000, "pullBackup");
       if (!data) return null;
       this._seenAt = Math.max(this._seenAt || 0, Number(data.at) || 0);
-      try { return JSON.parse(data.blob); } catch (e) { return null; }
+      let o = null;
+      try { o = JSON.parse(data.blob); } catch (e) { return null; }
+      return await this.inflateBodies(o);   // ⚠ เน็ตหลุดระหว่างดึงเนื้อ = โยน error (รอบหน้าลองใหม่) ไม่ส่งก้อนครึ่งๆ ให้แอป
     },
+    // ย่อ: เนื้อตอน > BODY_MIN → อัปขึ้น story_bodies (เฉพาะที่คลาวด์ยังไม่มี) แล้วแทนด้วยตัวชี้
+    async deflateBodies(obj) {
+      const d = obj && obj.data, raw = d && d["wtn-stories"];
+      if (!bodiesOn() || !this._uid || typeof raw !== "string" || raw.indexOf('"html"') === -1) return obj;
+      let list; try { list = JSON.parse(raw); } catch (e) { return obj; }
+      if (!Array.isArray(list)) return obj;
+      const uid = this._uid, need = new Map();
+      const out = [];
+      let changed = false;
+      for (const st of list) {
+        if (!st || !Array.isArray(st.chapters)) { out.push(st); continue; }
+        const chs = [];
+        for (const c of st.chapters) {
+          if (c && typeof c.html === "string" && c.html.length > BODY_MIN) {
+            const h = hashOf(c.html), k = uid + ":" + h;
+            if (!bodyMem.has(k)) {
+              const v = await bGet(k);
+              if (typeof v === "string") bodyMem.set(k, v); else need.set(h, c.html);
+            }
+            // คงลำดับคีย์เดิม (html อยู่ที่เดิม) · hRef/hLen ต่อท้าย → inflate ได้สตริงเดิมเป๊ะ ไม่งั้นตัวรวมมองว่าเปลี่ยนทุกรอบ
+            const o = {};
+            for (const key of Object.keys(c)) { if (key === "hRef" || key === "hLen") continue; o[key] = key === "html" ? "" : c[key]; }
+            o.hRef = BODY_PFX + h; o.hLen = c.html.length;
+            chs.push(o);
+            changed = true;
+            continue;
+          }
+          chs.push(c);
+        }
+        out.push({ ...st, chapters: chs });
+      }
+      if (!changed) return obj;
+      // อัปทีละชุด ~1 MB · ignoreDuplicates = แถวมีอยู่แล้วไม่เป็นไร (เนื้อเดียวกันแน่นอนเพราะชื่อคือ hash)
+      let batch = [], size = 0;
+      const flush = async () => {
+        if (!batch.length) return;
+        ok(await T(SB.from("story_bodies").upsert(batch.map(([hash, body]) => ({ user_id: uid, hash, body })),
+          { onConflict: "user_id,hash", ignoreDuplicates: true }), 60000, "story_bodies put"));
+        for (const [hash, body] of batch) { const k = uid + ":" + hash; bodyMem.set(k, body); await bPut(k, body); }
+        batch = []; size = 0;
+      };
+      for (const [hash, body] of need) {
+        batch.push([hash, body]); size += body.length;
+        if (size > 900000) await flush();
+      }
+      await flush();
+      return { ...obj, data: { ...d, "wtn-stories": JSON.stringify(out) } };
+    },
+    // ขยาย: ตัวชี้ sbh: → เนื้อจริง (จากเครื่องก่อน ไม่มีค่อยดึงจากคลาวด์)
+    //   ดึงไม่ได้เพราะเน็ต = โยน error · ดึงได้แต่ไม่มีแถว = ปล่อยเป็นตัวชี้ (แอปถือว่า "เนื้อไม่ครบ" ไม่ดันทับคลาวด์)
+    async inflateBodies(obj) {
+      const d = obj && obj.data, raw = d && d["wtn-stories"];
+      if (!this._uid || typeof raw !== "string" || raw.indexOf('"hRef":"' + BODY_PFX) === -1) return obj;
+      let list; try { list = JSON.parse(raw); } catch (e) { return obj; }
+      if (!Array.isArray(list)) return obj;
+      const uid = this._uid, want = new Set();
+      list.forEach(st => (st && Array.isArray(st.chapters) ? st.chapters : []).forEach(c => {
+        if (c && typeof c.hRef === "string" && c.hRef.indexOf(BODY_PFX) === 0 && !c.html) want.add(c.hRef.slice(BODY_PFX.length));
+      }));
+      const miss = [];
+      for (const h of want) {
+        const k = uid + ":" + h;
+        if (bodyMem.has(k)) continue;
+        const v = await bGet(k);
+        if (typeof v === "string") bodyMem.set(k, v); else miss.push(h);
+      }
+      for (let i = 0; i < miss.length; i += 40) {
+        const part = miss.slice(i, i + 40);
+        const rows = ok(await T(SB.from("story_bodies").select("hash,body").eq("user_id", uid).in("hash", part), 60000, "story_bodies get"));
+        for (const r of rows || []) { const k = uid + ":" + r.hash; bodyMem.set(k, r.body); await bPut(k, r.body); }
+      }
+      const out = list.map(st => {
+        if (!st || !Array.isArray(st.chapters)) return st;
+        return { ...st, chapters: st.chapters.map(c => {
+          if (!c || typeof c.hRef !== "string" || c.hRef.indexOf(BODY_PFX) !== 0 || c.html) return c;
+          const body = bodyMem.get(uid + ":" + c.hRef.slice(BODY_PFX.length));
+          if (typeof body !== "string") { console.warn("[wtn] story body missing", c.hRef); return c; }
+          const o = {};
+          for (const key of Object.keys(c)) { if (key === "hRef" || key === "hLen") continue; o[key] = key === "html" ? body : c[key]; }
+          if (!("html" in o)) o.html = body;
+          return o;
+        }) };
+      });
+      return { ...obj, data: { ...d, "wtn-stories": JSON.stringify(out) } };
+    },
+    bodiesOn() { return bodiesOn() && !(this._bodiesFail && Date.now() - this._bodiesFail < 600000); },
+    BODY_MIN,
     subscribeBackup(cb) {
       if (!this._uid) return () => {};
       const ch = SB.channel("wtn-backup-" + this._uid)
@@ -566,15 +732,18 @@ async function boot() {
       const { data, error } = await SB.functions.invoke("ai-complete", { body: { prompt } });
       if (data && data.code === "no-credits") { const e = new Error(data.error || "เครดิต AI หมดแล้ว"); e.code = "no-credits"; e.credits = data.credits; throw e; }
       if (error) {
-        let detail = "";
+        let detail = "", code = "";
         try {
           const r = error.context;
           if (r && typeof r.text === "function") {
             const t = await r.text();
-            try { detail = (JSON.parse(t) || {}).error || t; } catch (e) { detail = t; }
+            try { const j = JSON.parse(t) || {}; detail = j.error || t; code = j.code || ""; } catch (e) { detail = t; }
           }
         } catch (e) {}
-        throw new Error(detail || (error && error.message) || "เรียก AI ไม่สำเร็จ");
+        // เก็บ code ด้วย (premium-only / no-credits / empty-answer) — เดิมทิ้ง ฝั่งแอปเลยแยกกรณีไม่ได้
+        const err = new Error(detail || (error && error.message) || "เรียก AI ไม่สำเร็จ");
+        if (code) err.code = code;
+        throw err;
       }
       if (data && data.error) throw new Error(data.error);
       if (data && typeof data.credits === "number") this._credits = data.credits;

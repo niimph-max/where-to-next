@@ -519,8 +519,8 @@
           </div>
           <sc-if value="{{ buyOnWeb }}" hint-placeholder-val="{{ false }}">
             <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.1);border-radius:18px;padding:20px 18px;text-align:center">
-              <div style="font:700 16.5px 'Anuphan';color:#2b241f;margin-bottom:8px">อัปเกรดได้ที่เว็บ</div>
-              <div style="font:500 14.5px/1.7 'Anuphan';color:#6c5f4f;text-wrap:pretty">เปิด <b>onevela.net</b> ในเบราว์เซอร์ แล้วเข้าด้วยบัญชีเดียวกับที่ใช้ในแอปนี้ · สมัครเสร็จแล้วสิทธิ์พรีเมียมจะมาโผล่ในแอปเองเมื่อซิงก์ครั้งถัดไป</div>
+              <div style="font:700 16.5px 'Anuphan';color:#2b241f;margin-bottom:8px">ฟีเจอร์ของพรีเมียม</div>
+              <div style="font:500 14.5px/1.7 'Anuphan';color:#6c5f4f;text-wrap:pretty">ถ้าบัญชีของคุณเป็นพรีเมียมอยู่แล้ว เข้าด้วยบัญชีเดียวกัน สิทธิ์จะขึ้นในแอปเองเมื่อซิงก์ครั้งถัดไป</div>
             </div>
           </sc-if>
           <sc-if value="{{ canBuyHere }}" hint-placeholder-val="{{ true }}">
@@ -2117,7 +2117,6 @@
             </div>
             <div style="background:#f6efe2;padding:12px 18px;display:flex;align-items:center;justify-content:space-between"><div style="font:500 13px 'Anuphan';color:#8a7d6f">ผู้โดยสาร</div><div style="font:600 15px 'Anuphan';color:#2b241f">Nim</div></div>
           </div>
-          <a href="uploads/airasia-ticket.pdf" target="_blank" hidden></a>
           <div onClick="{{ viewFlightFile }}" style="display:block;text-decoration:none;margin-top:16px;cursor:pointer"><div style="display:flex;align-items:center;justify-content:center;gap:9px;background:#2b241f;color:#f6efe2;border-radius:14px;padding:15px;font:600 16px 'Anuphan'"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e9b48a" stroke-width="1.7"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg>เปิดไฟล์ตั๋วจริง (PDF)</div></div>
           <div style="font:500 13px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin-top:10px">ตั๋วต้นฉบับที่คุณอัปโหลดไว้ · เปิดในแอป กดย้อนกลับได้ปกติ</div>
         </div>
@@ -2687,7 +2686,7 @@
           <div style="padding:0 20px;margin-top:-32px;position:relative">
             <photo-pick id="wtn-avatar" placeholder="รูป" style="display:block;width:70px;height:70px;border:3px solid #f6efe2;border-radius:21px;box-shadow:0 4px 12px rgba(43,36,32,.2)"></photo-pick>
             <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:10px"><div style="flex:1;min-width:0"><sc-if value="{{ profView }}" hint-placeholder-val="{{ true }}"><h1 style="font-family:'Chonburi',serif;font-weight:400;font-size:25px;color:#2b241f;margin:0">{{ profName }}</h1><div style="font:500 14.5px 'Anuphan';color:#8a7d6f">{{ profBio }}</div></sc-if><sc-if value="{{ profEditing }}" hint-placeholder-val="{{ false }}"><input value="{{ profNameDraft }}" onInput="{{ setProfName }}" placeholder="ชื่อที่แสดง" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.16);background:#fff;border-radius:11px;padding:0 12px;font:600 17px 'Anuphan';color:#2b241f;outline:none"><input value="{{ profBioDraft }}" onInput="{{ setProfBio }}" placeholder="แนะนำตัวสั้นๆ" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.16);background:#fff;border-radius:11px;padding:0 12px;font:500 14.5px 'Anuphan';color:#2b241f;outline:none;margin-top:6px"><input value="{{ profLinkDraft }}" onInput="{{ setProfLink }}" placeholder="ลิงก์ เช่น facebook.com/nimjourney (ไม่บังคับ)" style="width:100%;box-sizing:border-box;min-height:42px;border:1px solid rgba(43,36,32,.16);background:#fff;border-radius:11px;padding:0 12px;font:500 14.5px 'Anuphan';color:#2b241f;outline:none;margin-top:6px"></sc-if></div><div style="display:flex;align-items:center;gap:8px;flex:none"><button onClick="{{ toggleProfEdit }}" style="border:1px solid rgba(43,36,32,.18);background:{{ profEditBg }};color:{{ profEditColor }};font:600 14.5px 'Anuphan';padding:7px 15px;border-radius:20px;cursor:pointer;min-height:34px">{{ profEditLabel }}</button><button onClick="{{ goSettings }}" style="width:34px;height:34px;border-radius:50%;border:1px solid rgba(43,36,32,.18);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#2b241f" stroke-width="1.7"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button></div></div>
-            <sc-if value="{{ profHasLink }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:7px;margin-top:9px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.9" style="flex:none"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path></svg><a href="{{ profLinkHref }}" target="_blank" style="font:600 14.5px 'Anuphan';color:#c05f39;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ profLink }}</a></div></sc-if>
+            <sc-if value="{{ profHasLink }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:7px;margin-top:9px"><a href="{{ profLinkHref }}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:8px;min-width:0;min-height:34px;font:600 14.5px 'Anuphan';color:#c05f39;text-decoration:none"><img src="{{ profLinkIcon }}" alt="" width="24" height="24" style="flex:none;width:24px;height:24px;display:block"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ profLink }}</span></a></div></sc-if>
             <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ false }}"><div style="margin-top:11px"><button onClick="{{ goAdmin }}" style="display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(43,36,32,.2);background:#fff;color:#2b241f;font:600 13px 'Anuphan';padding:7px 13px;border-radius:20px;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="6"/><rect x="12" y="7" width="3" height="10"/><rect x="17" y="14" width="3" height="3"/></svg>แดชบอร์ดแอดมิน</button></div></sc-if>
             <sc-if value="{{ isPremium }}" hint-placeholder-val="{{ false }}"><div style="margin-top:11px"><span style="display:inline-flex;align-items:center;gap:5px;background:linear-gradient(135deg,#c05f39,#8a3f24);color:#fff;font:700 12.5px 'Anuphan';padding:5px 12px;border-radius:14px"><svg width="12" height="12" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l2.4 6.9L22 9l-6 4.6L18 22l-6-4-6 4 2-8.4L2 9l7.6-.1z"/></svg>พรีเมียม</span></div></sc-if>
             <sc-if value="{{ meDotShow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ goSettings }}" style="display:block;width:100%;text-align:left;margin-top:12px;padding:11px 13px;min-height:44px;background:#fff4ec;border:1px solid rgba(192,95,57,.35);border-radius:12px;cursor:pointer;font:600 14px/1.5 'Anuphan';color:#b3563a;text-wrap:pretty">⚠ {{ meDotTitle }}<span style="display:block;font:500 12.5px/1.5 'Anuphan';color:#8a7d6f">ข้อมูลยังอยู่ในเครื่องนี้ครบ · แตะเพื่อดู/ซิงก์ใหม่</span></button></sc-if>
@@ -2989,8 +2988,11 @@
                 <input value="{{ delText }}" onInput="{{ setDelText }}" placeholder="DELETE" autoCapitalize="characters" autoCorrect="off" spellCheck="{{ false }}" style="min-height:46px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#2b241f;font:600 15.5px 'Anuphan';letter-spacing:.06em;border-radius:12px;padding:0 14px;outline:none;width:100%;box-sizing:border-box" />
                 <div style="display:flex;gap:8px">
                   <button onClick="{{ cancelDelete }}" style="flex:1;min-height:46px;border:1px solid rgba(43,36,32,.15);background:transparent;color:#2b241f;font:600 15.5px 'Anuphan';border-radius:12px;cursor:pointer">ยกเลิก</button>
-                  <button onClick="{{ confirmDelete }}" disabled="{{ delLocked }}" style="{{ delBtnStyle }}">ยืนยันลบบัญชี</button>
+                  <button onClick="{{ confirmDelete }}" disabled="{{ delLocked }}" style="{{ delBtnStyle }}">{{ delCta }}</button>
                 </div>
+                <sc-if value="{{ delErr }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:500 14px/1.6 'Anuphan';color:#b3402a">{{ delErr }}</div>
+                </sc-if>
               </div>
             </sc-if>
           </div>
@@ -4209,12 +4211,16 @@ class Component extends DCLogic {
       const h = hash(d);
       if (map[h]) { urlFor[d] = map[h]; stat.cached++; continue; }
       // ลองใหม่ 3 ครั้ง ถอยจังหวะขึ้นเรื่อยๆ — เน็ตมือถือสะดุดแวบเดียวไม่ควรทำให้รูปค้างถาวร
-      let u = null;
+      let u = null, quota = false;
       for (let attempt = 0; attempt < 3 && !u; attempt++) {
         if (attempt) await new Promise(r => setTimeout(r, 500 * attempt * attempt));
         try { u = await be.uploadImage(d, 'img.jpg'); }
-        catch (e) { stat.lastErr = (e && (e.code || e.message)) || String(e); }
+        catch (e) {
+          stat.lastErr = (e && e.noFallback ? e.message : (e && (e.code || e.message))) || String(e);
+          if (e && e.noFallback) { quota = !!e.quota; break; }   // ลองซ้ำก็ไม่ผ่าน
+        }
       }
+      if (quota) { stat.fail += found.size - stat.ok - stat.cached - stat.fail; break; }   // ถึงเพดานวันนี้ — หยุดรอบนี้ ไม่ยิงต่อทุกรูป
       if (u) {
         map[h] = u; urlFor[d] = u; stat.ok++;
         try { const tb = await this.makeThumbBlob(d); if (tb) await be.uploadThumbFor(u, tb); } catch (e2) {}
@@ -4535,6 +4541,16 @@ class Component extends DCLogic {
     if (rs === undefined) return ls;   // ค่าที่มีอยู่ ไม่ถูกลบเพราะอีกฝั่งไม่มี (กันรูป/ค่าหาย)
     if (ls === bs) return rs;
     if (rs === bs) return ls;
+    // ขัดแย้งทั้งคู่ + ค่ามีเวลาแก้ (_m) เช่น wtn-profile → ฉบับที่แก้ล่าสุดชนะ (12 ธ.ค. 2569)
+    //   เดิมตกไปกฎ "ยาวกว่าชนะ" ข้างล่าง: แก้ชื่อให้สั้นลง แล้วอีกเครื่องที่ baseline ไม่ตรงเลือกชื่อเก่า (ยาวกว่า)
+    //   ดันกลับขึ้นคลาวด์ → เครื่องที่แก้ดึงลงมาทับ ชื่อเด้งกลับเป็นชื่อเดิม (เจ้าของเจอเอง)
+    //   ฉบับที่ไม่มี _m = ฉบับก่อนมีกฎนี้ → แพ้ฉบับที่มี
+    {
+      const lo = this._parseJSON(ls), ro = this._parseJSON(rs);
+      const mOf = o => (o && typeof o === 'object' && !Array.isArray(o)) ? (+o._m || 0) : 0;
+      const lm = mOf(lo), rm = mOf(ro);
+      if ((lm || rm) && lm !== rm) return lm > rm ? ls : rs;
+    }
     // ขัดแย้งทั้งคู่ (มักเกิดตอน baseline หาย) — เลือกฝั่งที่ "มีของมากกว่า"
     // เสียของที่เพิ่งเพิ่มคือกู้คืนไม่ได้ ส่วนของที่ลบแล้วโผล่กลับมา ผู้ใช้ลบซ้ำได้
     const lz = (ls || '').length, rz = (rs || '').length;
@@ -4626,6 +4642,19 @@ class Component extends DCLogic {
     //   ⚠⚠ เดิมเส้นอยู่ที่ 3.5 MB แล้ว "เงียบ" — บัญชีเจ้าของโตถึง 3.51 MB เรื่องเล่าเลยหยุดซิงก์ทุกเครื่องตั้งแต่ 12 ต.ค. 69 โดยไม่มีใครรู้
     //   (มือถือเขียนวันที่ 2–6 · คอมเห็นแค่ 3 ตอน) → ขยับเส้นมาใกล้เพดานจริงใน pushBackup (4 MB ทั้งก้อน) + จดไว้ให้ขึ้นเตือนในหน้า "ฉัน"
     let sz = 0; try { sz = JSON.stringify(out).length; } catch (e) {}
+    // ข้อ 7: เนื้อตอนยาวจะถูกย้ายไป story_bodies ตอนส่ง (wtn-backend.js deflateBodies) — วัดขนาด "หลังย้าย" ไม่ใช่ก้อนเต็ม
+    //   ประมาณ: หักความยาวเนื้อตอน > BODY_MIN ออก + ค่าตัวชี้ ~80 ตัวอักษรต่อตอน · ย้ายไม่สำเร็จ pushBackup ยังกันที่ 4 MB เหมือนเดิม
+    try {
+      const be = window.WTNBackend;
+      if (sz > this.STORIES_HOLD_AT && be && be.bodiesOn && be.bodiesOn() && typeof out['wtn-stories'] === 'string') {
+        const min = be.BODY_MIN || 4000;
+        let cut = 0;
+        (JSON.parse(out['wtn-stories']) || []).forEach(st => (st && Array.isArray(st.chapters) ? st.chapters : []).forEach(c => {
+          if (c && typeof c.html === 'string' && c.html.length > min) cut += JSON.stringify(c.html).length - 80;
+        }));
+        sz -= cut;
+      }
+    } catch (e) {}
     let held = 0;
     if (sz > this.STORIES_HOLD_AT) {
       held = sz;
@@ -4823,13 +4852,17 @@ class Component extends DCLogic {
       const merged = this._mergeData(rData);                           // รวมกับของล่าสุดบนคลาวด์ก่อนเสมอ (ไม่ทับทั้งก้อน)
       this._writeLocal(merged);
       const payload = this._filterForPush(merged, rData);              // ตัดรูปใหญ่เฉพาะตอนส่ง (ในเครื่องยังอยู่ครบ)
-      this._setBase(payload);
+      const needPush = !rData || this._sigOf(payload) !== this._sigOf(rData);
+      // ⚠ baseline = "สิ่งที่อยู่บนคลาวด์" → ตั้งหลังดันสำเร็จเท่านั้น (12 ธ.ค. 69)
+      //   เดิมตั้งก่อนดัน: ดันล้ม (เช่นก้อนเกิน 4 MB) → รอบหน้าถือว่าคลาวด์มีของนี้แล้ว → ไม่ดันอีก ขึ้น "บันทึกแล้ว" ทั้งที่ไม่มีอะไรขึ้นไป
+      if (!needPush) this._setBase(payload);
       this._lastSyncSig = this._sigOf(merged);
       this.loadFeed && this.loadFeed();
       window.dispatchEvent(new Event('photopick-change'));
-      if (!rData || this._sigOf(payload) !== this._sigOf(rData)) {     // คลาวด์ยังไม่ตรง → ดันขึ้น
+      if (needPush) {                                                   // คลาวด์ยังไม่ตรง → ดันขึ้น
         const at = Date.now();
         await be.pushBackup({ _app: 'where-to-next', _at: at, data: payload });
+        this._setBase(payload);
         try { localStorage.setItem('wtn-cloud-at', String(at)); } catch (e) {}
       }
       this._errN = 0; try { localStorage.removeItem('wtn-sync-pending'); localStorage.removeItem('vela-pending-at'); } catch (e) {} this.setState({ cloud: 'saved' }); this.forceUpdate();
@@ -5157,7 +5190,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.08.29d'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.12g'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -7310,6 +7343,29 @@ class Component extends DCLogic {
     this._synced = false; this._lastSyncSig = null; this._pendingPush = false; this._verList = null;
     try { window.dispatchEvent(new Event('photopick-change')); } catch (e) {}
   }
+  // ลบบัญชีจริง (12 ธ.ค. 69) — เดิมปุ่มนี้ลบแค่ localStorage 3 ค่าแล้วกลับหน้าแรก ทั้งที่หน้าจอบอก "ลบถาวร"
+  //   ยกเลิก Stripe → ลบรูป R2 → ลบแถว/รูป Supabase/ผู้ใช้ → sign out → ล้างข้อมูลในเครื่อง (ดู WTNBackend.deleteAccount)
+  //   ⚠ ล้มกลางทาง = ไม่ล้างเครื่อง ไม่ออกจากระบบ บอก error ให้กดใหม่ได้ (ทุกขั้นเรียกซ้ำได้)
+  async deleteAccountNow() {
+    if (this.state.delBusy) return;                                   // กันกดซ้ำ
+    if ((this.state.delText || '').trim().toUpperCase() !== 'DELETE') return;
+    const be = window.WTNBackend;
+    this.setState({ delBusy: true, delErr: '' });
+    clearTimeout(this._cloudT);
+    try {
+      if (be && be._uid) await be.deleteAccount();
+    } catch (e) {
+      this.setState({ delBusy: false, delErr: 'ลบบัญชีไม่สำเร็จ: ' + ((e && e.message) || e) + ' · ลองกดใหม่ได้' });
+      return;
+    }
+    this.clearLocalAppData();
+    this._baseMem = null;
+    try { ['wtn-auth', 'wtn-links', 'wtn-pass', 'wtn-cloud-uid', 'wtn-cloud-at', 'wtn-sync-base', 'wtn-img-map'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { indexedDB.deleteDatabase('wtn-photos'); } catch (e) {}
+    this.setState({ delBusy: false, delConfirm: false, delText: '', delErr: '', screen: 'onboard', history: [], auth: 'choice' });
+    this.showToast('ลบบัญชีและข้อมูลทั้งหมดแล้ว');
+    this.forceUpdate();
+  }
   // ล้างข้อมูลบัญชีนี้ทั้งเครื่อง+คลาวด์ แล้วเริ่มใหม่ (เคลียร์บัญชีที่ถูกข้อมูลอื่นปนจากบั๊กเดิม)
   async wipeAccount() {
     if (!confirm('ล้างข้อมูลทั้งหมดของบัญชีนี้ (ทั้งในเครื่องและบนคลาวด์) แล้วเริ่มใหม่?\n\nการกระทำนี้ย้อนกลับไม่ได้')) return;
@@ -7321,6 +7377,43 @@ class Component extends DCLogic {
     try { localStorage.removeItem('wtn-cloud-at'); localStorage.removeItem('wtn-sync-base'); localStorage.removeItem('wtn-img-map'); } catch (e) {}
     this.setState({ wipeBusy: false });
     try { location.reload(); } catch (e) { this.forceUpdate(); }
+  }
+  // ลิงก์ในโปรไฟล์: ถ้าเป็นโซเชียลที่รู้จัก แสดงโลโก้ + ชื่อบัญชี · อย่างอื่นแสดงไอคอนลิงก์ + ที่อยู่เดิม
+  socialLink(raw) {
+    const link = String(raw || '').trim();
+    const svg = (bg, body) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="' + bg + '"/>' + body + '</svg>');
+    const W = 'fill="#fff"', S = 'fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+    const P = {
+      facebook: ['#1877F2', '<path ' + W + ' d="M13.3 20v-6.6h2.2l.35-2.6h-2.55V9.15c0-.75.2-1.27 1.3-1.27h1.35V5.56A18 18 0 0 0 13.98 5.5c-1.96 0-3.3 1.2-3.3 3.4v1.9H8.5v2.6h2.18V20z"/>'],
+      instagram: ['#E1306C', '<rect ' + S + ' x="5.5" y="5.5" width="13" height="13" rx="3.8"/><circle ' + S + ' cx="12" cy="12" r="3.1"/><circle ' + W + ' cx="15.6" cy="8.4" r=".9"/>'],
+      youtube: ['#FF0000', '<path ' + W + ' d="M10 8.6v6.8l5.8-3.4z"/>'],
+      tiktok: ['#111', '<path ' + W + ' d="M14.6 5h-2.3v9.3a2 2 0 1 1-1.7-2v-2.4a4.3 4.3 0 1 0 4 4.3V9.5a5.4 5.4 0 0 0 3 .9V8.1a3 3 0 0 1-3-3.1z"/>'],
+      x: ['#111', '<path ' + W + ' d="M16.3 5.5h2.2l-4.8 5.5 5.6 7.5h-4.4l-3.4-4.5-3.9 4.5H5.4l5.1-5.9-5.4-7.1h4.5l3.1 4.1zm-.8 11.7h1.2L8.9 6.7H7.6z"/>'],
+      threads: ['#111', '<path ' + S + ' d="M15.6 11.3c-.4-2.1-1.8-3-3.6-3-2 0-3.2 1.4-3.2 3.7s1.3 3.8 3.4 3.8c1.8 0 3-1 3-2.5 0-1.3-1-2-2.5-2-1.6 0-2.4.8-2.3 1.8.1.9.9 1.4 1.9 1.3 1.5-.1 2.3-1.3 2.4-3.4m.5 4.3c-1 1.5-2.4 2.3-4.2 2.3-3.4 0-5.5-2.3-5.5-5.9S8.2 6.1 11.9 6.1c2.6 0 4.4 1.3 5.1 3.5"/>'],
+      line: ['#06C755', '<path ' + W + ' d="M12 5.2c-4.1 0-7.4 2.6-7.4 5.9 0 2.9 2.6 5.4 6.2 5.8.4.1.4.4.3.8l-.2 1.2c0 .3.2.6.6.3 2.4-1.4 6.1-4 7.3-5.9.4-.7.6-1.4.6-2.2 0-3.3-3.3-5.9-7.4-5.9z"/>']
+    };
+    const chain = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.9"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>');
+    let u = null;
+    try { u = new URL(/^https?:\/\//i.test(link) ? link : 'https://' + link); } catch (e) {}
+    if (!u) return { icon: chain, label: link };
+    const host = u.hostname.toLowerCase().replace(/^(www|m|web|mobile)\./, '');
+    const kind = /(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(host) ? 'facebook'
+      : /(^|\.)instagram\.com$/.test(host) ? 'instagram'
+      : /(^|\.)(youtube\.com|youtu\.be)$/.test(host) ? 'youtube'
+      : /(^|\.)tiktok\.com$/.test(host) ? 'tiktok'
+      : /(^|\.)(x\.com|twitter\.com)$/.test(host) ? 'x'
+      : /(^|\.)threads\.(net|com)$/.test(host) ? 'threads'
+      : /(^|\.)(line\.me|lin\.ee)$/.test(host) ? 'line' : '';
+    if (!kind) return { icon: chain, label: link };
+    // ชื่อบัญชี = ท่อนแรกของ path (ตัด @) · ไม่มี = ชื่อโดเมน
+    const seg = u.pathname.split('/').filter(Boolean);
+    let name = '';
+    try { name = decodeURIComponent(seg[0] || ''); } catch (e) { name = seg[0] || ''; }
+    if (/^(profile\.php|pages|groups|channel|c|user|ti|R)$/i.test(name)) name = '';
+    name = name.replace(/^@/, '');
+    const label = name ? (kind === 'facebook' || kind === 'line' ? name : '@' + name) : host;
+    return { icon: svg(P[kind][0], P[kind][1]), label };
   }
   get profile() {
     return this._rvMemo('profile', () => { try { return JSON.parse(localStorage.getItem('wtn-profile')) || {}; } catch (e) { return {}; } });
@@ -7576,7 +7669,13 @@ class Component extends DCLogic {
     if (this._hMiss) return null;
     const bad = (Array.isArray(full) ? full : []).some(st => (st && st.chapters || []).some(c => c && c.hRef && !c.html));
     if (bad) return null;
-    try { return JSON.stringify(full); } catch (e) { return null; }
+    // ตัวชี้ idb: เป็นของเครื่องนี้เท่านั้น — ตอนที่มีเนื้อแล้วตัดทิ้งก่อนส่ง (ข้อ 7: ก้อนบนคลาวด์ต้องเป็นรูปเดียวกันทุกเครื่อง
+    //   ไม่งั้นย่อ/ขยายเนื้อตอนแล้วสตริงไม่ตรงกับ baseline → ตัวรวมมองว่าเรื่องเล่าเปลี่ยนทุกรอบ)
+    const clean = full.map(st => (!st || !Array.isArray(st.chapters)) ? st : { ...st, chapters: st.chapters.map(c => {
+      if (!c || !c.html || typeof c.hRef !== 'string' || c.hRef.indexOf('idb:') !== 0) return c;
+      const o = {}; Object.keys(c).forEach(k => { if (k !== 'hRef' && k !== 'hLen') o[k] = c[k]; }); return o;
+    }) });
+    try { return JSON.stringify(clean); } catch (e) { return null; }
   }
   // เนื้อไม่ครบ → ตัดคีย์เรื่องเล่าออกจากก้อนที่เอาไป merge/push (ค่าบนคลาวด์จะไหลกลับมากู้ให้)
   storiesOmit() {
@@ -7884,13 +7983,11 @@ class Component extends DCLogic {
   }
   get contList() { return ['เอเชีย', 'ยุโรป', 'แอฟริกา', 'อเมริกาเหนือ', 'อเมริกาใต้', 'โอเชียเนีย', 'ขั้วโลก']; }
   _wpText(h) {
-    const d = document.createElement('div');
-    d.innerHTML = String(h || '');
+    const d = this._inertDoc(h).body;
     return (d.textContent || '').replace(/\s+/g, ' ').trim();
   }
   _wpHtml(raw) {
-    const d = document.createElement('div');
-    d.innerHTML = String(raw || '');
+    const d = this._inertDoc(raw).body;
     d.querySelectorAll('script,style').forEach(n => n.remove());
     // คลิป YouTube → ตัวฝังของแอป (หน้าอ่านแปลงเป็นวิดีโอเต็มความกว้างให้เอง)
     const emb = id => {
@@ -8113,37 +8210,65 @@ class Component extends DCLogic {
     root.appendChild(out);
     return root;
   }
+  // ⚠⚠ ตัวกรอง HTML — ใช้ทั้งตอนวาง/นำเข้า และ "ทุกครั้งที่หน้าอ่านแสดงเนื้อ" (12 ธ.ค. 69 · ข้อ 3 จากการตรวจโค้ด)
+  //   ลิงก์แชร์ /s/... เปิดตอนของคนอื่น — เนื้อที่ไม่กรองคือสคริปต์ที่ขโมย token Supabase ใน localStorage ได้
+  //   ① แยกใน document ที่ไม่ทำงาน (DOMParser) — ห้ามใช้ div ของหน้าจริง: <img onerror> ยิงก่อนกรองเสร็จ
+  //   ② ลิงก์เฉพาะ http/https · รูปเฉพาะ http/https/idb:/data:image/blob: — ห้าม javascript: ฯลฯ
+  //   ③ กล่องคลิป .wtn-embed สร้างใหม่จาก data-yt ที่ผ่านการตรวจ ไม่ปล่อยผ่านทั้งกล่อง
+  _inertDoc(raw) {
+    return new DOMParser().parseFromString('<!doctype html><body>' + String(raw || ''), 'text/html');
+  }
+  _safeUrl(u, img) {
+    const v = String(u || '').trim();
+    if (/^https?:\/\//i.test(v)) return v;
+    if (img && /^(idb:|blob:|data:image\/(png|jpe?g|gif|webp|avif);)/i.test(v)) return v;
+    return '';
+  }
   sanitizeHtml(raw) {
-    const wrap = document.createElement('div');
-    wrap.innerHTML = String(raw || '');
-    wrap.querySelectorAll('script,style,meta,link,title,head,noscript,iframe,object').forEach(n => n.remove());
+    const doc = this._inertDoc(raw);
+    const wrap = doc.body;
+    wrap.querySelectorAll('script,style,meta,link,title,head,noscript,iframe,frame,frameset,object,embed,svg,math,form,input,button,textarea,select,template,base,video,audio,source,canvas').forEach(n => n.remove());
     const keep = { P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, A: 1, IMG: 1, UL: 1, OL: 1, LI: 1, BLOCKQUOTE: 1, H3: 1, H4: 1, HR: 1, FIGURE: 1, FIGCAPTION: 1 };
+    const swap = (el, tag) => { const h = doc.createElement(tag); h.append(...Array.from(el.childNodes)); el.replaceWith(h); return h; };
+    const embed = id => {
+      const sp = doc.createElement('span');
+      sp.className = 'wtn-embed'; sp.setAttribute('contenteditable', 'false'); sp.setAttribute('data-yt', id);
+      const ic = doc.createElement('span'); ic.className = 'wtn-embed-ic'; ic.textContent = '▶';
+      sp.append(ic, doc.createTextNode('คลิป YouTube'));
+      return sp;
+    };
     const walk = el => {
+      if (el.classList && el.classList.contains('wtn-embed')) {
+        const id = String(el.getAttribute('data-yt') || '');
+        if (/^[A-Za-z0-9_-]{6,20}$/.test(id)) el.replaceWith(embed(id)); else el.remove();
+        return;
+      }
       Array.from(el.children).forEach(walk);
-      const t = el.tagName;
-      if (t === 'SPAN' && el.classList.contains('wtn-embed')) return;
-      if (el.closest && el.closest('.wtn-embed') !== el && el.closest('.wtn-embed')) return;
-      if (t === 'H1' || t === 'H2') {
-        const h = document.createElement('h3'); h.innerHTML = el.innerHTML; el.replaceWith(h); return;
-      }
-      if (t === 'H5' || t === 'H6') {
-        const h = document.createElement('h4'); h.innerHTML = el.innerHTML; el.replaceWith(h); return;
-      }
-      if (t === 'DIV' || t === 'SECTION' || t === 'ARTICLE' || t === 'PRE') {
-        const p = document.createElement('p'); p.innerHTML = el.innerHTML; el.replaceWith(p); return;
-      }
-      if (!keep[t]) { el.replaceWith(...Array.from(el.childNodes)); return; }
+      let t = el.tagName;
+      if (t === 'H1' || t === 'H2') el = swap(el, 'h3');
+      else if (t === 'H5' || t === 'H6') el = swap(el, 'h4');
+      else if (t === 'DIV' || t === 'SECTION' || t === 'ARTICLE' || t === 'PRE') el = swap(el, 'p');
+      else if (!keep[t]) { el.replaceWith(...Array.from(el.childNodes)); return; }
+      t = el.tagName;
       Array.from(el.attributes).forEach(a => {
         const n = a.name.toLowerCase();
-        const ok = (t === 'A' && (n === 'href' || n === 'target')) || (t === 'IMG' && (n === 'src' || n === 'alt'));
+        const ok = (t === 'A' && n === 'href') || (t === 'IMG' && (n === 'src' || n === 'alt'));
         if (!ok) el.removeAttribute(a.name);
       });
-      if (t === 'A') el.setAttribute('target', '_blank');
+      if (t === 'A') {
+        const h = this._safeUrl(el.getAttribute('href'), false);
+        if (h) { el.setAttribute('href', h); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); }
+        else el.removeAttribute('href');
+      }
+      if (t === 'IMG') {
+        const u = this._safeUrl(el.getAttribute('src'), true);
+        if (u) el.setAttribute('src', u); else el.remove();
+      }
     };
     Array.from(wrap.children).forEach(walk);
     this.wrapNakedBlocks(wrap);
     wrap.querySelectorAll('figcaption').forEach(c => { if (!c.textContent.trim()) c.innerHTML = ''; });
-    wrap.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,br')) p.remove(); });
+    wrap.querySelectorAll('p').forEach(p => { if (!p.textContent.trim() && !p.querySelector('img,br,.wtn-embed')) p.remove(); });
     return wrap.innerHTML;
   }
   // วางแล้วใช้ตัวหนังสือของแอป (ค่าเริ่มต้น: เปิด) — ตัดตัวหนา/หัวข้อ/ขนาดที่ติดมาจากที่อื่นทิ้ง
@@ -8156,8 +8281,7 @@ class Component extends DCLogic {
   }
   // ดึงข้อความเปล่าจาก html ที่วางมา (เก็บการขึ้นบรรทัดของย่อหน้าไว้)
   _plainFromHtml(html) {
-    const d = document.createElement('div');
-    d.innerHTML = String(html || '');
+    const d = this._inertDoc(html).body;
     d.querySelectorAll('script,style,figcaption').forEach(n => n.remove());
     d.querySelectorAll('p,div,li,br,h1,h2,h3,h4,h5,h6,blockquote,tr').forEach(n => n.appendChild(document.createTextNode('\n')));
     return d.textContent || '';
@@ -9244,7 +9368,7 @@ class Component extends DCLogic {
   esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   defaultDocs() {
     if (this.state.trip === 'kazakh') return [
-      { id: 'flight', name: 'ตั๋วเครื่องบิน AirAsia', sub: 'กรุงเทพ ⇄ อัลมาตี · e-ticket', kind: 'flight', url: 'uploads/airasia-ticket.pdf', mime: 'application/pdf' },
+      { id: 'flight', name: 'ตั๋วเครื่องบิน AirAsia', sub: 'กรุงเทพ ⇄ อัลมาตี · e-ticket', kind: 'flight', url: '', mime: '' },
       { id: 'tour', name: 'โปรแกรมทัวร์ 8 วัน', sub: 'Private Jeep Tour', kind: 'file', url: '', mime: '' },
       { id: 'hotel', name: 'ที่พัก / โรงแรม', sub: 'Yurt camp, Glamping, Rancho…', kind: 'file', url: '', mime: '' } ];
     return [];
@@ -11388,7 +11512,8 @@ class Component extends DCLogic {
     this.back();
   }
   async startCheckout(plan) {
-    if (this.isNativeApp) { this.showToast('อัปเกรดได้ที่ onevela.net'); return; }
+    // ⚠ App Store 3.1.1: ในแอปห้ามชี้ทางไปซื้อข้างนอก (ห้ามเอ่ยถึงเว็บ/ลิงก์) — บอกแค่ว่าเป็นพรีเมียม
+    if (this.isNativeApp) { this.showToast(this.AI_PREMIUM_MSG); return; }
     const be = window.WTNBackend;
     if (be && be.startCheckout && be._uid) {
       try {
@@ -11435,11 +11560,11 @@ class Component extends DCLogic {
         if (e && e.code === 'premium-only') { this.setState({ aiCredits: 0 }); this.go('premium'); throw e; }
         if (e && e.code === 'no-credits') {
           this.setState({ aiCredits: 0 });
-          this.showToast('ใช้ AI ครบโควตาแล้ว — ซื้อ Trip Pass ฿99 เพื่อใช้ต่อ');
+          this.showToast(this.isNativeApp ? 'ใช้ AI ครบโควตาแล้ว' : 'ใช้ AI ครบโควตาแล้ว — ซื้อ Trip Pass ฿99 เพื่อใช้ต่อ');   // native: ห้ามชี้ไปซื้อ (App Store 3.1.1)
           throw e;
         }
         last = e;
-        if (!this.AI_BUSY_RE.test(String((e && e.message) || ''))) throw e;
+        if (!this.AI_BUSY_RE.test(String((e && e.message) || ''))) throw this._aiErrThai(e);
         if (i < 2) await new Promise(r => setTimeout(r, 3000 * (i + 1)));
       }
     }
@@ -11447,6 +11572,27 @@ class Component extends DCLogic {
     busy.code = 'ai-busy';
     busy.cause = last;
     throw busy;
+  }
+  // error ภาษาอังกฤษดิบจาก Gemini/เครือข่าย → ข้อความไทย (ข้อ 12 · 12 ธ.ค. 2569)
+  //   เคยเจอจริง: "Your project has been denied access. Please contact support." (บัตรที่ผูกบิลมีปัญหา 12 ต.ค. 69)
+  //   ข้อความไทยจากเซิร์ฟเวอร์เราเอง (เครดิตหมด · ยาวเกินโควตา ฯลฯ) ผ่านไปตามเดิม · ของเดิมเก็บใน cause + console ไว้ไล่ปัญหา
+  _aiErrThai(e) {
+    const m = String((e && e.message) || e || '');
+    if (/[\u0E00-\u0E7F]/.test(m)) return e;
+    let t;
+    if (/failed to fetch|networkerror|network request|load failed|internet/i.test(m))
+      t = 'เชื่อมต่อผู้ช่วย AI ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง';
+    else if (/timeout|timed out|deadline/i.test(m))
+      t = 'ผู้ช่วย AI ตอบช้าเกินไป — ลองใหม่อีกครั้ง';
+    else if (/quota|rate.?limit|resource.?exhausted|too many requests|429/i.test(m))
+      t = 'ตอนนี้มีคนใช้ผู้ช่วย AI เยอะ — รอสักครู่แล้วลองใหม่';
+    else
+      t = 'ผู้ช่วย AI ใช้ไม่ได้ชั่วคราว — ลองใหม่ภายหลัง';
+    try { console.warn('[ai] error', m); } catch (x) {}
+    const out = new Error(t);
+    if (e && e.code) out.code = e.code;
+    out.cause = e;
+    return out;
   }
   async loadCredits() {
     const be = window.WTNBackend;
@@ -13155,7 +13301,7 @@ class Component extends DCLogic {
   SHARE_PREMIUM_MSG = 'แชร์เล่มเป็นลิงก์เป็นฟีเจอร์ของพรีเมียม — เพราะรูปในเล่มต้องอยู่บนคลาวด์ คนอื่นถึงจะเปิดดูได้';
   shareGate() {
     if (this.isPremium) return true;
-    if (this.isNativeApp) { this.showToast(this.SHARE_PREMIUM_MSG + ' · ดูแพ็กได้ที่ onevela.net'); return false; }
+    if (this.isNativeApp) { this.showToast(this.SHARE_PREMIUM_MSG); return false; }   // ห้ามชี้ไปซื้อบนเว็บ (App Store 3.1.1)
     this.askConfirm(this.SHARE_PREMIUM_MSG, () => this.go('premium'), 'ดูแพ็กพรีเมียม');
     return false;
   }
@@ -13836,7 +13982,7 @@ class Component extends DCLogic {
   EPUB_PREMIUM_MSG = 'ไฟล์ EPUB เป็นฟีเจอร์ของพรีเมียม — อ่านเล่มในแอปใช้ได้ฟรีเต็มที่';
   epubGate() {
     if (this.isPremium) return true;
-    if (this.isNativeApp) { this.showToast(this.EPUB_PREMIUM_MSG + ' · เปิดใช้ได้ที่ onevela.net'); return false; }
+    if (this.isNativeApp) { this.showToast(this.EPUB_PREMIUM_MSG); return false; }   // ห้ามชี้ไปซื้อบนเว็บ (App Store 3.1.1)
     this.showToast(this.EPUB_PREMIUM_MSG);
     this.go('premium');
     return false;
@@ -14089,7 +14235,7 @@ class Component extends DCLogic {
     const list = [...urls].filter(u => !tmap[u]);
     if (!list.length) return { done: 0, failed: 0, total: 0 };
     const saveMap = () => { try { localStorage.setItem('wtn-thumb-map', JSON.stringify(tmap)); } catch (e) {} };
-    let done = 0, failed = 0;
+    let done = 0, failed = 0, quota = '';
     for (let i = 0; i < list.length; i++) {
       // รูปที่โหลด/ย่อ/อัปไม่ผ่าน (ถูกลบไปแล้ว ไฟล์เสีย ฯลฯ) ต้องทำเครื่องหมายไว้ด้วย
       // ไม่งั้นกล่อง "ดูแลรูปภาพ" จะเด้งกลับมาให้กดซ้ำไม่รู้จบ
@@ -14103,13 +14249,16 @@ class Component extends DCLogic {
         const t = tb ? await this._imgCap(be.uploadThumbFor(list[i], tb), 20000) : null;
         tmap[list[i]] = t ? 1 : 'x';
         if (t) done++; else failed++;
-      } catch (e) { tmap[list[i]] = 'x'; failed++; }
+      } catch (e) {
+        if (e && e.quota) { quota = e.message; break; }   // ถึงเพดานวันนี้ — ไม่ตีตรา 'x' (รูปไม่ได้เสีย) ไว้ทำต่อพรุ่งนี้
+        tmap[list[i]] = 'x'; failed++;
+      }
       saveMap();                                     // บันทึกทีละรูป — หลุดกลางทางก็ไม่เสียของเดิม
       this.setState({ rehostPct: Math.round((i + 1) / list.length * 100) });
     }
     saveMap();
     this._thumbN = undefined;
-    return { done, failed, total: list.length };
+    return { done, failed, total: list.length, quota };
   }
   // แยกข้อความเป็นชิ้นๆ เพื่อให้ URL กดออกไปได้จริง (template hole เรนเดอร์ได้แค่ text)
   _linkify(s) {
@@ -14333,6 +14482,7 @@ class Component extends DCLogic {
         // ⚠ ห้ามบอก "ครบแล้ว" ลอยๆ — ของเดิมขึ้นข้อความนี้ทุกครั้งแม้ไม่ได้ทำอะไรเลยสักรูป
         //   เจ้าของเลยเห็นว่าสำเร็จ แต่กล่องเด้งกลับมา งงว่าตกลงมันทำหรือไม่ทำ
         this.showToast(!r ? 'ยังทำรูปย่อไม่ได้ — ต้องล็อกอินและเป็นสมาชิกพรีเมียมก่อน'
+          : r.quota ? ('ทำรูปย่อแล้ว ' + r.done + ' รูป · ' + r.quota)
           : (r.failed ? ('ทำรูปย่อแล้ว ' + r.done + ' รูป · ไม่สำเร็จ ' + r.failed + ' — กดซ้ำได้ ระบบจะข้ามที่ทำไปแล้ว')
                       : ('✓ ทำรูปย่อครบ ' + r.done + ' รูป')));
         return;
@@ -16296,7 +16446,7 @@ class Component extends DCLogic {
       saveAcctName: () => {
         const name = (this.state.acctNameDraft || '').trim();
         if (!name) return;
-        try { localStorage.setItem('wtn-profile', JSON.stringify({ ...this.profile, name })); } catch (e) {}
+        try { localStorage.setItem('wtn-profile', JSON.stringify({ ...this.profile, name, _m: Date.now() })); } catch (e) {}   // _m = เวลาแก้ ให้ตัวซิงก์เลือกฉบับล่าสุด
         this.setState({ acctEditOpen: false });
       },
       profName: this.defName,
@@ -16308,7 +16458,8 @@ class Component extends DCLogic {
       profNameDraft: this.state.profNameDraft ?? '', profBioDraft: this.state.profBioDraft ?? '',
       profLinkDraft: this.state.profLinkDraft ?? '',
       profHasLink: !!this.profile.link,
-      profLink: this.profile.link || '',
+      profLink: this.socialLink(this.profile.link).label,
+      profLinkIcon: this.socialLink(this.profile.link).icon,
       profLinkHref: /^https?:\/\//.test(this.profile.link || '') ? this.profile.link : 'https://' + (this.profile.link || ''),
       setProfName: e => this.setState({ profNameDraft: e.target.value }),
       setProfBio: e => this.setState({ profBioDraft: e.target.value }),
@@ -16323,7 +16474,7 @@ class Component extends DCLogic {
           const name = (this.state.profNameDraft || '').trim() || this.defName;
           const bio = (this.state.profBioDraft || '').trim();
           const link = (this.state.profLinkDraft || '').trim();
-          try { localStorage.setItem('wtn-profile', JSON.stringify({ name, bio, link })); } catch (e) {}
+          try { localStorage.setItem('wtn-profile', JSON.stringify({ name, bio, link, _m: Date.now() })); } catch (e) {}   // _m = เวลาแก้ ให้ตัวซิงก์เลือกฉบับล่าสุด
           this.setState({ profEditing: false });
         }
       },
@@ -16340,20 +16491,18 @@ class Component extends DCLogic {
       savePass: () => this.savePass(),
       delConfirm: !!this.state.delConfirm, notDelConfirm: !this.state.delConfirm,
       askDelete: () => this.setState({ delConfirm: true, delText: '' }),
-      cancelDelete: () => this.setState({ delConfirm: false, delText: '' }),
+      cancelDelete: () => { if (!this.state.delBusy) this.setState({ delConfirm: false, delText: '', delErr: '' }); },
       delText: this.state.delText || '',
       setDelText: e => this.setState({ delText: e.target.value }),
-      delLocked: (this.state.delText || '').trim().toUpperCase() !== 'DELETE',
+      delLocked: !!this.state.delBusy || (this.state.delText || '').trim().toUpperCase() !== 'DELETE',
       delBtnStyle: (() => {
-        const okd = (this.state.delText || '').trim().toUpperCase() === 'DELETE';
+        const okd = !this.state.delBusy && (this.state.delText || '').trim().toUpperCase() === 'DELETE';
         return 'flex:1;min-height:46px;border:none;border-radius:12px;font:600 15.5px \'Anuphan\';'
           + (okd ? 'background:#b3402a;color:#fff;cursor:pointer' : 'background:rgba(179,64,42,.22);color:rgba(255,255,255,.85);cursor:not-allowed');
       })(),
-      confirmDelete: () => {
-        if ((this.state.delText || '').trim().toUpperCase() !== 'DELETE') return;
-        try { ['wtn-auth', 'wtn-links', 'wtn-pass'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
-        this.setState({ delConfirm: false, delText: '', screen: 'onboard', history: [], auth: 'choice' });
-      },
+      confirmDelete: () => this.deleteAccountNow(),
+      delBusy: !!this.state.delBusy, delErr: this.state.delErr || '',
+      delCta: this.state.delBusy ? 'กำลังลบ…' : 'ยืนยันลบบัญชี',
       authLoginMode: this.state.auth === 'login',
       authMsg: this.state.authMsg || '',
       forgotCta: this.state.authBusy ? 'กำลังส่งลิงก์…' : 'ลืมรหัสผ่าน?',
@@ -17979,7 +18128,7 @@ class Component extends DCLogic {
           previewChapterFn: () => { if (this._chEl && oc) chPatch(oc.id, { html: this.chHtml(), photos: (this.state.chPhotos || []).slice(0, 4), clip: (this.state.chClip || '').trim(), cover: this.state.chCover || '' }); this.openChapterRead(this.state.openChapterId, true); },
           crStoryTitle: os.title, crChapterTitle: (oc || {}).title || '', crAuthor: this.profile.name || os.author || 'Nim',
           crPreview: !!this.state.chReadPreview, crLive: !this.state.chReadPreview,
-          chReaderRef: el => { const key = this.state.openChapterId + ':' + (((oc || {}).html) ? 'y' : 'n'); if (el && el._loadedId !== key) { el.innerHTML = (oc || {}).html || (this.isRemoteOpen ? '<p style=\"color:#a1927c\">กำลังโหลด...</p>' : '<p style=\"color:#a1927c\">ยังไม่มีเนื้อหาในตอนนี้</p>'); el._loadedId = key; this.enrichRead(el); if (this.isRemoteOpen && (oc || {}).html) this.armViewTimer(this.state.openStoryId, this.state.openChapterId, (oc || {}).html || ''); } },
+          chReaderRef: el => { const key = this.state.openChapterId + ':' + (((oc || {}).html) ? 'y' : 'n'); if (el && el._loadedId !== key) { el.innerHTML = ((oc || {}).html ? this.sanitizeHtml(oc.html) : '') || (this.isRemoteOpen ? '<p style=\"color:#a1927c\">กำลังโหลด...</p>' : '<p style=\"color:#a1927c\">ยังไม่มีเนื้อหาในตอนนี้</p>'); el._loadedId = key; this.enrichRead(el); if (this.isRemoteOpen && (oc || {}).html) this.armViewTimer(this.state.openStoryId, this.state.openChapterId, (oc || {}).html || ''); } },
           crEditFromRead: () => this.openChapterEdit(this.state.openChapterId),
           crShare: () => this.shareChapter(),
           shareLinkOpen: !!this.state.shareLinkOpen,

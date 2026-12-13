@@ -135,6 +135,179 @@ async function loadChapter(env, st, ch) {
   } catch (_e) { return null; }
 }
 
+// ══ หน้าอ่านเบาๆ ของลิงก์แชร์ตอน (ข้อ 14 · 12 ธ.ค. 2569) ══
+// เดิม /s/ พาคนเข้าแอป 1.6 MB ทันที และ Google ไม่เห็นเนื้อเรื่องเลย
+// ตอนนี้ Worker วาดหน้าอ่านเองพร้อมปุ่ม "เปิดใน Vela" · ต้องรัน supabase/share-chapter-page.sql ก่อน
+// ถ้ายังไม่ได้รัน / ตอนยาวเกิน / เนื้อว่าง → ถอยไปใช้หน้าเดิมที่พาเข้าแอป (ไม่พัง)
+
+// ดึงเนื้อตอน — ฟังก์ชันฝั่ง database ตัดรูป data: ทิ้งและไม่ส่งตอนที่ยาวเกิน 120,000 ตัวอักษร
+async function loadChapterPage(env, st, ch) {
+  const base = env.SUPABASE_URL.replace(/\/+$/, '');
+  const H = { apikey: env.SUPABASE_ANON, Authorization: `Bearer ${env.SUPABASE_ANON}` };
+  try {
+    const r = await fetch(`${base}/rest/v1/rpc/share_chapter_page`, {
+      method: 'POST',
+      headers: { ...H, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_story: st, p_chapter: ch }),
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d && typeof d === 'object' && !Array.isArray(d) ? d : null;
+  } catch (_e) { return null; }
+}
+
+// ⚠ กรองแบบเดียวกับ sanitizeHtml ในแอป (ข้อ 3) — แท็ก/แอตทริบิวต์ที่ไม่อยู่ในรายการถูกตัดทิ้ง
+//   ใช้ HTMLRewriter (ตัวแยก HTML ของ Cloudflare เอง เร็ว ไม่กิน CPU) ห้ามเปลี่ยนไปใช้ regex
+const DROP = new Set(['script', 'style', 'meta', 'link', 'title', 'head', 'noscript', 'iframe', 'frame', 'frameset',
+  'object', 'embed', 'svg', 'math', 'form', 'input', 'button', 'textarea', 'select', 'template', 'base',
+  'video', 'audio', 'source', 'canvas', 'applet', 'param', 'xmp', 'plaintext', 'noembed', 'noframes']);
+const KEEP = new Set(['p', 'br', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'a', 'img', 'ul', 'ol', 'li',
+  'blockquote', 'h3', 'h4', 'hr', 'figure', 'figcaption']);
+const RENAME = { h1: 'h3', h2: 'h3', h5: 'h4', h6: 'h4', div: 'p', section: 'p', article: 'p', pre: 'p' };
+const YT_ID = /^[A-Za-z0-9_-]{6,20}$/;
+
+const safeUrl = (v, img) => {
+  const t = String(v || '').trim();
+  if (!/^https?:\/\//i.test(t)) return '';
+  if (/[\u0000-\u001f\s"'<>`]/.test(t)) return '';
+  return img ? cdn(t) : t;
+};
+const ytCard = (id) =>
+  `<a class="yt" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">` +
+  `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="คลิป YouTube" loading="lazy"><span>▶</span></a>`;
+
+async function cleanHtml(html) {
+  const rw = new HTMLRewriter()
+    .onDocument({
+      comments(c) { c.remove(); },
+      doctype() {},
+      // ข้อความดิบที่มี < > (เช่น "<" ติดกับแท็กที่ถูกตัด) ต้องหนีอีกรอบ ไม่งั้นต่อกันแล้วกลายเป็นแท็กใหม่ได้
+      text(t) { if (/[<>]/.test(t.text)) t.replace(t.text.replace(/</g, '&lt;').replace(/>/g, '&gt;'), { html: true }); },
+    })
+    .on('*', {
+      element(el) {
+        const tag = el.tagName.toLowerCase();
+        if (DROP.has(tag)) { el.remove(); return; }
+        const cls = ' ' + (el.getAttribute('class') || '') + ' ';
+        if (cls.includes(' wtn-embed ')) {
+          const id = String(el.getAttribute('data-yt') || '');
+          if (YT_ID.test(id)) el.replace(ytCard(id), { html: true }); else el.remove();
+          return;
+        }
+        const t = RENAME[tag] || tag;
+        if (!KEEP.has(t)) { el.removeAndKeepContent(); return; }
+        if (t !== tag) el.tagName = t;
+        const href = t === 'a' ? safeUrl(el.getAttribute('href'), false) : '';
+        const src = t === 'img' ? safeUrl(el.getAttribute('src'), true) : '';
+        const alt = t === 'img' ? String(el.getAttribute('alt') || '') : '';
+        for (const [n] of [...el.attributes]) el.removeAttribute(n);
+        if (t === 'img') {
+          if (!src) { el.remove(); return; }
+          el.setAttribute('src', src);
+          if (alt) el.setAttribute('alt', alt);
+          el.setAttribute('loading', 'lazy');
+          el.setAttribute('decoding', 'async');
+        }
+        if (t === 'a' && href) {
+          el.setAttribute('href', href);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer nofollow');
+        }
+      },
+    });
+  return rw.transform(new Response(html)).text();
+}
+
+const jsonLd = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+
+function readPage(o) {
+  const dims = o.sized
+    ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">'
+    : '';
+  const ld = jsonLd({
+    '@context': 'https://schema.org', '@type': 'Article',
+    headline: o.title, description: o.desc, image: o.image, url: o.url, inLanguage: 'th',
+    author: { '@type': 'Person', name: o.author },
+    ...(o.updated ? { dateModified: o.updated } : {}),
+    publisher: { '@type': 'Organization', name: 'Vela', url: 'https://onevela.net' },
+  });
+  return `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${E(o.title)} · Vela</title>
+<link rel="canonical" href="${E(o.url)}">
+<meta name="description" content="${E(o.desc)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Vela">
+<meta property="og:locale" content="th_TH">
+<meta property="og:url" content="${E(o.url)}">
+<meta property="og:title" content="${E(o.title)}">
+<meta property="og:description" content="${E(o.desc)}">
+<meta property="og:image" content="${E(o.image)}">
+<meta property="og:image:secure_url" content="${E(o.image)}">
+${dims}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${E(o.title)}">
+<meta name="twitter:description" content="${E(o.desc)}">
+<meta name="twitter:image" content="${E(o.image)}">
+<meta name="theme-color" content="#f6efe2">
+<link rel="icon" href="${E(o.app)}/logo.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chonburi&display=swap" rel="stylesheet">
+<script type="application/ld+json">${ld}</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe2;color:#2b241f;font:400 18px/1.85 'Anuphan',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(246,239,226,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid #e6dbc7}
+.bar img{width:28px;height:28px;border-radius:8px}
+.bar b{font:400 17px 'Chonburi',serif;flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;background:#c05f39;color:#fff;font:600 15px 'Anuphan',sans-serif;text-decoration:none}
+main{max-width:680px;margin:0 auto;padding:0 20px 40px}
+.cover{display:block;width:calc(100% + 40px);margin:0 -20px;aspect-ratio:16/9;object-fit:cover;background:#e6dbc7}
+.kick{margin:22px 0 4px;font:500 14px 'Anuphan';color:#8a7d6f}
+h1{font:400 28px/1.4 'Chonburi',serif;margin:0 0 6px}
+.by{font:500 14px 'Anuphan';color:#8a7d6f;margin-bottom:22px}
+.body p{margin:0 0 1.1em}
+.body h3{font:400 22px/1.45 'Chonburi',serif;margin:1.6em 0 .5em}
+.body h4{font:700 19px/1.5 'Anuphan';margin:1.4em 0 .4em}
+.body img{display:block;max-width:100%;height:auto;margin:1.2em auto;border-radius:12px}
+.body figure{margin:1.4em 0}
+.body figure img{margin:0 auto}
+.body figcaption{font-size:14px;color:#8a7d6f;text-align:center;margin-top:6px}
+.body blockquote{margin:1.2em 0;padding:4px 0 4px 16px;border-left:3px solid #c05f39;color:#5a4d40}
+.body a{color:#a54d2c}
+.body hr{border:0;border-top:1px solid #e0d3bd;margin:2em 0}
+.yt{position:relative;display:block;margin:1.2em 0;border-radius:12px;overflow:hidden;background:#000}
+.yt img{width:100%;aspect-ratio:16/9;object-fit:cover;margin:0;border-radius:0;opacity:.85}
+.yt span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.end{margin-top:36px;padding:22px;border-radius:18px;background:#fffaf1;border:1px solid #e6dbc7;text-align:center}
+.end p{margin:0 0 14px;font:500 16px/1.6 'Anuphan';color:#5a4d40}
+.foot{text-align:center;font:500 13px 'Anuphan';color:#a1927c;padding:8px 0 30px}
+.foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="bar"><img src="${E(o.app)}/logo.png" alt=""><b>Vela</b><a class="btn" href="${E(o.target)}">เปิดใน Vela</a></div>
+<main>
+${o.cover ? `<img class="cover" src="${E(o.cover)}" alt="">` : ''}
+${o.kick ? `<div class="kick">${E(o.kick)}</div>` : '<div style="height:22px"></div>'}
+<h1>${E(o.title)}</h1>
+<div class="by">โดย ${E(o.author)}</div>
+<article class="body">
+${o.html}
+</article>
+<div class="end">
+<p>อ่านตอนอื่นของเรื่องนี้ กดถูกใจ หรือเริ่มวางแผนทริปของคุณเอง</p>
+<a class="btn" href="${E(o.target)}">เปิดใน Vela</a>
+</div>
+</main>
+<div class="foot">เขียนด้วย <a href="https://onevela.net">Vela</a> · ทริปหน้าไปไหน</div>
+</body>
+</html>`;
+}
+
 // ดึงข้อมูลเล่มที่แชร์ (โฟโต้บุ๊ก/หนังสือ) — เฉพาะปก+ชื่อ+จำนวน ห้ามลากก้อน plan
 async function loadBook(env, id) {
   const base = env.SUPABASE_URL.replace(/\/+$/, '');
@@ -198,6 +371,38 @@ export default {
       ? `${app}/?st=${encodeURIComponent(st)}&ch=${encodeURIComponent(ch)}&v=${cbs}`
       : app + '/';
     const selfUrl = `${u.origin}/s/${encodeURIComponent(st)}/${encodeURIComponent(ch)}`;
+
+    // หน้าอ่านเบาๆ — ใช้ได้เมื่อมีฟังก์ชัน share_chapter_page และเนื้อไม่ยาวเกิน
+    if (st && ch && env.SUPABASE_URL && env.SUPABASE_ANON) {
+      const p = await loadChapterPage(env, st, ch);
+      if (p && typeof p.html === 'string' && p.html.trim()) {
+        let html = '';
+        try { html = await cleanHtml(p.html); } catch (_e) { html = ''; }
+        if (html.replace(/<[^>]*>/g, '').trim() || /<img /.test(html)) {
+          const img = https(p.cover) || https(p.photo);
+          const title = clip(p.title, 120) || 'เรื่องเล่าจากทริป';
+          const body = readPage({
+            title,
+            kick: clip(p.story_title, 80) !== title ? clip(p.story_title, 80) : '',
+            desc: clip(html.slice(0, 6000), 180) || 'บันทึกไว้ระหว่างทาง',
+            image: img || fallbackImg, sized: !img, cover: img,
+            author: clip(p.author_name, 60) || 'นักเดินทาง',
+            updated: p.updated_at || '',
+            url: selfUrl, target, app, html,
+          });
+          return new Response(new TextEncoder().encode(body), {
+            status: 200,
+            headers: {
+              'content-type': 'text/html; charset=utf-8',
+              'cache-control': 'public, max-age=300, s-maxage=600',
+              'x-content-type-options': 'nosniff',
+              // เนื้อผ่านตัวกรองแล้ว แต่กันอีกชั้น: ห้ามสคริปต์ทุกชนิด (หน้านี้ไม่มีสคริปต์จริงอยู่แล้ว)
+              'content-security-policy': "default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
+            },
+          });
+        }
+      }
+    }
 
     let d = null;
     if (st && ch && env.SUPABASE_URL && env.SUPABASE_ANON) d = await loadChapter(env, st, ch);
