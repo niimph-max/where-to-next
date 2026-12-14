@@ -797,6 +797,15 @@
             <sc-if value="{{ inEdHasSrc }}" hint-placeholder-val="{{ false }}"><div style="margin-top:7px;font:600 12.5px 'Anuphan';color:#a4482a">{{ inEdSrc }}</div></sc-if>
             <div style="margin-top:6px;font:500 12.5px/1.5 'Anuphan';color:#a99e8e">วางลิงก์อย่างเดียวก็เก็บได้ — ที่เหลือมาเติมทีหลัง</div>
           </div>
+          <div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.18);border-radius:14px;padding:13px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
+              <div style="font:600 14px 'Anuphan';color:#8a7d6f">ข้อความจากโพสต์</div>
+              <span style="font:700 11.5px 'Anuphan';color:#fff;background:#c05f39;border-radius:7px;padding:2px 8px">พรีเมียม</span>
+            </div>
+            <textarea value="{{ inEdCap }}" onInput="{{ setInCap }}" rows="4" placeholder="คัดลอกแคปชันของโพสต์มาวางตรงนี้ แล้วให้ AI กรอกชื่อ ประเทศ เมือง ประเภท และโน้ตให้" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px/1.55 'Anuphan';color:#2b241f;outline:none;resize:vertical"></textarea>
+            <button onClick="{{ inAiFill }}" style="{{ inAiStyle }}">{{ inAiLabel }}</button>
+            <div style="margin-top:7px;font:500 12.5px/1.5 'Anuphan';color:#a99e8e">AI เติมเฉพาะช่องที่ยังว่าง ช่องที่คุณพิมพ์ไว้แล้วไม่ถูกแตะ · ตรวจก่อนกดเก็บ</div>
+          </div>
           <div>
             <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ชื่อร้าน / สถานที่</div>
             <input value="{{ inEdTitle }}" onInput="{{ setInTitle }}" placeholder="เช่น ร้านทาโกะยากิริมคลอง" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none">
@@ -1682,6 +1691,32 @@
               </div>
             </sc-if>
           </div>
+
+          <sc-if value="{{ tdInShow }}" hint-placeholder-val="{{ false }}">
+            <div style="margin-top:22px">
+              <div style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f;margin-bottom:3px">{{ tdInTitle }}</div>
+              <div style="font:500 14px 'Anuphan';color:#8a7d6f;margin-bottom:12px">{{ tdInSub }}</div>
+              <sc-for list="{{ tdInItems }}" as="r" hint-placeholder-count="0">
+                <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.09);border-radius:16px;padding:13px;margin-bottom:10px">
+                  <div onClick="{{ r.open }}" style="display:flex;gap:12px;cursor:pointer">
+                    <sc-if value="{{ r.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ r.photo }}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:11px;flex:none;display:block"></sc-if>
+                    <sc-if value="{{ r.noPhoto }}" hint-placeholder-val="{{ true }}"><div style="width:56px;height:56px;border-radius:11px;flex:none;background:#fbe0cb;color:#c05f39;display:flex;align-items:center;justify-content:center;font:400 22px 'Chonburi',serif">{{ r.initial }}</div></sc-if>
+                    <div style="flex:1;min-width:0">
+                      <div style="font:600 15.5px 'Anuphan';color:#2b241f">{{ r.title }}</div>
+                      <div style="font:500 13.5px 'Anuphan';color:#8a7d6f;margin-top:2px">{{ r.meta }}</div>
+                      <sc-if value="{{ r.placed }}" hint-placeholder-val="{{ false }}"><div style="font:600 13px 'Anuphan';color:#4f7a4a;margin-top:3px">{{ tdInPlacedLabel }}</div></sc-if>
+                    </div>
+                  </div>
+                  <sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font:500 13.5px/1.5 'Anuphan';color:#5c5347;margin-top:9px">{{ r.note }}</div></sc-if>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <sc-if value="{{ r.notPlaced }}" hint-placeholder-val="{{ true }}"><button onClick="{{ r.place }}" style="flex:none;min-height:38px;padding:0 13px;border-radius:11px;border:none;background:#c05f39;color:#fff;font:600 13.5px 'Anuphan';cursor:pointer">{{ tdInPlaceLabel }}</button></sc-if>
+                    <sc-if value="{{ r.hasMap }}" hint-placeholder-val="{{ false }}"><a href="{{ r.map }}" target="_blank" rel="noopener" style="{{ r.btnStyle }}">Google Maps</a></sc-if>
+                    <sc-if value="{{ r.hasUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ r.url }}" target="_blank" rel="noopener" style="{{ r.btnStyle }}">{{ r.srcLabel }}</a></sc-if>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
 
           <div style="margin-top:22px">
             <div style="font-family:'Chonburi',serif;font-size:20px;color:#2b241f;margin-bottom:3px">โมเมนต์</div>
@@ -9478,7 +9513,7 @@ class Component extends DCLogic {
   _tripOpen(t) { return !!t && (!t.end || t.end >= this._ymd(Date.now())); }
   openInspoEdit(id, preset) {
     const it = id ? this.inspo.find(x => x.id === id) : null;
-    const blank = { id: null, url: '', title: '', mapUrl: '', note: '', kind: '', country: '', city: '', photos: [], tripId: '' };
+    const blank = { id: null, url: '', title: '', mapUrl: '', note: '', kind: '', country: '', city: '', photos: [], tripId: '', caption: '' };
     this.setState({ inEd: it ? { ...blank, ...it, photos: [...(it.photos || [])] } : { ...blank, ...(preset || {}) } });
     this.go('inspoEdit');
   }
@@ -9486,10 +9521,54 @@ class Component extends DCLogic {
   setInUrl(v) {
     const p = { url: v }, ed = this.state.inEd || {}, u = this._normUrl(v);
     if (!String(ed.title || '').trim()) { const nm = this._mapName(u); if (nm) p.title = nm; }
+    // แชร์จากแอปโซเชียลมักได้ "แคปชัน + ลิงก์" มาทั้งก้อน → ช่องลิงก์เก็บแค่ลิงก์ ข้อความที่เหลือย้ายไปช่องข้อความจากโพสต์
+    if (u && u !== String(v).trim() && /https?:\/\//i.test(v)) { p.url = u; this._inCapFrom(v, p); }
     this.setInEd(p);
   }
+  _inCapFrom(t, into) {
+    const rest = String(t || '').replace(/https?:\/\/[^\s<>"']+/gi, ' ').replace(/[ \t]+/g, ' ').trim();
+    if (rest.length < 8 || String((this.state.inEd || {}).caption || '').trim()) return;
+    if (into) into.caption = rest; else this.setInEd({ caption: rest });
+  }
+  // ขั้น 2: AI อ่านแคปชันแล้วกรอกให้ (พรีเมียม) — แอปเปิดลิงก์ FB/IG/TikTok อ่านเองไม่ได้ จึงต้องให้คนวางข้อความมา
+  //   เติมเฉพาะช่องที่ยังว่าง · ส่งชื่อประเทศ/เมืองที่มีอยู่แล้วไปด้วย ให้สะกดตรงกัน (กองจัดตามชื่อ ถ้าสะกดต่างจะแตกเป็นสองกอง)
+  async inspoAiFill() {
+    if (this.state.inAiBusy) return;
+    const ed = this.state.inEd || {};
+    const cap = String(ed.caption || '').trim();
+    const url = this._normUrl(ed.url);
+    if (!cap && !String(ed.title || '').trim() && !this._mapName(url)) { this.showToast('วางข้อความจากโพสต์ก่อนนะ'); return; }
+    if (!this.aiGate()) return;
+    const uniq = a => [...new Set(a.map(x => String(x || '').trim()).filter(Boolean))].slice(0, 40);
+    const all = this.inspo, trips = this.userTrips || [];
+    const countries = uniq(trips.map(t => t.country).concat(all.map(x => x.country)));
+    const cities = uniq(trips.map(t => t.city).concat(all.map(x => x.city)));
+    const prompt = 'คุณช่วยจดร้านอาหาร/สถานที่ที่ผู้ใช้เห็นในโซเชียล เพื่อเก็บไว้ไปเที่ยว\n' +
+      'อ่านข้อมูลด้านล่าง แล้วตอบเป็น JSON อย่างเดียว ไม่มีข้อความอื่น:\n' +
+      '{"title":"ชื่อร้านหรือสถานที่","country":"ประเทศ (ภาษาไทย)","city":"เมือง (ภาษาไทย)","kind":"กิน|ที่เที่ยว|ที่พัก|ช้อป หรือ \"\"","note":"สิ่งที่ควรรู้ตอนไปจริง"}\n' +
+      'กติกา:\n- ใช้เฉพาะสิ่งที่มีในข้อมูล ห้ามเดา ห้ามแต่ง · ไม่รู้ให้เป็น ""\n' +
+      '- ถ้าโพสต์พูดถึงหลายที่ เลือกที่หลักที่เดียว แล้วบอกที่อื่นๆ ไว้ใน note\n' +
+      '- note สั้นๆ เป็นข้อๆ ขึ้นบรรทัดใหม่ด้วย \\n ขึ้นต้นด้วย "- " ไม่เกิน 5 ข้อ เช่น เมนูเด่น ราคา เวลาเปิด ต้องจองไหม ที่อยู่/ย่าน\n' +
+      (countries.length ? '- ถ้าประเทศตรงกับชื่อเหล่านี้ ให้สะกดแบบนี้: ' + countries.join(', ') + '\n' : '') +
+      (cities.length ? '- ถ้าเมืองตรงกับชื่อเหล่านี้ ให้สะกดแบบนี้: ' + cities.join(', ') + '\n' : '') +
+      '\nข้อมูล:\n' + (url ? 'ลิงก์: ' + url + '\n' : '') + (ed.title ? 'ชื่อที่ผู้ใช้พิมพ์: ' + ed.title + '\n' : '') +
+      (this._mapName(url) ? 'ชื่อจาก Google Maps: ' + this._mapName(url) + '\n' : '') + (cap ? 'ข้อความจากโพสต์:\n' + cap.slice(0, 6000) : '');
+    this.setState({ inAiBusy: true });
+    try {
+      const j = this._impJSON(await this.askLLM(prompt)) || {};
+      const cur = this.state.inEd || {}, p = {}, empty = k => !String(cur[k] || '').trim();
+      const str = v => String(v == null ? '' : v).replace(/\s+$/g, '').trim();
+      ['title', 'country', 'city'].forEach(k => { const v = str(j[k]); if (v && empty(k)) p[k] = v.slice(0, 120); });
+      if (!cur.kind && this.INSPO_KINDS.includes(str(j.kind))) p.kind = str(j.kind);
+      const note = str(j.note).replace(/\\n/g, '\n');
+      if (note && empty('note')) p.note = note.slice(0, 1200);
+      if (!Object.keys(p).length) { this.showToast(Object.keys(j).length ? 'AI ไม่ได้เติมอะไร — ช่องที่อ่านได้มีค่าอยู่แล้ว' : 'AI อ่านข้อความนี้ไม่ออก ลองวางแคปชันให้ครบขึ้น'); }
+      else { this.setInEd(p); this.showToast('✓ AI กรอก ' + Object.keys(p).length + ' ช่องให้แล้ว — ตรวจก่อนกดเก็บ'); }
+    } catch (e) { this.showToast((e && e.message) || 'AI ใช้ไม่ได้ชั่วคราว'); }
+    this.setState({ inAiBusy: false });
+  }
   async pasteInspoUrl() {
-    try { const t = await navigator.clipboard.readText(); if (t) { this.setInUrl(this._normUrl(t) || t); return; } } catch (e) {}
+    try { const t = await navigator.clipboard.readText(); if (t) { this.setInUrl(this._normUrl(t) || t); this._inCapFrom(t); return; } } catch (e) {}
     this.showToast('วางไม่ได้ — แตะช่องลิงก์ค้างไว้แล้วกด "วาง" แทน');
   }
   addInspoPhotos(ev) {
@@ -9527,7 +9606,7 @@ class Component extends DCLogic {
     const now = Date.now();
     const rec = { id: ed.id || ('in' + now + Math.floor(Math.random() * 1000)), url, mapUrl, title,
       note: String(ed.note || '').trim(), kind: ed.kind || '', country: String(ed.country || '').trim(), city: String(ed.city || '').trim(),
-      photos, tripId: ed.tripId || '', src: this.inspoSrc(url), createdAt: ed.createdAt || now, _m: now };
+      photos, tripId: ed.tripId || '', src: this.inspoSrc(url), caption: String(ed.caption || '').trim().slice(0, 4000), createdAt: ed.createdAt || now, _m: now };
     const list = this.inspo.slice(), i = list.findIndex(x => x.id === rec.id);
     if (i >= 0) list[i] = { ...list[i], ...rec }; else list.push(rec);
     if (!this._saveInspo(list)) return;
@@ -9542,17 +9621,74 @@ class Component extends DCLogic {
     if (this.state.screen === 'inspoEdit') this.back(); else this.forceUpdate();
   }
   // ใส่ลงแผน = กิจกรรมธรรมดาหนึ่งรายการ + ธง inspo ไว้รู้ว่ามาจากไหน (ตัวรวมข้อมูลเทียบด้วย kind|title|time|period จึงไม่กระทบ)
-  inspoToDay(id, i) {
+  inspoToDay(id, i, tid) {
     const it = this.inspo.find(x => x.id === id); if (!it) return;
-    const days = this.days.map(d => ({ ...d, stops: [...(d.stops || [])] }));
+    tid = tid || this.state.trip;
+    const days = (tid === this.state.trip ? this.days : this.baseDaysFor(tid)).map(d => ({ ...d, stops: [...(d.stops || [])] }));
     if (!days[i]) return;
     if (days[i].stops.some(s => s && s.inspo === id)) { this.showToast('อยู่ในวันนี้แล้ว'); return; }
     const kind = it.kind === 'ช้อป' ? 'อื่นๆ' : (it.kind || 'ที่เที่ยว');
     const note = [it.note, it.mapUrl ? 'Google Maps: ' + it.mapUrl : '', it.url && it.url !== it.mapUrl ? 'ที่มา: ' + it.url : ''].filter(Boolean).join('\n');
     days[i].stops.push({ ...this.mkWhen('', ''), kind, title: it.title || ('ที่จาก ' + (it.src || 'ลิงก์')), note, inspo: id });
-    this.saveItinerary(this.state.trip, days);
+    this.saveItinerary(tid, days);
     this.setState({ inPlace: '' });
     this.showToast('✓ ใส่ลงวันที่ ' + (days[i].n || (i + 1)) + ' แล้ว');
+  }
+  // ขั้น 3: วันนั้นอยู่เมืองไหน + แรงบันดาลใจของเมืองนั้น — ใช้ทั้งหน้าวันนี้และการเตือนประจำวัน
+  //   เมือง = ชื่อวันในแผน (day.city) · ยังไม่ตั้งชื่อวัน → เมืองของทริป
+  //   นับเฉพาะชิ้นของทริปนั้น หรือชิ้นในกองกลางที่ประเทศ/เมืองตรงกับทริป · และชื่อเมืองของชิ้นนั้นอยู่ในชื่อวัน
+  //   ไม่นับชิ้นที่ไม่ได้ระบุเมือง (ไม่รู้ว่าอยู่ไหน) และชิ้นที่ใส่ลงวันอื่นไปแล้ว (มีที่ทางในแผนแล้ว)
+  inspoOnDay(at) {
+    const ymd = this._ymd(at == null ? Date.now() : at);
+    const t = (this.userTrips || []).find(x => x && x.start && x.end && x.start <= ymd && ymd <= x.end);
+    if (!t) return null;
+    const i = Math.round((new Date(ymd + 'T00:00:00') - new Date(t.start + 'T00:00:00')) / 86400000);
+    if (!(i >= 0)) return null;
+    const days = this.baseDaysFor(t.id) || [];
+    const raw = String((days[i] || {}).city || '').trim();
+    const dayCity = raw && raw !== 'ยังไม่มีชื่อวัน' ? raw : String(t.city || '').trim();
+    const n = v => String(v || '').trim().toLowerCase(), dc = n(dayCity);
+    const out = { trip: t, i, city: '', items: [] };
+    if (!dc) return out;
+    const placed = {};
+    days.forEach((d, k) => (d.stops || []).forEach(st => { if (st && st.inspo && placed[st.inspo] == null) placed[st.inspo] = k; }));
+    out.items = this.inspo.filter(x => (x.tripId === t.id || (!x.tripId && this._inspoMatchTrip(x, t)))
+      && n(x.city) && dc.includes(n(x.city)) && (placed[x.id] == null || placed[x.id] === i))
+      .map(x => ({ it: x, placedToday: placed[x.id] === i }));
+    out.city = [...new Set(out.items.map(r => String(r.it.city).trim()))].join(' · ');
+    return out;
+  }
+  // กอง "แรงบันดาลใจในเมืองนี้" บนหน้าวันนี้ — วันที่บันทึกแล้วการเตือนไม่เด้ง กองนี้จึงเป็นที่หลักที่จะเห็น
+  _tdInspoVals(at) {
+    const r = this.inspoOnDay(at);
+    if (!r || !r.items.length) return { tdInShow: false };
+    const tid = r.trip.id, i = r.i;
+    const btn = "flex:none;min-height:38px;padding:0 13px;border-radius:11px;border:1px solid rgba(192,95,57,.35);background:#fff;color:#a4482a;font:600 13.5px 'Anuphan';cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-decoration:none";
+    const rows = r.items.slice().sort((a, b) => (a.placedToday ? 0 : 1) - (b.placedToday ? 0 : 1) || (b.it._m || 0) - (a.it._m || 0)).map(({ it, placedToday }) => {
+      const ph = (it.photos || [])[0];
+      return {
+        title: it.title || ('ที่จาก ' + (it.src || 'ลิงก์')),
+        meta: [it.kind, it.city].filter(Boolean).join(' · '),
+        note: String(it.note || '').split('\n').map(x => x.replace(/^\s*-\s*/, '').trim()).filter(Boolean).slice(0, 2).join(' · '),
+        hasNote: !!String(it.note || '').trim(),
+        hasPhoto: !!ph, noPhoto: !ph, photo: ph ? this.pxT(ph) : '', initial: (it.title || it.src || '?').trim().slice(0, 1),
+        placed: placedToday, notPlaced: !placedToday,
+        hasMap: !!it.mapUrl, map: it.mapUrl || '', hasUrl: !!it.url && it.url !== it.mapUrl, url: it.url || '', srcLabel: 'ดูโพสต์ต้นทาง',
+        btnStyle: btn,
+        place: () => this.inspoToDay(it.id, i, tid),
+        open: () => this.openInspoEdit(it.id),
+      };
+    });
+    return { tdInShow: true, tdInTitle: 'แรงบันดาลใจใน' + r.city, tdInSub: 'วันที่ ' + (i + 1) + ' ของ' + (r.trip.name || 'ทริป') + ' · ' + rows.length + ' ที่', tdInItems: rows,
+      tdInPlaceLabel: (this.state.tdOffset || 0) === 0 ? 'ใส่ลงวันนี้' : 'ใส่ลงวันนั้น', tdInPlacedLabel: (this.state.tdOffset || 0) === 0 ? '✓ อยู่ในแผนวันนี้' : '✓ อยู่ในแผนวันนั้น' };
+  }
+  // บรรทัดต่อท้ายการเตือนประจำวัน: "พรุ่งนี้อยู่โอซาก้า · มีแรงบันดาลใจ 3 ที่" (when = คำนำหน้า)
+  _notiInspoLine(at, when) {
+    try {
+      const r = this.inspoOnDay(at);
+      if (!r || !r.items.length) return '';
+      return when + 'อยู่' + r.city + ' · มีแรงบันดาลใจ ' + r.items.length + ' ที่';
+    } catch (e) { return ''; }
   }
   _inspoVals() {
     const S = this.state, sc = S.screen;
@@ -9652,6 +9788,9 @@ class Component extends DCLogic {
       const u = this._normUrl(ed.url), src = this.inspoSrc(u);
       Object.assign(out, {
         inEdUrl: ed.url || '', inEdTitle: ed.title || '', inEdMap: ed.mapUrl || '', inEdNote: ed.note || '',
+        inEdCap: ed.caption || '', setInCap: e => this.setInEd({ caption: e.target.value }),
+        inAiFill: () => this.inspoAiFill(), inAiLabel: S.inAiBusy ? 'AI กำลังอ่าน…' : '✦ ให้ AI กรอกให้',
+        inAiStyle: "margin-top:9px;width:100%;min-height:46px;border:none;border-radius:12px;background:" + (S.inAiBusy ? '#d9b9a6' : '#c05f39') + ";color:#fff;font:600 15px 'Anuphan';cursor:pointer",
         inEdCountry: ed.country || '', inEdCity: ed.city || '',
         inEdHasSrc: !!src, inEdSrc: 'จาก ' + src,
         setInUrl: e => this.setInUrl(e.target.value), setInTitle: e => this.setInEd({ title: e.target.value }),
@@ -11266,7 +11405,13 @@ class Component extends DCLogic {
   //   ⚠ ชื่อที่ต้องมาจากทริปที่ "กำลังเที่ยวในวันนั้น" ไม่ใช่ทริปที่เปิดค้างในแอป (curTripRec)
   //   เดิมใช้ทริปที่เปิดอยู่ กลับจากเซี่ยะเหมินแล้วยังเตือน "วันนี้ที่เซี่ยะเหมิน" ทุกคืน (เจ้าของเจอ 2 พ.ย. 69)
   //   at = วันที่จะเตือน (แอป iOS ตั้งล่วงหน้า 14 วัน แต่ละวันต้องคิดของตัวเอง)
+  // แอป iOS ตั้งล่วงหน้าทีละวัน → พูดว่า "พรุ่งนี้" ได้ถูกเสมอ (Web Push ใช้ _webPushBody แทน)
   notiDailyBody(at) {
+    const base = this._notiBase(at);
+    const line = this._notiInspoLine((at == null ? Date.now() : +new Date(at)) + 86400000, 'พรุ่งนี้');
+    return line ? base + '\n' + line : base;
+  }
+  _notiBase(at) {
     let where = '';
     try {
       const day = this._ymd(at == null ? Date.now() : at);
@@ -11279,9 +11424,14 @@ class Component extends DCLogic {
   // Web Push: เซิร์ฟเวอร์เก็บข้อความไว้ก้อนเดียว ใช้ซ้ำทุกคืนจนกว่าแอปจะซิงก์ใหม่
   //   ใส่ชื่อทริปเฉพาะตอน "วันนี้กับพรุ่งนี้ยังอยู่ในทริปเดียวกัน" — วันสุดท้ายของทริปใช้ข้อความกลาง
   //   ไม่งั้นกลับบ้านแล้วไม่ได้เปิดแอป จะยังได้ "วันนี้ที่เซี่ยะเหมิน" ต่อไปเรื่อยๆ
+  //   บรรทัดแรงบันดาลใจ: เซิร์ฟเวอร์ใช้ข้อความเดิมซ้ำถ้าไม่ได้เปิดแอป → ห้ามพูด "พรุ่งนี้" (คืนถัดไปจะผิด)
+  //   ใส่วันที่แทน "15 ธ.ค. อยู่โอซาก้า · …" — ค้างก็แค่เก่า ไม่เป็นข้อความเท็จ
   _webPushBody() {
-    const a = this.notiDailyBody(), b = this.notiDailyBody(Date.now() + 86400000);
-    return a === b ? a : this.notiDailyBody(0);   // 0 = ปี 1970 ไม่มีทริป = ข้อความกลาง
+    const a = this._notiBase(), b = this._notiBase(Date.now() + 86400000);
+    const base = a === b ? a : this._notiBase(0);   // 0 = ปี 1970 ไม่มีทริป = ข้อความกลาง
+    const tm = Date.now() + 86400000;
+    const line = this._notiInspoLine(tm, this._dtf('th-TH', { day: 'numeric', month: 'short' }).format(new Date(tm)) + ' ');
+    return line ? base + '\n' + line : base;
   }
   // ทริปที่เพิ่งจบและมีของพอจะเรียบเรียง (เฟส 2) — จังหวะเดียวที่ชวนทำเล่มแล้วได้ผล
   notiTripsDue() {
@@ -11329,7 +11479,8 @@ class Component extends DCLogic {
       // ก็ตั้งใหม่ไม่ได้เพราะติดกันชนเวลา → การเตือนของวันนั้นหายไปเงียบๆ โดยผู้ใช้ไม่รู้เลย
       const sig = JSON.stringify([cfg.on, cfg.time, this._ymd(), this.notiLoggedToday(),
         new Date().getTimezoneOffset(), this.notiTripsDue().map(d => d.id + ':' + d.items),
-        (this.userTrips || []).map(t => t && [t.id, t.start, t.end, t.city || t.name])]);   // ข้อความรายวันขึ้นกับช่วงวันของทริป
+        (this.userTrips || []).map(t => t && [t.id, t.start, t.end, t.city || t.name]),   // ข้อความรายวันขึ้นกับช่วงวันของทริป
+        (localStorage.getItem('wtn-inspo') || '').length, (localStorage.getItem('wtn-itinerary') || '').length]);   // + บรรทัดแรงบันดาลใจ (ชื่อวัน/กอง)
       if (sig === this._notiSig) return 'same';
       try {
         const pend = await LN.getPending();
@@ -15910,7 +16061,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.13a',
+      appVersion: '2026.12.14a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17051,6 +17202,7 @@ class Component extends DCLogic {
         return {
           tdNowShow: off === 0 && nb.show, tdNowKicker: nb.k, tdNowTitle: nb.t, tdNowSub: nb.s.split(' · ')[0],
           tdNowGo: () => this.setTab('plan'),
+          ...(sc === 'today' ? this._tdInspoVals(rs) : { tdInShow: false }),
           sToday: sc === 'today',
           tdHeading: heading, tdDateLabel: fmt(rs),
           tdPrev: () => this.tdShiftDay(1), tdNext: () => this.tdShiftDay(-1), tdNextOpacity: off === 0 ? '.35' : '1',

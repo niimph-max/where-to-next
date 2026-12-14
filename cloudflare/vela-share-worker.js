@@ -326,8 +326,47 @@ async function loadBook(env, id) {
   } catch (_e) { return null; }
 }
 
+// ── แคช 10 นาที (ข้อ 15 · 14 ธ.ค. 2569) ─────────────────────────────────────
+// ลิงก์ที่ถูกแชร์ในกลุ่ม LINE/FB โดนเปิดพร้อมกันหลายคน + บอตพรีวิว → เดิมทุกครั้งยิง Supabase และกรองเนื้อใหม่
+// (Worker แพลนฟรีมี CPU แค่ 10 ms ต่อครั้ง) · แคชเฉพาะหน้าที่ "เจอข้อมูลจริง" — หน้าทางถอย (ยังไม่เผยแพร่/ไม่เจอ)
+// ไม่แคช ไม่งั้นเพิ่งกดเผยแพร่แล้วแชร์ทันที เพื่อนจะเห็นหน้าเปล่าค้างไป 10 นาที
+// ⚠ แก้หน้าตา/เนื้อในหน้าเมื่อไหร่ ให้ขยับ SHARE_CACHE_VER ไม่งั้นของเก่าค้างอีกสูงสุด 10 นาที
+// ⚠ แก้/ยกเลิกเผยแพร่ตอน = ลิงก์ยังเห็นฉบับเดิมได้สูงสุด 10 นาที (ยอมรับได้)
+const SHARE_CACHE_VER = '1';
+const CACHE_FLAG = 'x-vela-cacheable';
+
+function cacheKey(u) {
+  // ลิงก์เก่าแบบ ?st=&ch= ใช้คีย์จากค่าพวกนั้น · พารามิเตอร์อื่น (fbclid ฯลฯ) ไม่แยกคีย์
+  const q = u.pathname.startsWith('/s') && !/^\/s\/[^/]+\/[^/]+/.test(u.pathname)
+    ? `?st=${encodeURIComponent(u.searchParams.get('st') || '')}&ch=${encodeURIComponent(u.searchParams.get('ch') || '')}` : '';
+  return new Request(`${u.origin}/__vela_cache/${SHARE_CACHE_VER}${u.pathname}${q}`, { method: 'GET' });
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
+    if (!cache || request.method !== 'GET') return strip(await render(request, env));
+    const key = cacheKey(new URL(request.url));
+    try { const hit = await cache.match(key); if (hit) return hit; } catch (_e) {}
+    const res = await render(request, env);
+    if (res.status === 200 && res.headers.get(CACHE_FLAG) === '1') {
+      const out = strip(res);
+      const put = cache.put(key, out.clone()).catch(() => {});
+      if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+      return out;
+    }
+    return strip(res);
+  },
+};
+
+function strip(res) {
+  if (!res.headers.has(CACHE_FLAG)) return res;
+  const h = new Headers(res.headers); h.delete(CACHE_FLAG);
+  return new Response(res.body, { status: res.status, headers: h });
+}
+
+async function render(request, env) {
+  {
     const u = new URL(request.url);
     const app = (env.APP_URL || 'https://onevela.net/app').replace(/\/+$/, '');
     const fallbackImg = app + '/og-image.png';
@@ -357,7 +396,7 @@ export default {
       });
       return new Response(new TextEncoder().encode(body), {
         status: 200,
-        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, s-maxage=600' },
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300, s-maxage=600', [CACHE_FLAG]: b ? '1' : '0' },
       });
     }
 
@@ -395,6 +434,7 @@ export default {
             headers: {
               'content-type': 'text/html; charset=utf-8',
               'cache-control': 'public, max-age=300, s-maxage=600',
+              [CACHE_FLAG]: '1',
               'x-content-type-options': 'nosniff',
               // เนื้อผ่านตัวกรองแล้ว แต่กันอีกชั้น: ห้ามสคริปต์ทุกชนิด (หน้านี้ไม่มีสคริปต์จริงอยู่แล้ว)
               'content-security-policy': "default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'",
@@ -432,7 +472,8 @@ export default {
       headers: {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'public, max-age=300, s-maxage=600',
+        [CACHE_FLAG]: d ? '1' : '0',
       },
     });
-  },
-};
+  }
+}
