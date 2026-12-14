@@ -12,7 +12,7 @@ if (!existsSync(WWW)) mkdirSync(WWW, { recursive: true });
 // sw.js ไม่ต้องเอาเข้า — แอป native เสิร์ฟไฟล์เองอยู่แล้ว
 const FILES = ['index.html','wtn-backend.js','photo-pick.js','support.js','supabase-config.js',
   'manifest.webmanifest','logo.png','apple-touch-icon.png','og-image.png','image-slot.js',
-  'icon-192.png','icon-maskable.png'];
+  'icon-192.png','icon-maskable.png','i18n-en.js','default-cover.jpg','yt.html'];
 
 for (const f of FILES) {
   const from = join(SRC, f);
