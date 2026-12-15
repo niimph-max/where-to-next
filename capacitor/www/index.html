@@ -1037,13 +1037,13 @@
           </div>
           <div class="wtn-s wtn-chips" ref="{{ dayStripRef }}" style="display:flex;gap:8px;overflow-x:auto;padding:12px 20px 14px">
 <sc-if value="{{ canPrependDay }}" hint-placeholder-val="{{ false }}">
-              <button onClick="{{ prependTripDay }}" title="เพิ่มวันก่อนวันแรก" style="flex:none;width:50px;height:54px;border-radius:14px;border:1.5px dashed rgba(43,36,32,.25);background:transparent;color:#a1927c;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font:600 20px 'Anuphan';line-height:1">+</span><span style="font:500 11px 'Anuphan';margin-top:2px">ก่อน</span></button>
+              <button onClick="{{ prependTripDay }}" title="เพิ่มวันก่อนวันแรก" style="flex:none;width:50px;min-height:54px;border-radius:14px;border:1.5px dashed rgba(43,36,32,.25);background:transparent;color:#a1927c;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font:600 20px 'Anuphan';line-height:1">+</span><span style="font:500 11px 'Anuphan';margin-top:2px">ก่อน</span></button>
             </sc-if>
             <sc-for list="{{ dayPills }}" as="p" hint-placeholder-count="8">
-              <button onClick="{{ p.on }}" style="{{ p.style }}"><span style="font:700 17px 'Anuphan';line-height:1">{{ p.n }}</span><span style="font:500 12px 'Anuphan';opacity:.75;margin-top:2px">{{ p.date }}</span></button>
+              <button onClick="{{ p.on }}" style="{{ p.style }}"><span style="{{ p.wdStyle }}">{{ p.wd }}</span><span style="font:700 17px 'Anuphan';line-height:1">{{ p.n }}</span><span style="font:500 12px 'Anuphan';opacity:.75;margin-top:2px">{{ p.date }}</span></button>
             </sc-for>
             <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
-              <button onClick="{{ addTripDay }}" title="เพิ่มอีกหนึ่งวันต่อท้าย" style="flex:none;width:50px;height:54px;border-radius:14px;border:1.5px dashed rgba(43,36,32,.25);background:transparent;color:#a1927c;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font:600 20px 'Anuphan';line-height:1">+</span><span style="font:500 11px 'Anuphan';margin-top:2px">หลัง</span></button>
+              <button onClick="{{ addTripDay }}" title="เพิ่มอีกหนึ่งวันต่อท้าย" style="flex:none;width:50px;min-height:54px;border-radius:14px;border:1.5px dashed rgba(43,36,32,.25);background:transparent;color:#a1927c;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font:600 20px 'Anuphan';line-height:1">+</span><span style="font:500 11px 'Anuphan';margin-top:2px">หลัง</span></button>
             </sc-if>
           </div>
           <div style="padding:2px 20px 0">
@@ -5722,9 +5722,11 @@ class Component extends DCLogic {
     return days.map((d, i) => {
       const dt = new Date(start.getTime() + i * 86400000);
       const date = dt.getDate() + ' ' + M[dt.getMonth()];
+      const wdn = dt.getDay();   // ชื่อวันในชิปแถบวัน (14 ธ.ค. 69 เจ้าของขอ — วางแผนง่ายขึ้น)
+      const wd = (this.lang === 'en' ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'])[wdn];
       // ⚠ tag ถูกเขียนตายไว้ตอนนำเข้าแผน (importVelaPlan) — เดิมไม่ได้คำนวณใหม่ตรงนี้
       //   ผลคือหัวข้อวันโชว์วันที่เก่าค้าง ("วันที่ 1 · 8 ม.ค.") ขัดกับชิปวันข้างบนที่ถูกต้อง
-      return { ...d, date, tag: (this.lang === 'en' ? 'Day ' : 'วันที่ ') + (d.n || (i + 1)) + ' · ' + date };
+      return { ...d, date, wd, wkend: wdn === 0 || wdn === 6, tag: (this.lang === 'en' ? 'Day ' : 'วันที่ ') + (d.n || (i + 1)) + ' · ' + date };
     });
   }
   // ปุ่ม + ในแถบวัน — เดิมไม่มี onClick เลย กดแล้วไม่เกิดอะไร (แก้ 22 ก.ย. 2569)
@@ -15827,7 +15829,7 @@ class Component extends DCLogic {
     const coverChips = [1,2,3,4].map((n,i) => ({ n, on: () => this.setState({ coverIdx: i }), style: this.state.coverIdx === i ? coverOn : coverOff }));
     const affilMap = { 'เที่ยวบิน': { l:'ค้นตั๋วเครื่องบิน', s:'Trip.com · พาร์ตเนอร์' }, 'ที่พัก': { l:'ค้นที่พัก + ลิงก์จอง', s:this.affPartnerName('ที่พัก') }, 'เดินทาง': { l:'ตั๋วรถไฟ / รถบัส', s:this.affPartnerName('เดินทาง') }, 'กิน': { l:'ร้าน / คอร์สอาหาร', s:this.affPartnerName('กิน') }, 'ที่เที่ยว': { l:'บัตรเข้า / ทัวร์', s:this.affPartnerName('ที่เที่ยว') } };
     const af = affilMap[this.state.addKind];
-    const pillBase = 'flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:54px;border-radius:14px;cursor:pointer;border:1px solid rgba(43,36,32,.1)';
+    const pillBase = 'flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;min-height:54px;padding:6px 0;box-sizing:border-box;border-radius:14px;cursor:pointer;border:1px solid rgba(43,36,32,.1)';
     const tc = (t) => this.state.tab === t ? '#c05f39' : '#b3a897';
     const segOn = 'font:600 14.5px \'Anuphan\';color:#fff;background:#c05f39;border:none;border-radius:9px;padding:7px 15px;cursor:pointer';
     const segOff = 'font:600 14.5px \'Anuphan\';color:#a99e8e;background:none;border:none;padding:7px 15px;cursor:pointer';
@@ -16062,7 +16064,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.14a',
+      appVersion: '2026.12.14b',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17226,7 +17228,7 @@ class Component extends DCLogic {
       deleteTripDay: () => this.deleteTripDay(),
       canDeleteDay: !!(this.state.editing && this.days.length > 1),
       canPrependDay: !!(this.state.editing && this.DAY_PREPEND_ON),
-      dayPills: this.days.map((d,i) => ({ n:d.n, date:d.date, on:()=>this.setState({day:i}), style: i===active ? pillBase+';background:#c05f39;color:#fff;border-color:#c05f39' : pillBase+';background:#fffaf0;color:#5c5347;border-color:rgba(43,36,32,.1)' })),   // ⚠ ต้องมี border-color ทั้งสองฝั่ง — ตัวเรนเดอร์ลบคีย์ที่หายไป แต่ไม่ใส่ shorthand border กลับ กรอบเลยกลายเป็นสีตัวอักษร (ค้างที่ทุกวันที่เคยกด)
+      dayPills: this.days.map((d,i) => ({ n:d.n, date:d.date, wd:d.wd || '', wdStyle: d.wd ? "font:600 10.5px 'Anuphan';line-height:1;margin-bottom:3px;letter-spacing:.2px;" + (i===active ? 'color:#fff;opacity:.85' : d.wkend ? 'color:#c05f39' : 'opacity:.6') : 'display:none', on:()=>this.setState({day:i}), style: i===active ? pillBase+';background:#c05f39;color:#fff;border-color:#c05f39' : pillBase+';background:#fffaf0;color:#5c5347;border-color:rgba(43,36,32,.1)' })),   // ⚠ ต้องมี border-color ทั้งสองฝั่ง — ตัวเรนเดอร์ลบคีย์ที่หายไป แต่ไม่ใส่ shorthand border กลับ กรอบเลยกลายเป็นสีตัวอักษร (ค้างที่ทุกวันที่เคยกด)
       cur: curWithStops,
       dayEmpty: stopItems.length === 0, dayNotEmpty: stopItems.length > 0,
       showClipFilter: !!(clipCount && this.isPremium),
