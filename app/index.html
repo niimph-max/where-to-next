@@ -5253,7 +5253,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.12g'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.15e'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -16099,7 +16099,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15d',
+      appVersion: '2026.12.15e',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
