@@ -1691,6 +1691,8 @@ Object.assign(window.WTN_EN, {
 // กติกาแปลข้อความที่มีตัวเลขปนอยู่ (เทียบทีละบรรทัด หลังหาในพจนานุกรมไม่เจอ)
 window.WTN_EN_RULES = [
   // ── เพิ่ม 15 ธ.ค. 2569 · ต้องอยู่ก่อนกฎทั่วไป "N คืน" ──
+  ["^อยู่ในทริป (.+)$", "In trip $1"],
+  ["^โพสต์จาก (.+)$", "Post from $1"],
   ["^ทริป · (\\d+)$", "Trips · $1"],
   ["^แรงบันดาลใจ · (\\d+)$", "Inspiration · $1"],
   ["^ยังว่าง (\\d+) คืน$", "$1 nights still open"],
@@ -1827,6 +1829,8 @@ Object.assign(window.WTN_EN, {
   "ยังไม่ผูกทริป เก็บเป็นแรงบันดาลใจ": "Not tied to a trip yet — kept as inspiration",
   "เก็บไว้": "Save",
   "สมัครพรีเมียม": "Get Premium",
+  "อยู่ในกองกลาง": "In the general pile",
+  "ไม่มีชื่อ": "Untitled",
   "เปิดลิงก์ต้นทาง": "Open original link",
   "เปิดใน Google Maps": "Open in Google Maps",
   "ลบแรงบันดาลใจนี้": "Delete this inspiration",
