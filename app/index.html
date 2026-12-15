@@ -787,6 +787,42 @@
 
       <!-- ========== แรงบันดาลใจ: เก็บ/แก้ (2026.12.13a) ========== -->
       <sc-if value="{{ sInspoEdit }}" hint-placeholder-val="{{ false }}">
+        <!-- หน้าอ่าน (15 ธ.ค. 69 · เจ้าของ: "บันทึกเสร็จแล้วควรเป็นหน้าอ่าน ไม่ใช่หน้ากำลังแก้ไข") -->
+        <sc-if value="{{ inEdRead }}" hint-placeholder-val="{{ false }}">
+        <div class="wtn-screen" style="padding:16px 20px 34px;display:flex;flex-direction:column;gap:16px">
+          <sc-if value="{{ inVwHasPhotos }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none">
+              <sc-for list="{{ inVwPhotos }}" as="ph" hint-placeholder-count="0"><img src="{{ ph.src }}" alt="" style="{{ ph.style }}"></sc-for>
+            </div>
+          </sc-if>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+              <sc-if value="{{ inVwHasKind }}" hint-placeholder-val="{{ false }}"><span style="background:#efe4d3;color:#5c5347;font:600 13px 'Anuphan';padding:4px 11px;border-radius:12px">{{ inVwKind }}</span></sc-if>
+              <sc-if value="{{ inEdHasSrc }}" hint-placeholder-val="{{ false }}"><span style="font:600 13px 'Anuphan';color:#c05f39">{{ inEdSrc }}</span></sc-if>
+            </div>
+            <div style="font:400 24px/1.35 'Chonburi',serif;color:#2b241f;overflow-wrap:anywhere">{{ inVwTitle }}</div>
+            <sc-if value="{{ inVwHasPlace }}" hint-placeholder-val="{{ false }}"><div style="font:600 15px 'Anuphan';color:#5c5347">{{ inVwPlace }}</div></sc-if>
+            <div style="font:500 13.5px 'Anuphan';color:#8a7d6f">{{ inVwWhere }}</div>
+          </div>
+          <sc-if value="{{ inVwHasNote }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:6px">โน้ต</div>
+              <div style="font:500 16px/1.6 'Anuphan';color:#2b241f;white-space:pre-line;user-select:text;-webkit-user-select:text">{{ inEdNote }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ inVwHasCap }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#faf3e8;border:1px solid rgba(192,95,57,.15);border-radius:14px;padding:13px 15px">
+              <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:6px">ข้อความจากโพสต์</div>
+              <div style="font:500 15px/1.6 'Anuphan';color:#3d342d;white-space:pre-line;user-select:text;-webkit-user-select:text">{{ inEdCap }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ inEdHasOpenUrl }}" hint-placeholder-val="{{ false }}"><a href="{{ inEdOpenUrl }}" target="_blank" rel="noopener" style="min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 15px 'Anuphan';text-decoration:none">เปิดลิงก์ต้นทาง</a></sc-if>
+          <sc-if value="{{ inEdHasOpenMap }}" hint-placeholder-val="{{ false }}"><a href="{{ inEdOpenMap }}" target="_blank" rel="noopener" style="min-height:46px;display:flex;align-items:center;justify-content:center;border-radius:13px;border:1px solid rgba(43,36,32,.15);background:#fff;color:#5c5347;font:600 15px 'Anuphan';text-decoration:none">เปิดใน Google Maps</a></sc-if>
+          <button onClick="{{ inVwEdit }}" style="width:100%;border:none;background:#c05f39;color:#fff;font:600 17px 'Anuphan';padding:14px;border-radius:14px;cursor:pointer">แก้ไข</button>
+          <button onClick="{{ inEdDel }}" style="width:100%;border:none;background:transparent;color:#b23b2a;font:600 15.5px 'Anuphan';padding:8px;cursor:pointer">ลบแรงบันดาลใจนี้</button>
+        </div>
+        </sc-if>
+        <sc-if value="{{ inEdForm }}" hint-placeholder-val="{{ true }}">
         <div class="wtn-screen" style="padding:16px 20px 34px;display:flex;flex-direction:column;gap:17px">
           <div>
             <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ลิงก์ที่เห็น</div>
@@ -852,6 +888,7 @@
           <button onClick="{{ saveInspoFn }}" style="width:100%;border:none;background:#c05f39;color:#fff;font:600 17px 'Anuphan';padding:14px;border-radius:14px;cursor:pointer">{{ inEdSaveLabel }}</button>
           <sc-if value="{{ inEdIsEdit }}" hint-placeholder-val="{{ false }}"><button onClick="{{ inEdDel }}" style="width:100%;border:none;background:transparent;color:#b23b2a;font:600 15.5px 'Anuphan';padding:8px;cursor:pointer">ลบแรงบันดาลใจนี้</button></sc-if>
         </div>
+        </sc-if>
       </sc-if>
 
       <!-- ========== แรงบันดาลใจ: ในทริป (2026.12.13a) ========== -->
@@ -5104,7 +5141,12 @@ class Component extends DCLogic {
     if (screen === 'premium' && this.isNativeApp) { this.showToast(this.AI_PREMIUM_MSG); return; }
     this.setState(s => ({ history: [...s.history, s.screen], screen, tab: this.tabOf[screen] || s.tab }));
   }
-  back() { this.setState(s => { if (!s.history.length) return s; const prev = s.history[s.history.length-1]; return { screen: prev, history: s.history.slice(0,-1), tab: this.tabOf[prev] || s.tab }; }); }
+  back() {
+    if (this.state.screen === 'inspoEdit' && !this.state.inView && (this.state.inEd || {}).id) {
+      const it = this.inspo.find(x => x.id === this.state.inEd.id);
+      if (it) { this.setState({ inView: true, inEd: { ...this.state.inEd, ...it, photos: [...(it.photos || [])] } }); return; }
+    }
+    this.setState(s => { if (!s.history.length) return s; const prev = s.history[s.history.length-1]; return { screen: prev, history: s.history.slice(0,-1), tab: this.tabOf[prev] || s.tab }; }); }
   setTab(tab) { this.setState({ tab, screen: this.tabRoot[tab], history: [] }); if (tab === 'stories') { this.loadFeed(); } }
   // ระหว่างทริป เปิดที่ "วันนี้" ไม่ใช่วันที่ 1 (เจ้าของเจอเองระหว่างเที่ยวเซี่ยะเหมิน 27 ต.ค. 69)
   openTrip(id) { const li = this.liveDayIdx(id); this.setState({ trip: id, day: li != null ? li : (id === 'yamagata' ? 2 : 0) }); this.go('trip'); }
@@ -5253,7 +5295,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.15e'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.15f'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -9544,7 +9586,7 @@ class Component extends DCLogic {
   openInspoEdit(id, preset) {
     const it = id ? this.inspo.find(x => x.id === id) : null;
     const blank = { id: null, url: '', title: '', mapUrl: '', note: '', kind: '', country: '', city: '', photos: [], tripId: '', caption: '' };
-    this.setState({ inEd: it ? { ...blank, ...it, photos: [...(it.photos || [])] } : { ...blank, ...(preset || {}) } });
+    this.setState({ inView: !!it, inEd: it ? { ...blank, ...it, photos: [...(it.photos || [])] } : { ...blank, ...(preset || {}) } });
     this.go('inspoEdit');
   }
   setInEd(patch) { this.setState(s => ({ inEd: { ...(s.inEd || {}), ...patch } })); }
@@ -9641,7 +9683,10 @@ class Component extends DCLogic {
     if (i >= 0) list[i] = { ...list[i], ...rec }; else list.push(rec);
     if (!this._saveInspo(list)) return;
     this.showToast(ed.id ? '✓ บันทึกแล้ว' : '✓ เก็บแรงบันดาลใจแล้ว');
-    this.back();
+    // บันทึกเสร็จ = เปิดหน้าอ่านของชิ้นนั้น (ทั้งชิ้นใหม่และชิ้นที่แก้) · กดย้อนกลับจากหน้าอ่าน = กลับไปหน้าที่มา
+    const saved = this.inspo.find(x => x.id === rec.id) || rec;
+    this.setState({ inView: true, inEd: { ...ed, ...saved, photos: [...(saved.photos || [])] } });
+    try { const el = document.querySelector('.wtn-s'); if (el) el.scrollTop = 0; } catch (e) {}
   }
   delInspo(id) {
     if (!id || !confirm('ลบแรงบันดาลใจนี้? (กิจกรรมที่ใส่ลงแผนไปแล้วยังอยู่)')) return;
@@ -9835,6 +9880,15 @@ class Component extends DCLogic {
         inEdHasOpenUrl: !!(ed.id && u && /^https?:/.test(u)), inEdOpenUrl: u,
         inEdHasOpenMap: !!(ed.id && this._normUrl(ed.mapUrl)), inEdOpenMap: this._normUrl(ed.mapUrl),
         inEdSaveLabel: ed.id ? 'บันทึก' : 'เก็บไว้',
+        inEdRead: !!(S.inView && ed.id), inEdForm: !(S.inView && ed.id),
+        inVwEdit: () => this.setState({ inView: false }),
+        inVwTitle: String(ed.title || '').trim() || this._mapName(this._normUrl(ed.mapUrl)) || (src ? 'โพสต์จาก ' + src : 'ไม่มีชื่อ'),
+        inVwHasKind: !!ed.kind, inVwKind: ed.kind || '',
+        inVwHasPlace: !!(ed.country || ed.city), inVwPlace: [ed.country, ed.city].filter(Boolean).join(' › '),
+        inVwWhere: (() => { const t = ed.tripId && trips.find(x => x.id === ed.tripId); return t ? 'อยู่ในทริป ' + (t.name || t.city || '') : 'อยู่ในกองกลาง'; })(),
+        inVwHasNote: !!String(ed.note || '').trim(), inVwHasCap: !!String(ed.caption || '').trim(),
+        inVwHasPhotos: !!(ed.photos || []).length,
+        inVwPhotos: (ed.photos || []).map(p => ({ src: this.pxT(p), style: 'flex:none;height:' + ((ed.photos || []).length === 1 ? '240px;width:100%' : '200px;width:150px') + ';object-fit:cover;border-radius:14px;background:#efe4d3' })),
         saveInspoFn: () => this.saveInspo(),
       });
       const opts = [{ id: '', label: 'กองกลาง' + (ed.country ? ' · ' + ed.country + (ed.city ? ' › ' + ed.city : '') : ''), sub: 'ยังไม่ผูกทริป เก็บเป็นแรงบันดาลใจ' }];
@@ -15876,6 +15930,7 @@ class Component extends DCLogic {
         : sc === 'chapterRead' ? ((this.openChapter || {}).title || this.titles[sc])
         : sc === 'story' ? ((this.openStory || {}).title || 'เรื่องเล่า')
         : sc === 'docView' ? ((this.openDoc || {}).name || 'เอกสาร')
+        : sc === 'inspoEdit' && this.state.inView && (this.state.inEd || {}).id ? 'แรงบันดาลใจ'
         : (this.titles[sc] || 'Vela'),
       canBack: this.state.history.length > 0 && !this.roots.includes(sc),
       back: () => this.back(),
@@ -16099,7 +16154,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15e',
+      appVersion: '2026.12.15f',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
