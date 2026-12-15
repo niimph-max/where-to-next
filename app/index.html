@@ -13578,7 +13578,12 @@ class Component extends DCLogic {
       '<div class="by">' + E(D.when) + (D.author ? ' &nbsp;·&nbsp; ' + E(D.author) : '') + '</div></div>'));
     // เล่มจากลิงก์แชร์: รูปมาจาก R2 ทีละหน้า (lazy) — คนเปิดใน in-app browser ของ FB จะได้ไม่ค้าง
     const LZ = D.shared ? ' loading="lazy" decoding="async"' : '';
-    const IM = (s, cls) => '<img' + (cls ? ' class="' + cls + '"' : '') + LZ + ' src="' + E(s.u) + '" style="' + (s.sty || this.pbImgStyle(s)) + '">';
+    // รูปในตาราง: ห่อด้วยช่อง .ph ที่ตัดขอบ (overflow:hidden) — รูปที่ซูมไว้ใช้ transform:scale
+    // ถ้าไม่มีช่องตัดขอบ รูปจะขยายล้นทับรูปข้างๆ (หน้าปรับกรอบดูปกติเพราะมีช่องตัดขอบอยู่แล้ว)
+    const IM = (s, cls) => {
+      const img = '<img' + (cls === 'bleed' ? ' class="bleed"' : '') + LZ + ' src="' + E(s.u) + '" style="' + (s.sty || this.pbImgStyle(s)) + '">';
+      return cls === 'bleed' ? img : '<div class="ph' + (cls ? ' ' + cls : '') + '">' + img + '</div>';
+    };
     const wmOn = D.wm != null ? !!D.wm : !this.isPremium;
     const wm = wmOn ? '<div class="wm">สร้างด้วย Vela · onevela.net</div>' : '';
     this.pbPlan(D).forEach(p => {
@@ -13640,6 +13645,7 @@ class Component extends DCLogic {
       '.g.four{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}' +
       '.g.tall1{grid-template-columns:minmax(0,94.5mm);grid-template-rows:minmax(0,1fr);justify-content:center}' +
       '.g.small1{grid-template-columns:minmax(0,94.5mm);grid-template-rows:minmax(0,60.75mm);justify-content:center;align-content:center}' +
+      '.g .ph{min-width:0;min-height:0;overflow:hidden;background:' + T.ph + '}' +
       '.g img{width:100%;height:100%;min-width:0;min-height:0;object-fit:cover;object-position:center 42%;display:block;background:' + T.ph + '}' +
       '.cap{flex:none;height:6.5mm;display:flex;justify-content:space-between;gap:6mm;align-items:baseline;font-size:7.5pt;line-height:1.2;letter-spacing:1.1px;color:' + T.faint + ';padding-top:3mm}' +
       '.wm{position:absolute;right:' + M(9) + ';bottom:' + M(2.9) + ';font-size:9pt;letter-spacing:.6px;color:' + T.sub + ';opacity:1}' +
@@ -16063,7 +16069,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.14b',
+      appVersion: '2026.12.15a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
