@@ -3137,7 +3137,13 @@
               <sc-if value="{{ photoPendShow }}" hint-placeholder-val="{{ false }}">
                 <div style="padding:12px 13px;background:#fff4ec;border:1px solid rgba(192,95,57,.3);border-radius:12px;margin-bottom:11px">
                   <div style="font:600 14.5px 'Anuphan';color:#2b241f;margin-bottom:4px">{{ photoPendTitle }}</div>
-                  <div style="font:500 13px/1.5 'Anuphan';color:#8a7d6f;margin-bottom:10px;text-wrap:pretty">รูปพวกนี้ยังอยู่ในเครื่องนี้ครบ ไม่หาย · แต่เครื่องอื่นจะเห็นเป็นกรอบว่างจนกว่าจะอัปขึ้นได้ — และซ่อมได้จากเครื่องนี้เท่านั้น</div>
+                  <div style="font:500 13px/1.5 'Anuphan';color:#8a7d6f;margin-bottom:10px;text-wrap:pretty">{{ photoPendNote }}</div>
+                  <sc-for list="{{ photoPendDet }}" as="pd" hint-placeholder-count="0">
+                    <div style="display:flex;gap:8px;align-items:flex-start;font:500 13px/1.45 'Anuphan';color:#2b241f;margin-bottom:6px;min-width:0;overflow-wrap:anywhere">
+                      <span style="flex:none;color:{{ pd.dotColor }}">●</span>
+                      <span style="flex:1;min-width:0">{{ pd.line }}</span>
+                    </div>
+                  </sc-for>
                   <button onClick="{{ retryPhotos }}" style="width:100%;min-height:46px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">{{ retryPhotosLabel }}</button>
                 </div>
               </sc-if>
@@ -4388,6 +4394,43 @@ class Component extends DCLogic {
     }
     return this._pendPhotos;
   }
+  /* รูปค้างแต่ละใบอยู่ตรงไหน และไฟล์อยู่ในเครื่องนี้ไหม (15 ธ.ค. 69 · 15i)
+     เจ้าของเจอ "ค้าง 2 ใบ" กดลองอัปแล้วไม่หาย ไม่มี error — ถ้าไฟล์ไม่อยู่ในเครื่องนี้ hoistImages ข้ามเงียบ (missRef)
+     ข้อความเดิม "ซ่อมได้จากเครื่องนี้เท่านั้น" จึงพาไปผิดทาง → บอกทีละใบว่าอยู่ที่ไหน มีไฟล์ไหม */
+  async pendPhotoDetails() {
+    const LBL = { 'wtn-inspo': 'แรงบันดาลใจ', 'wtn-moments': 'โมเมนต์', 'wtn-checkins': 'บันทึกในทริป', 'wtn-itinerary': 'แผนรายวัน',
+      'wtn-stories': 'เรื่องเล่า', 'wtn-docs': 'ตั๋ว & เอกสาร', 'wtn-pb-extra': 'โฟโต้บุ๊ก', 'wtn-profile': 'โปรไฟล์', 'wtn-trips': 'ทริป' };
+    const nameIn = (v, ref) => {   // หาอ็อบเจกต์ชั้นในสุดที่มีรูปนี้ แล้วเอาชื่อของมัน
+      let best = '';
+      const walk = o => {
+        if (!o || typeof o !== 'object') return false;
+        let has = false;
+        for (const k in o) { const x = o[k]; if (typeof x === 'string' ? x.indexOf(ref) !== -1 : walk(x)) has = true; }
+        if (has && !best && !Array.isArray(o)) {
+          const n = o.title || o.name || o.place || o.city || (typeof o.text === 'string' ? o.text.slice(0, 40) : '');
+          if (typeof n === 'string' && n.trim()) best = n.trim();
+        }
+        return has;
+      };
+      try { walk(JSON.parse(v)); } catch (e) {}
+      return best;
+    };
+    const out = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === 'wtn-img-map' || !(/^wtn-/.test(k) || k.indexOf('photopick:') === 0)) continue;
+        const v = localStorage.getItem(k) || '';
+        const refs = v.match(/idb:p\d+/g) || [];
+        for (const r of refs) {
+          const d = await this.idbGet(r.slice(4));
+          const where = k.indexOf('photopick:') === 0 ? 'รูปปก/รูปที่เลือก' : (LBL[k] || k);
+          out.push({ where, name: nameIn(v, r), here: !!(d && String(d).indexOf('data:image') === 0) });
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
   /* ปุ่ม "ลองอัปรูปที่ค้างอีกครั้ง" — เครื่องที่มีไฟล์จริงเท่านั้นที่ซ่อมของค้างได้ */
   async retryPendingPhotos() {
     if (this._retryPh) return;
@@ -4397,8 +4440,13 @@ class Component extends DCLogic {
       await this.cloudPush();
       const left = this._pendPhotosRefresh();
       const hs = this._hoistStat || null;
+      const det = left ? await this.pendPhotoDetails() : [];
+      const away = det.filter(x => !x.here).length;
+      this.setState({ photoPendDet: det });
       this.showToast(left
-        ? ('ยังเหลือรูป ' + left + ' ใบที่ยังไม่ขึ้นคลาวด์' + (hs && hs.lastErr ? (' · ' + hs.lastErr) : ''))
+        ? ('ยังเหลือรูป ' + left + ' ใบที่ยังไม่ขึ้นคลาวด์'
+            + (away ? (' · ' + away + ' ใบไม่มีไฟล์ในเครื่องนี้') : '')
+            + (hs && hs.lastErr ? (' · ' + hs.lastErr) : ''))
         : '✓ รูปขึ้นคลาวด์ครบแล้ว');
     } catch (e) {
       this.showToast('ลองอัปไม่สำเร็จ: ' + ((e && (e.code || e.message)) || String(e)));
@@ -16160,7 +16208,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15h',
+      appVersion: '2026.12.15i',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17077,6 +17125,15 @@ class Component extends DCLogic {
       syncWarnShow: !!this.syncWarn(),
       syncWarnText: this.syncWarn(),
       photoPendTitle: 'รูปที่ยังไม่ขึ้นคลาวด์ · ' + this.pendPhotos() + ' ใบ',
+      photoPendDet: (this.pendPhotos() > 0 ? (this.state.photoPendDet || []) : []).map(x => ({
+        line: x.where + (x.name ? (' · ' + x.name) : '') + (x.here ? ' — ไฟล์อยู่ในเครื่องนี้' : ' — ไม่มีไฟล์ในเครื่องนี้ ต้องอัปจากเครื่องที่เพิ่มรูปนี้'),
+        dotColor: x.here ? '#5a8a5a' : '#c05f39' })),
+      photoPendNote: (() => {
+        const d = this.pendPhotos() > 0 ? (this.state.photoPendDet || []) : [];
+        if (!d.length) return 'เครื่องอื่นจะเห็นรูปพวกนี้เป็นกรอบว่างจนกว่าจะอัปขึ้นได้ · กดปุ่มด้านล่างเพื่อลองอัป และดูว่าแต่ละใบอยู่ที่ไหน';
+        if (d.every(x => x.here)) return 'ไฟล์อยู่ในเครื่องนี้ครบ ไม่หาย · แต่เครื่องอื่นจะเห็นเป็นกรอบว่างจนกว่าจะอัปขึ้นได้';
+        return 'ใบที่ไม่มีไฟล์ในเครื่องนี้ ซ่อมจากเครื่องนี้ไม่ได้ — เปิดแอปบนเครื่องที่ใส่รูปนั้น แล้วกด "ลองอัปรูปที่ค้างอีกครั้ง" ที่นั่น';
+      })(),
       retryPhotos: () => this.retryPendingPhotos(),
       retryPhotosLabel: this.state.retryPhBusy ? 'กำลังลองอัป…' : 'ลองอัปรูปที่ค้างอีกครั้ง',
       tripDesk: (() => {
