@@ -4372,13 +4372,19 @@ class Component extends DCLogic {
     const n = this.countPendingPhotos();
     const was = this._pendPhotos;
     this._pendPhotos = n;
-    try { if (n) localStorage.setItem('wtn-photo-pending', String(n)); else localStorage.removeItem('wtn-photo-pending'); } catch (e) {}
+    /* ⚠ 15 ธ.ค. 69: เดิมเก็บที่ 'wtn-photo-pending' — ขึ้นต้น wtn- จึงถูกซิงก์ไปเครื่องอื่น
+       เครื่องที่ไม่มีรูปค้างเลยขึ้น "มีรูปยังไม่ขึ้นคลาวด์ N ใบ" ตอนเปิดแอป (เลขของอีกเครื่อง) แล้วหายเองหลังซิงก์
+       ตัวเลขนี้เป็นของเครื่องนี้เท่านั้น → ใช้ vela- (ไม่ซิงก์) */
+    try { if (n) localStorage.setItem('vela-photo-pending', String(n)); else localStorage.removeItem('vela-photo-pending'); } catch (e) {}
     if (was !== n) this.forceUpdate();
     return n;
   }
   pendPhotos() {
     if (this._pendPhotos == null) {
-      try { this._pendPhotos = Number(localStorage.getItem('wtn-photo-pending') || 0) || 0; } catch (e) { this._pendPhotos = 0; }
+      try {
+        if (localStorage.getItem('wtn-photo-pending') != null) localStorage.removeItem('wtn-photo-pending');   // คีย์เก่าที่ซิงก์ข้ามเครื่อง — เลิกใช้
+        this._pendPhotos = Number(localStorage.getItem('vela-photo-pending') || 0) || 0;
+      } catch (e) { this._pendPhotos = 0; }
     }
     return this._pendPhotos;
   }
@@ -16154,7 +16160,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15g',
+      appVersion: '2026.12.15h',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
