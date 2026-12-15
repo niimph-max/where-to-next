@@ -1496,8 +1496,28 @@
             <div>
             <sc-if value="{{ pbOn }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ openPbook }}" style="width:100%;text-align:left;display:flex;align-items:center;gap:12px;background:#fffaf0;border:1px solid rgba(43,36,32,.12);border-radius:14px;padding:13px 15px;cursor:pointer"><span style="width:36px;height:36px;border-radius:10px;background:#f3e7d6;display:flex;align-items:center;justify-content:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c05f39" stroke-width="1.7"><rect x="2.5" y="5.5" width="19" height="13" rx="1.6"></rect><path d="M2.5 15l5-4 4 3.2 3.5-3 6.5 5.3"></path><circle cx="16.6" cy="9.4" r="1.5"></circle></svg></span><div style="flex:1;min-width:0"><div style="font:600 14.5px 'Anuphan';color:#2b241f">ทำเป็นโฟโต้บุ๊ก</div><div style="font:500 12.5px 'Anuphan';color:#8a7d6f">{{ pbCardNote }}</div></div><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="2"><path d="M9 6l6 6-6 6"></path></svg></button>
-            <div style="font:500 13px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin:9px 0 0">เล่มแนวนอนจากรูปทั้งทริป — มีแค่หัวข้อวัน ไม่ต้องเขียนอะไรเพิ่ม</div>
+            <div style="font:500 13px/1.5 'Anuphan';color:#a99e8e;text-align:center;margin:9px 0 18px">เล่มแนวนอนจากรูปทั้งทริป — มีแค่หัวข้อวัน ไม่ต้องเขียนอะไรเพิ่ม</div>
             </sc-if>
+            <div style="border-top:1px solid rgba(43,36,32,.1);margin-top:4px;padding-top:20px">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#c05f39"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg><span style="font-family:'Chonburi',serif;font-size:19px;color:#2b241f">สรุปทริปเป็นบทความ ด้วย AI</span></div>
+              <div style="font:500 14.5px/1.6 'Anuphan';color:#8a7d6f;margin-bottom:14px">รวมโมเมนต์ทั้งทริป {{ tripMomentCount }} รายการ ให้ AI เรียบเรียงเป็นบทความเดียว</div>
+              <div style="display:flex;gap:8px;margin-bottom:12px">
+                <button onClick="{{ setArtAuto }}" style="{{ artAutoStyle }}">ให้ AI สรุปให้เลย</button>
+                <button onClick="{{ setArtCustom }}" style="{{ artCustomStyle }}">เขียนพรอมพ์เอง</button>
+              </div>
+              <sc-if value="{{ artIsCustom }}" hint-placeholder-val="{{ false }}">
+                <textarea value="{{ artPrompt }}" onInput="{{ setArtPrompt }}" placeholder="บอก AI ว่าอยากได้บทความแบบไหน" style="width:100%;box-sizing:border-box;min-height:132px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:14px;padding:13px;font:500 15.5px/1.7 'IBM Plex Sans Thai Looped',sans-serif;color:#2f2a24;outline:none;resize:vertical;margin-bottom:6px"></textarea>
+                <div style="font:500 13px/1.5 'Anuphan';color:#b3a897;margin-bottom:12px">ปรับโทน สไตล์นักเขียน ความยาว หรือสั่งละเอียดในแบบของคุณเองได้เลย</div>
+              </sc-if>
+              <sc-if value="{{ artNotConnected }}" hint-placeholder-val="{{ false }}"><div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.2);border-radius:13px;padding:11px 13px;margin-bottom:12px"><div style="font:500 14px/1.55 'Anuphan';color:#8a5a3c;text-wrap:pretty">{{ aiPremiumMsg }}</div><button onClick="{{ goPremium }}" style="margin-top:9px;min-height:40px;padding:0 15px;border:none;border-radius:11px;background:#c05f39;color:#fff;font:600 13.5px 'Anuphan';cursor:pointer">ดูแพ็กพรีเมียม</button></div></sc-if>
+              <button onClick="{{ genArt }}" style="width:100%;min-height:50px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer;opacity:{{ artGenOpacity }}">✦ สร้างบทความจากโมเมนต์ทั้งทริป</button>
+              <sc-if value="{{ artBusy }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;padding:22px;font:500 15px 'Anuphan';color:#a1927c">✦ AI กำลังเรียบเรียง…</div></sc-if>
+              <sc-if value="{{ artHasErr }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(192,86,58,.1);border:1px solid rgba(192,86,58,.25);border-radius:13px;padding:12px 14px;font:500 14.5px/1.6 'Anuphan';color:#b3402a;margin-top:12px">{{ artErr }}</div></sc-if>
+              <sc-if value="{{ artHasText }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.1);border-radius:16px;padding:15px 16px;margin-top:14px"><div style="font:500 16px/1.9 'IBM Plex Sans Thai Looped',sans-serif;color:#2f2a24;white-space:pre-wrap;text-wrap:pretty">{{ artText }}</div></div>
+                <div style="display:flex;gap:8px;margin-top:10px"><button onClick="{{ genArt }}" style="flex:1;min-height:46px;border:1px solid rgba(43,36,32,.15);background:transparent;color:#5c5347;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">สร้างใหม่</button><button onClick="{{ saveArt }}" style="flex:1.4;min-height:46px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">บันทึกลงเรื่องเล่า</button></div>
+              </sc-if>
+            </div>
             </div>
           </sc-if>
           <sc-if value="{{ sumBook }}" hint-placeholder-val="{{ true }}">
@@ -1632,26 +1652,6 @@
                   <div style="font:500 15px/1.6 'Anuphan';color:#8a7d6f">เช็คอินพร้อมรูประหว่างทริป<br>แล้วคลิปรีแคปจะประกอบให้อัตโนมัติ</div>
                 </div>
               </sc-if>
-              <div style="border-top:1px solid rgba(43,36,32,.1);margin-top:4px;padding-top:20px">
-                <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#c05f39"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8z"/></svg><span style="font-family:'Chonburi',serif;font-size:19px;color:#2b241f">สรุปทริปเป็นบทความ ด้วย AI</span></div>
-                <div style="font:500 14.5px/1.6 'Anuphan';color:#8a7d6f;margin-bottom:14px">รวมโมเมนต์ทั้งทริป {{ tripMomentCount }} รายการ ให้ AI เรียบเรียงเป็นบทความเดียว</div>
-                <div style="display:flex;gap:8px;margin-bottom:12px">
-                  <button onClick="{{ setArtAuto }}" style="{{ artAutoStyle }}">ให้ AI สรุปให้เลย</button>
-                  <button onClick="{{ setArtCustom }}" style="{{ artCustomStyle }}">เขียนพรอมพ์เอง</button>
-                </div>
-                <sc-if value="{{ artIsCustom }}" hint-placeholder-val="{{ false }}">
-                  <textarea value="{{ artPrompt }}" onInput="{{ setArtPrompt }}" placeholder="บอก AI ว่าอยากได้บทความแบบไหน" style="width:100%;box-sizing:border-box;min-height:132px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:14px;padding:13px;font:500 15.5px/1.7 'IBM Plex Sans Thai Looped',sans-serif;color:#2f2a24;outline:none;resize:vertical;margin-bottom:6px"></textarea>
-                  <div style="font:500 13px/1.5 'Anuphan';color:#b3a897;margin-bottom:12px">ปรับโทน สไตล์นักเขียน ความยาว หรือสั่งละเอียดในแบบของคุณเองได้เลย</div>
-                </sc-if>
-                <sc-if value="{{ artNotConnected }}" hint-placeholder-val="{{ false }}"><div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.2);border-radius:13px;padding:11px 13px;margin-bottom:12px"><div style="font:500 14px/1.55 'Anuphan';color:#8a5a3c;text-wrap:pretty">{{ aiPremiumMsg }}</div><button onClick="{{ goPremium }}" style="margin-top:9px;min-height:40px;padding:0 15px;border:none;border-radius:11px;background:#c05f39;color:#fff;font:600 13.5px 'Anuphan';cursor:pointer">ดูแพ็กพรีเมียม</button></div></sc-if>
-                <button onClick="{{ genArt }}" style="width:100%;min-height:50px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer;opacity:{{ artGenOpacity }}">✦ สร้างบทความจากโมเมนต์ทั้งทริป</button>
-                <sc-if value="{{ artBusy }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;padding:22px;font:500 15px 'Anuphan';color:#a1927c">✦ AI กำลังเรียบเรียง…</div></sc-if>
-                <sc-if value="{{ artHasErr }}" hint-placeholder-val="{{ false }}"><div style="background:rgba(192,86,58,.1);border:1px solid rgba(192,86,58,.25);border-radius:13px;padding:12px 14px;font:500 14.5px/1.6 'Anuphan';color:#b3402a;margin-top:12px">{{ artErr }}</div></sc-if>
-                <sc-if value="{{ artHasText }}" hint-placeholder-val="{{ false }}">
-                  <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.1);border-radius:16px;padding:15px 16px;margin-top:14px"><div style="font:500 16px/1.9 'IBM Plex Sans Thai Looped',sans-serif;color:#2f2a24;white-space:pre-wrap;text-wrap:pretty">{{ artText }}</div></div>
-                  <div style="display:flex;gap:8px;margin-top:10px"><button onClick="{{ genArt }}" style="flex:1;min-height:46px;border:1px solid rgba(43,36,32,.15);background:transparent;color:#5c5347;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">สร้างใหม่</button><button onClick="{{ saveArt }}" style="flex:1.4;min-height:46px;border:none;background:#c05f39;color:#fff;font:600 15px 'Anuphan';border-radius:12px;cursor:pointer">บันทึกลงเรื่องเล่า</button></div>
-                </sc-if>
-              </div>
             </div>
           </sc-if>
         </div>
@@ -16074,7 +16074,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15b',
+      appVersion: '2026.12.15c',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
