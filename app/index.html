@@ -12025,6 +12025,11 @@ class Component extends DCLogic {
   //   หน้าเดียวกันจึงขึ้น "198 รูป" กับ "ทริปนี้ยังไม่มีรูป" พร้อมกัน — จำลองซ้ำได้แล้ว
   //   ⚠ เปิดเล่มจากชั้นหนังสือ (_ebStoryOverride / _ebTripOverride) ต้องเคารพของเดิม ห้ามไปทับ
   pbTripId() {
+    // ⚠⚠ หน้าปรับกรอบ/ตรวจเล่มไม่ใช่หน้า summary — เดิมหล่นไป ebTripId() (เรื่องเล่าที่ค้างอยู่)
+    //   ลำดับรูปที่ลากจัดจึงถูกบันทึกใต้ทริปอื่น/คีย์ว่าง แล้วหายเมื่อรวบรวมเล่มใหม่ (เจ้าของเจอ 16 ธ.ค. 2569)
+    //   → จำทริปไว้ตอนเปิดหน้าพวกนี้ (_pbFrameTrip) แล้วใช้ตัวนั้นตลอดที่อยู่ในหน้า
+    const sc = this.state.screen;
+    if ((sc === 'pbFrame' || sc === 'pbCheck') && this._pbFrameTrip != null) return this._pbFrameTrip;
     if (this._ebStoryOverride || this._ebTripOverride) return this.ebTripId();
     if (this.state.screen === 'summary' && this.state.trip) return this.state.trip;
     return this.ebTripId();
@@ -12864,6 +12869,27 @@ class Component extends DCLogic {
       localStorage.setItem('wtn-pb-order', JSON.stringify(all));
     } catch (e) {}
   }
+  // กู้ลำดับที่เคยถูกบันทึกใต้คีย์ผิด (บั๊ก pbTripId บนหน้าปรับกรอบ ก่อน 2026.12.16c)
+  //   ไล่คีย์อื่นใน wtn-pb-order วันเดียวกัน ถ้ารูปในลำดับนั้นเป็นรูปของวันนี้อย่างน้อยครึ่ง → ก๊อปมาไว้ใต้ทริปนี้
+  //   ref คือรูปแต่ละใบ (ไม่ซ้ำข้ามทริป) จึงไม่หยิบลำดับของทริปอื่นมาผิด · ไม่ลบของเดิมที่คีย์ผิด
+  _pbOrderHeal(trip, dayIdx, refs) {
+    try {
+      if (!trip || !refs || !refs.length) return null;
+      const all = this.pbOrders, mine = new Set(refs);
+      let best = null, bestHit = 0;
+      Object.keys(all).forEach(k => {
+        if (k === trip) return;
+        const v = all[k] && all[k][dayIdx];
+        if (!Array.isArray(v) || !v.length) return;
+        const hit = v.filter(r => mine.has(r)).length;
+        if (hit * 2 >= v.length && hit * 2 >= Math.min(refs.length, v.length) && hit > bestHit) { best = v; bestHit = hit; }
+      });
+      if (!best) return null;
+      all[trip] = all[trip] || {}; all[trip][dayIdx] = best.slice();
+      localStorage.setItem('wtn-pb-order', JSON.stringify(all));
+      return best.slice();
+    } catch (e) { return null; }
+  }
   // สลับลำดับรูปภายในวันเดียวกัน (ลำดับนี้คือลำดับที่รูปไหลลงหน้า)
   pbMoveShot(ref, dir) {
     const D = this._pbData; if (!D || !ref) return;
@@ -13018,6 +13044,7 @@ class Component extends DCLogic {
     this._pbChkBusy = true;
     this.setState({ pbBusy: true, pbPct: 6 });
     try {
+      this._pbFrameTrip = this.pbTripId();
       this._pbData = await this.pbGather();
       if (!this._pbData.days.length) { this.showToast('ทริปนี้ยังไม่มีรูปที่เลือกไว้สำหรับโฟโต้บุ๊ก'); return; }
       this.setState({ pbAud: this.pbAudit(this._pbData), pbOpen: false });
@@ -13237,6 +13264,7 @@ class Component extends DCLogic {
     this._pbFrBusy = true;
     this.setState({ pbBusy: true, pbPct: 5, pbFrLoading: true });
     try {
+      this._pbFrameTrip = this.pbTripId();
       this._pbData = await this.pbGather();
       if (!this._pbData.days.length) { this.showToast('ทริปนี้ยังไม่มีรูปที่เลือกไว้สำหรับโฟโต้บุ๊ก'); return; }
       this.setState({ pbOpen: false });
@@ -13459,7 +13487,7 @@ class Component extends DCLogic {
       for (const r of this.pbExtraOf(trip, i)) { const u = await this.resolvePhoto(r); push(u, r); }
       if (!items.length) continue;
       const shots = await Promise.all(items.map(it => this._shotMeta(it.u).then(m => ({ ...m, ref: it.ref, nm: it.nm }))));
-      const ord = this.pbOrderOf(i);
+      const ord = this.pbOrderOf(i) || this._pbOrderHeal(trip, i, shots.map(s => s.ref));
       if (ord && ord.length) {
         const pos = {}; ord.forEach((r, k) => { pos[r] = k; });
         shots.sort((a, b) => {
@@ -16242,7 +16270,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.16b',
+      appVersion: '2026.12.16c',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
