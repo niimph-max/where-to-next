@@ -3401,7 +3401,8 @@
               </div>
             </div>
           </sc-if>
-          <button onClick="{{ pbFrDone }}" style="width:100%;min-height:54px;margin-top:24px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer">สร้างเล่มด้วยกรอบนี้</button>
+          <button onClick="{{ pbRestoreOrd }}" style="width:100%;min-height:46px;margin-top:22px;border:1px dashed rgba(43,36,32,.25);background:transparent;color:#6b5f52;font:600 13.5px 'Anuphan';border-radius:12px;cursor:pointer">{{ pbRestoreLabel }}</button>
+          <button onClick="{{ pbFrDone }}" style="width:100%;min-height:54px;margin-top:14px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer">สร้างเล่มด้วยกรอบนี้</button>
         </div>
       </sc-if>
 
@@ -5359,7 +5360,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.16a'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.16d'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -13330,6 +13331,65 @@ class Component extends DCLogic {
     if (cur.length) all[k] = cur; else delete all[k];
     try { localStorage.setItem('wtn-pb-off', JSON.stringify(all)); } catch (e) {}
   }
+  // กู้ลำดับรูปของทริปนี้จากสำรองบนคลาวด์ (backup_versions 7 ชุด) — แตะเฉพาะ wtn-pb-order ของทริปนี้
+  //   ทำเพราะบั๊กหน้าปรับกรอบบันทึกลำดับผิดทริป (แก้ 16c) — เจ้าของใช้เว็บบน iPhone จึงต้องกดได้ในแอป ไม่ใช่สคริปต์ในคอนโซล
+  //   ลำดับในสำรองอาจอยู่ใต้คีย์ผิดด้วย → ใช้กติกาเดียวกับ _pbOrderHeal (รูปของวันนั้น ≥ ครึ่ง)
+  async pbRestoreOrder() {
+    const be = window.WTNBackend;
+    if (this.state.pbRestBusy) return;
+    if (!be || !be._uid) { this.showToast('ต้องเข้าสู่ระบบก่อน ถึงจะเปิดสำรองบนคลาวด์ได้'); return; }
+    const trip = this.pbTripId(), D = this._pbData;
+    if (!trip || !D) return;
+    const dayRefs = {};
+    // รูปทั้งหมดของแต่ละวัน (รวมรูปที่เอาออกจากเล่ม) — ใช้จับคู่ลำดับในสำรอง
+    (D.days || []).forEach(d => { dayRefs[d.n - 1] = d.shots.map(s => s.ref); });
+    (D.off || D.offOut || []).forEach(o => { if (o && o.ref != null && dayRefs[o.i]) dayRefs[o.i].push(o.ref); });
+    this.setState({ pbRestBusy: true });
+    try {
+      const vers = await be.listBackupVersions();
+      const curAll = this.pbOrders, cur = curAll[trip] || {}, seen = {}, cands = [];
+      for (const v of vers) {
+        let all = {};
+        try {
+          const bk = await be.getBackupVersion(v.id), m = bk && (bk.data || bk);
+          all = JSON.parse((m && m['wtn-pb-order']) || '{}') || {};
+        } catch (e) { continue; }
+        const ord = {};
+        Object.keys(dayRefs).forEach(i => {
+          const refs = dayRefs[i], mine = new Set(refs);
+          let best = (all[trip] && Array.isArray(all[trip][i]) && all[trip][i].length) ? all[trip][i] : null, bestHit = 0;
+          if (!best) Object.keys(all).forEach(k => {
+            const o = all[k] && all[k][i];
+            if (!Array.isArray(o) || !o.length) return;
+            const hit = o.filter(r => mine.has(r)).length;
+            if (hit * 2 >= o.length && hit * 2 >= Math.min(refs.length, o.length) && hit > bestHit) { best = o; bestHit = hit; }
+          });
+          if (best) ord[i] = best.slice();
+        });
+        const n = Object.keys(ord).length;
+        if (!n) continue;
+        const diff = Object.keys(ord).filter(i => JSON.stringify(ord[i]) !== JSON.stringify(cur[i])).length;
+        const sig = JSON.stringify(ord);
+        if (!diff || seen[sig]) continue;
+        seen[sig] = 1;
+        cands.push({ at: v.at, ord, n, diff });
+      }
+      if (!cands.length) { this.showToast('ไม่เจอลำดับที่ต่างจากตอนนี้ ในสำรองทั้ง ' + vers.length + ' ชุด'); return; }
+      const fmt = t => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const list = cands.map((c, k) => (k + 1) + ') สำรองเมื่อ ' + fmt(c.at) + ' — ลำดับต่างจากตอนนี้ ' + c.diff + ' วัน').join('\n');
+      const ans = window.prompt('เลือกสำรองที่จะเอาลำดับรูปกลับมา (พิมพ์เลข)\n\n' + list + '\n\nเปลี่ยนเฉพาะลำดับรูปของทริปนี้ — กรอบ/ซูม/รูปอื่นไม่ถูกแตะ', '1');
+      const k = parseInt(ans, 10) - 1;
+      if (!(k >= 0 && k < cands.length)) return;
+      const all = this.pbOrders;
+      all[trip] = Object.assign({}, all[trip] || {}, cands[k].ord);
+      localStorage.setItem('wtn-pb-order', JSON.stringify(all));
+      await this.pbRefresh();
+      this.showToast('✓ เอาลำดับรูปกลับมาแล้ว ' + cands[k].diff + ' วัน (สำรองเมื่อ ' + fmt(cands[k].at) + ')');
+    } catch (e) {
+      console.warn('[wtn] pb restore order', e);
+      this.showToast('เปิดสำรองไม่สำเร็จ ลองอีกครั้ง');
+    } finally { this.setState({ pbRestBusy: false }); }
+  }
   async pbRefresh() {
     try { this._pbData = await this.pbGather(); } catch (e) { console.warn('[wtn] pb regather', e); }
     this.setState({ pbPct: 0 });
@@ -16270,7 +16330,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.16c',
+      appVersion: '2026.12.16d',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -16611,6 +16671,8 @@ class Component extends DCLogic {
                       })
                     }));
                   })(),
+                  pbRestoreOrd: () => this.pbRestoreOrder(),
+                  pbRestoreLabel: this.state.pbRestBusy ? 'กำลังเปิดสำรอง…' : '↺ กู้ลำดับรูปจากสำรองบนคลาวด์',
                   pbFrDone: () => { this.setState({ pbOpen: true, pbUrl: '', pbPct: 0 }); this.back(); this.makePhotobook(); },
                   frOpen: !!fr,
                   frPbTools: sc === 'pbFrame' || sc === 'pbCheck',
