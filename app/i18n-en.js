@@ -1693,6 +1693,7 @@ window.WTN_EN_RULES = [
   // ── เพิ่ม 15 ธ.ค. 2569 · ต้องอยู่ก่อนกฎทั่วไป "N คืน" ──
   ["^อยู่ในทริป (.+)$", "In trip $1"],
   ["^โพสต์จาก (.+)$", "Post from $1"],
+  ["^รูปเต็มหน้า · ซ่อนชื่อ$", "Full-page photo · title hidden"],
   ["^ทริป · (\\d+)$", "Trips · $1"],
   ["^แรงบันดาลใจ · (\\d+)$", "Inspiration · $1"],
   ["^ยังว่าง (\\d+) คืน$", "$1 nights still open"],
@@ -1788,6 +1789,10 @@ Object.assign(window.WTN_EN, {
   "ทริปจาก Vela": "Trip from Vela",
   // ── เพิ่ม 15 ธ.ค. 2569 — ฟีเจอร์หลังๆ ที่ยังไม่มีคำแปล ──
   // กลุ่ม Facebook
+  // โฟโต้บุ๊ก: ตัวหนังสือบนรูปเต็มหน้า (16 ธ.ค. 2569)
+  "ตัวหนังสือบนรูป (ชื่อวัน · ชื่อโมเมนต์)": "Text on the photo (day · moment name)",
+  "แสดง": "Show",
+  "ไม่แสดง": "Hide",
   "ยินดีต้อนรับสู่ Vela": "Welcome to Vela",
   "มาเข้ากลุ่มคนใช้ Vela บน Facebook กัน — อวดทริป ถามวิธีใช้ และบอกเราว่าอยากได้อะไรเพิ่ม": "Join the Vela users' group on Facebook — show off your trips, ask how things work, and tell us what you'd like next",
   "เข้ากลุ่ม": "Join the group",

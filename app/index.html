@@ -3377,6 +3377,12 @@
                       </sc-for>
                     </div>
                   </div>
+                  <sc-if value="{{ pg.capShow }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;left:0;right:0;bottom:0;padding:22% 5.7% 5.7%;background:linear-gradient(180deg,rgba(20,16,13,0),rgba(20,16,13,.78));pointer-events:none;color:#fffaf0">
+                      <div style="font:600 8.5px 'Anuphan';letter-spacing:1.4px;color:#e9b48a;margin-bottom:3px">{{ pg.capKick }}</div>
+                      <div style="font:400 15px/1.25 'Chonburi';overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ pg.capTitle }}</div>
+                    </div>
+                  </sc-if>
                 </div>
               </div>
             </sc-for>
@@ -3752,6 +3758,10 @@
         </div>
         <div style="font:600 12.5px 'Anuphan';color:#a89d8b;margin-bottom:7px">กรอบของรูปนี้ในเล่ม</div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"><sc-for list="{{ frSizeChips }}" as="zc" hint-placeholder-count="5"><button onClick="{{ zc.on }}" style="{{ zc.style }}">{{ zc.label }}</button></sc-for></div>
+        <sc-if value="{{ frIsHero }}" hint-placeholder-val="{{ false }}">
+          <div style="font:600 12.5px 'Anuphan';color:#a89d8b;margin-bottom:7px">ตัวหนังสือบนรูป (ชื่อวัน · ชื่อโมเมนต์)</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"><sc-for list="{{ frTextChips }}" as="tc" hint-placeholder-count="2"><button onClick="{{ tc.on }}" style="{{ tc.style }}">{{ tc.label }}</button></sc-for></div>
+        </sc-if>
       </sc-if>
       <div style="font:500 13px 'Anuphan';color:#a89d8b;text-align:center;margin-bottom:10px">ลากรูปเพื่อเลือกส่วนที่อยากให้เห็น</div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
@@ -5349,7 +5359,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.15f'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.16a'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -12898,6 +12908,21 @@ class Component extends DCLogic {
     try { localStorage.setItem('wtn-pb-size', JSON.stringify(all)); } catch (e) {}
     this.forceUpdate();
   }
+  // ── ตัวหนังสือบนหน้ารูปเต็ม: ซ่อนได้ทีละรูป (ชื่อวัน/ชื่อที่ทับหน้าคน) · คีย์ด้วย ref เหมือน wtn-pb-focal ──
+  get pbNoTexts() { try { return JSON.parse(localStorage.getItem('wtn-pb-notext')) || {}; } catch (e) { return {}; } }
+  pbNoTextOf(ref) { return !!this.pbNoTexts[String(ref || '')]; }
+  setPbNoText(ref, on) {
+    if (!ref) return;
+    const all = this.pbNoTexts;
+    if (on) all[String(ref)] = 1; else delete all[String(ref)];
+    try { localStorage.setItem('wtn-pb-notext', JSON.stringify(all)); } catch (e) {}
+    this.forceUpdate();
+  }
+  // หัวข้อบนหน้ารูปเต็ม = ชื่อโมเมนต์ของรูปนั้น · รูปที่เพิ่มเองจากเครื่องไม่มีโมเมนต์ → หัวข้อของวัน
+  pbHeroTitle(s, d) {
+    const ttl = String((d && d.title) || '').replace(/^\s*วันที่\s*\d+\s*[·:\-]\s*/, '').trim() || (d && d.title) || '';
+    return (s && s.nm) || ttl;
+  }
   pbSizeLabels = { '': 'อัตโนมัติ', bleed: 'เต็มหน้าไม่มีขอบ', one: 'เดี่ยวมีขอบ', tall: 'ครึ่งหน้าแนวตั้ง', small: 'ช่องเล็ก' };
   savePbFocal(ref, f) {
     if (!ref) return;
@@ -13197,6 +13222,8 @@ class Component extends DCLogic {
       if (!p.shots || !p.shots.length) return;
       p.shots.forEach((s, i) => out.push({
         page: pi + 1, ref: s.ref, u: s.u, cls: p.cls, hero: p.kind === 'hero', dayo: !!p.dayo,
+        heroTitle: p.kind === 'hero' ? this.pbHeroTitle(s, p.day) : '',
+        heroKick: p.kind === 'hero' && p.day ? ('วันที่ ' + String(p.day.n).padStart(2, '0') + (p.day.label ? ' · ' + p.day.label : '')) : '',
         aspect: this.pbSlotAspect(p.cls, i, !!p.dayo),
         day: p.day ? ('วันที่ ' + p.day.n) : '', dn: p.day ? p.day.n : null,
         slotName: p.kind === 'hero' ? 'รูปเต็มหน้า' : (p.shots.length > 1 ? ('ช่องที่ ' + (i + 1) + ' จาก ' + p.shots.length) : 'รูปเดียวเต็มหน้า')
@@ -13420,16 +13447,17 @@ class Component extends DCLogic {
       // รูปที่ผู้ใช้กด "เอาออกจากเล่ม" — ข้ามตอนจัดเล่ม แต่เก็บไว้ให้กดเอากลับได้ที่ท้ายหน้า
       const off = new Set(this.pbOffOf(trip, i));
       for (const r of off) { try { offOut.push({ ref: r, i, day: 'วันที่ ' + (i + 1), u: await this.resolvePhoto(r) }); } catch (e) {} }
-      const push = (u, ref) => { const r = ref || u; if (u && !seen[u] && !off.has(r)) { seen[u] = 1; items.push({ u, ref: r }); } };
+      // nm = ชื่อโมเมนต์ที่รูปนี้มา — หน้ารูปเต็มใช้เป็นหัวข้อของรูปนั้น (เดิมทุกหน้าในวันได้ชื่อโมเมนต์แรกของวัน)
+      const push = (u, ref, nm) => { const r = ref || u; if (u && !seen[u] && !off.has(r)) { seen[u] = 1; items.push({ u, ref: r, nm: String(nm || '').trim() }); } };
       // โฟโต้บุ๊กใช้เฉพาะรูปจากโมเมนต์ที่ติ๊กไว้ — ไม่ดึงปก/รูปของเรื่องเล่า (มักเป็นรูปเดิมอัปซ้ำ → ซ้ำในเล่ม)
       for (const c of list) {
         if (!this.ciWantsPb(c)) continue;
-        for (const p of (c.photos || []).slice(0, 6)) { if (this.spriteOf(p)) continue; const r = await this.resolvePhoto(p); push(r, p); }
+        for (const p of (c.photos || []).slice(0, 6)) { if (this.spriteOf(p)) continue; const r = await this.resolvePhoto(p); push(r, p, c.name); }
       }
       // รูปที่เพิ่มเองเข้าวันนี้ — ต่อท้ายรูปจากโมเมนต์ · ลำดับจริงยังจัดได้ในหน้าปรับกรอบ
       for (const r of this.pbExtraOf(trip, i)) { const u = await this.resolvePhoto(r); push(u, r); }
       if (!items.length) continue;
-      const shots = await Promise.all(items.map(it => this._shotMeta(it.u).then(m => ({ ...m, ref: it.ref }))));
+      const shots = await Promise.all(items.map(it => this._shotMeta(it.u).then(m => ({ ...m, ref: it.ref, nm: it.nm }))));
       const ord = this.pbOrderOf(i);
       if (ord && ord.length) {
         const pos = {}; ord.forEach((r, k) => { pos[r] = k; });
@@ -13575,7 +13603,7 @@ class Component extends DCLogic {
       (d.shots || []).forEach(s => {
         const u = this._cloudSrc(s.ref) || this._cloudSrc(s.u);
         if (!u) { miss++; return; }
-        shots.push({ u, ref: s.ref, r: s.r, w: s.w, h: s.h, sty: this.pbImgStyle(s) });
+        shots.push({ u, ref: s.ref, r: s.r, w: s.w, h: s.h, sty: this.pbImgStyle(s), nm: s.nm || '', nt: this.pbNoTextOf(s.ref) ? 1 : 0 });
       });
       if (shots.length) days.push({ n: d.n, label: d.label, title: d.title, places: (d.places || []).slice(0, 3), shots });
     });
@@ -13728,10 +13756,13 @@ class Component extends DCLogic {
       if (p.kind === 'cover' || p.kind === 'end') return;
       const d = p.day;
       const ttl = String(d.title || '').replace(/^\s*วันที่\s*\d+\s*[·:\-]\s*/, '').trim() || d.title;
-      const cap = '<div class="cap"><span>' + dayKick(d) + '</span><span>' + E(d.places.slice(0, 2).join('  ·  ')) + '</span></div>';
+      // มุมขวาล่าง = ชื่อโมเมนต์ของรูปในหน้านี้ (ไม่มี → ชื่อที่ของวัน แบบเดิม)
+      const pn = []; p.shots.forEach(s => { if (s.nm && pn.indexOf(s.nm) < 0) pn.push(s.nm); });
+      const cap = '<div class="cap"><span>' + dayKick(d) + '</span><span>' + E((pn.length ? pn : (d.places || [])).slice(0, 2).join('  ·  ')) + '</span></div>';
       if (p.kind === 'hero') {
-        out.push(page(IM(p.shots[0], 'bleed') + '<div class="scrim"></div>' +
-          '<div class="op"><div class="k">' + dayKick(d) + '</div><h3>' + E(ttl) + '</h3></div>'));
+        const s0 = p.shots[0], nt = s0.nt != null ? !!s0.nt : this.pbNoTextOf(s0.ref);
+        out.push(page(IM(s0, 'bleed') + (nt ? '' : '<div class="scrim"></div>' +
+          '<div class="op"><div class="k">' + dayKick(d) + '</div><h3>' + E(this.pbHeroTitle(s0, d)) + '</h3></div>')));
       } else if (p.kind === 'dayopen') {
         out.push(page('<div class="sheet dayo"><div class="dayh"><div class="k">' + dayKick(d) + '</div><h3>' + E(ttl) + '</h3></div>' +
           '<div class="g ' + p.cls + '">' + p.shots.map(s => IM(s)).join('') + '</div>' + cap + wm + '</div>'));
@@ -16208,7 +16239,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15i',
+      appVersion: '2026.12.16a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -16521,12 +16552,15 @@ class Component extends DCLogic {
                     slots.forEach(s => {
                       const last = groups[groups.length - 1];
                       if (last && last.page === s.page) last.items.push({ s, i: gi++ });
-                      else groups.push({ page: s.page, day: s.day, dn: s.dn, cls: s.cls, hero: s.hero, dayo: s.dayo, items: [{ s, i: gi++ }] });
+                      else groups.push({ page: s.page, day: s.day, dn: s.dn, cls: s.cls, hero: s.hero, dayo: s.dayo, heroTitle: s.heroTitle, heroKick: s.heroKick, items: [{ s, i: gi++ }] });
                     });
                     const navP = on => 'flex:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid rgba(43,36,32,.14);background:#fffaf0;color:#8a7d6f;cursor:' + (on ? 'pointer' : 'default') + ';opacity:' + (on ? '1' : '.28');
                     return groups.map((g, gk) => ({
                       label: 'หน้า ' + g.page + (g.day ? ' · ' + g.day : ''),
-                      meta: g.hero ? 'รูปเต็มหน้า' : (g.items.length + ' รูป'),
+                      meta: g.hero ? ('รูปเต็มหน้า' + (this.pbNoTextOf(g.items[0].s.ref) ? ' · ซ่อนชื่อ' : '')) : (g.items.length + ' รูป'),
+                      // ตัวอย่างตัวหนังสือบนหน้ารูปเต็ม ให้เห็นก่อนสร้างเล่มว่าทับอะไรอยู่
+                      capShow: !!g.hero && !this.pbNoTextOf(g.items[0].s.ref),
+                      capKick: g.heroKick || '', capTitle: g.heroTitle || '',
                       upStyle: navP(gk > 0 && groups[gk - 1].dn === g.dn),
                       downStyle: navP(gk < groups.length - 1 && groups[gk + 1].dn === g.dn),
                       addStyle: navP(!this.state.pbAddBusy && !!g.dn),
@@ -16564,6 +16598,11 @@ class Component extends DCLogic {
                       frMoveNext: () => { if (fr) this.pbMoveShot(fr.ref, 1); }
                     };
                   })(),
+                  frIsHero: !!(frSlot && frSlot.hero),
+                  frTextChips: [[false, 'แสดง'], [true, 'ไม่แสดง']].map(([v, label]) => ({
+                    label, style: (fr && this.pbNoTextOf(fr.ref) === v) ? zOn : zOff,
+                    on: () => { if (fr) this.setPbNoText(fr.ref, v); }
+                  })),
                   frSizeChips: ['', 'bleed', 'one', 'tall', 'small'].map(k => ({
                     label: this.pbSizeLabels[k], style: frSize === k ? zOn : zOff,
                     on: () => { if (fr) this.setPbSize(fr.ref, k); }
