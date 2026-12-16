@@ -4584,8 +4584,19 @@ class Component extends DCLogic {
   }
   _pickNewer(l, r) {
     const lm = l._m || 0, rm = r._m || 0;
-    let w = (lm !== rm) ? (lm > rm ? l : r)
-      : (JSON.stringify(l) >= JSON.stringify(r) ? l : r); // เท่ากัน — เลือกแบบเดียวกันทุกเครื่อง (กันลูป)
+    // เท่ากัน — เลือกแบบเดียวกันทุกเครื่อง (กันลูป)
+    // ⚠⚠ 16 ธ.ค. 2569: ก่อนเทียบตัวอักษร ให้ฉบับที่มีตัวชี้ idb: น้อยกว่าชนะ
+    //   hoistImages เปลี่ยน idb:p… เป็นลิงก์คลาวด์โดยไม่แตะ _m → สองฉบับ _m เท่ากัน ต่างกันแค่รูป
+    //   เดิมเทียบ JSON ตรงๆ: "idb:" ('i') > "https:" ('h') → ฉบับที่ยังไม่อัปชนะทุกครั้ง
+    //   = เครื่องที่ไม่มีไฟล์ดันตัวชี้ idb กลับขึ้นคลาวด์ทับลิงก์ที่อัปแล้ว รูปค้างวนไม่จบ (เจ้าของเจอกับแรงบันดาลใจ Samsung + iPhone)
+    //   จำนวนตัวชี้คิดจากเนื้อหาล้วน ทุกเครื่องจึงยังเลือกฉบับเดียวกัน
+    let w;
+    if (lm !== rm) w = lm > rm ? l : r;
+    else {
+      const sl = JSON.stringify(l), sr = JSON.stringify(r);
+      const il = (sl.match(/idb:p\d+/g) || []).length, ir = (sr.match(/idb:p\d+/g) || []).length;
+      w = il !== ir ? (il < ir ? l : r) : (sl >= sr ? l : r);
+    }
     // เรื่องเล่า: รวม "รายตอน" ไม่ใช่ทับทั้งเล่ม — สองเครื่องแก้คนละตอนต้องไม่กินกัน
     const o = w === l ? r : l;
     if (Array.isArray(w.chapters) && Array.isArray(o.chapters)) {
@@ -16330,7 +16341,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.16d',
+      appVersion: '2026.12.16e',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
