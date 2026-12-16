@@ -13157,7 +13157,8 @@ class Component extends DCLogic {
     const pages = [{ kind: 'cover' }];
     let li = 0;
     const port = s => s && s.r < 0.95;
-    const sz = s => this.pbFitSize(s, this.pbSizeOf(s && s.ref), !!D.fit);
+    // เล่มจากลิงก์แชร์: กรอบที่เจ้าของเลือกมากับแปลน (s.sz) — เครื่องคนดูไม่มี wtn-pb-size ของเจ้าของ
+    const sz = s => this.pbFitSize(s, (s && s.sz != null) ? s.sz : this.pbSizeOf(s && s.ref), !!D.fit);
     (D.days || []).forEach(d => {
       const rest = d.shots.slice();
       const wide = s => s && s.r >= 1.15 && (s.w || 0) >= (D.fit ? 2200 : 1400);
@@ -13603,9 +13604,9 @@ class Component extends DCLogic {
       (d.shots || []).forEach(s => {
         const u = this._cloudSrc(s.ref) || this._cloudSrc(s.u);
         if (!u) { miss++; return; }
-        shots.push({ u, ref: s.ref, r: s.r, w: s.w, h: s.h, sty: this.pbImgStyle(s), nm: s.nm || '', nt: this.pbNoTextOf(s.ref) ? 1 : 0 });
+        shots.push({ u, ref: s.ref, r: s.r, w: s.w, h: s.h, sty: this.pbImgStyle(s), nm: s.nm || '', nt: this.pbNoTextOf(s.ref) ? 1 : 0, sz: this.pbSizeOf(s.ref) });
       });
-      if (shots.length) days.push({ n: d.n, label: d.label, title: d.title, places: (d.places || []).slice(0, 3), shots });
+      if (shots.length) days.push({ n: d.n, label: d.label, title: d.title, places: (d.places || []).slice(0, 3), shots, pinned: !!d.pinned });
     });
     const cover = this._cloudSrc(D.cover) || ((days[0] || {}).shots || [{}])[0].u || '';
     const plan = { v: 1, shared: true, quality: 'screen',
@@ -13632,14 +13633,16 @@ class Component extends DCLogic {
     this._sbBusy = true;
     this.setState({ sbOpen: true, sbBusy: true, sbLink: '', sbMiss: 0 });
     try {
-      const D = (this._pbData && (this._pbData.days || []).length) ? this._pbData : (this._pbData = await this.pbGather());
+      // รวบรวมใหม่ทุกครั้ง — _pbData อาจค้างจากทริปอื่น หรือก่อนปรับกรอบ/ซ่อนตัวหนังสือ
+      const D = this._pbData = await this.pbGather();
       const { plan, miss } = this.pbSharePlan(D);
       if (!plan.days.length) {
         this.setState({ sbOpen: false, sbBusy: false });
         this.showToast('รูปในเล่มนี้ยังอยู่แต่ในเครื่อง — ต้องสำรองรูปขึ้นคลาวด์ก่อนถึงจะแชร์ได้');
         return;
       }
-      const trip = this.ebTripId(), map = this.pbShareMap(), cur = map[trip] || {};
+      // ⚠ ต้องเป็น pbTripId (ทริปที่เปิดอยู่) — ebTripId ยึดเรื่องเล่าที่ค้างอยู่ เคยทำให้แชร์ทริปหนึ่งไปทับลิงก์ของอีกทริป
+      const trip = this.pbTripId(), map = this.pbShareMap(), cur = map[trip] || {};
       const id = cur.id || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
       const vis = cur.vis || 'link';
       await be.saveBook({ id, kind: 'photo', vis, title: plan.title, cover: plan.cover,
@@ -13654,7 +13657,7 @@ class Component extends DCLogic {
     } finally { this._sbBusy = false; }
   }
   async setSbVis(vis) {
-    const trip = this.ebTripId(), map = this.pbShareMap(), cur = map[trip];
+    const trip = this.pbTripId(), map = this.pbShareMap(), cur = map[trip];
     if (!cur || !cur.id) return;
     this.setState({ sbVis: vis });
     map[trip] = { ...cur, vis };
@@ -16239,7 +16242,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.16a',
+      appVersion: '2026.12.16b',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
