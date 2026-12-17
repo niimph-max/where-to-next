@@ -3378,6 +3378,12 @@
                       </sc-for>
                     </div>
                   </div>
+                  <sc-if value="{{ pg.capShow }}" hint-placeholder-val="{{ false }}">
+                    <div style="position:absolute;left:0;right:0;bottom:0;padding:22% 5.7% 5.7%;background:linear-gradient(180deg,rgba(20,16,13,0),rgba(20,16,13,.78));pointer-events:none;color:#fffaf0">
+                      <div style="font:600 8.5px 'Anuphan';letter-spacing:1.4px;color:#e9b48a;margin-bottom:3px">{{ pg.capKick }}</div>
+                      <div style="font:400 15px/1.25 'Chonburi';overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ pg.capTitle }}</div>
+                    </div>
+                  </sc-if>
                 </div>
               </div>
             </sc-for>
@@ -3396,7 +3402,8 @@
               </div>
             </div>
           </sc-if>
-          <button onClick="{{ pbFrDone }}" style="width:100%;min-height:54px;margin-top:24px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer">สร้างเล่มด้วยกรอบนี้</button>
+          <button onClick="{{ pbRestoreOrd }}" style="width:100%;min-height:46px;margin-top:22px;border:1px dashed rgba(43,36,32,.25);background:transparent;color:#6b5f52;font:600 13.5px 'Anuphan';border-radius:12px;cursor:pointer">{{ pbRestoreLabel }}</button>
+          <button onClick="{{ pbFrDone }}" style="width:100%;min-height:54px;margin-top:14px;border:none;background:#c05f39;color:#fff;font:600 16px 'Anuphan';border-radius:14px;cursor:pointer">สร้างเล่มด้วยกรอบนี้</button>
         </div>
       </sc-if>
 
@@ -3753,6 +3760,10 @@
         </div>
         <div style="font:600 12.5px 'Anuphan';color:#a89d8b;margin-bottom:7px">กรอบของรูปนี้ในเล่ม</div>
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"><sc-for list="{{ frSizeChips }}" as="zc" hint-placeholder-count="5"><button onClick="{{ zc.on }}" style="{{ zc.style }}">{{ zc.label }}</button></sc-for></div>
+        <sc-if value="{{ frIsHero }}" hint-placeholder-val="{{ false }}">
+          <div style="font:600 12.5px 'Anuphan';color:#a89d8b;margin-bottom:7px">ตัวหนังสือบนรูป (ชื่อวัน · ชื่อโมเมนต์)</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px"><sc-for list="{{ frTextChips }}" as="tc" hint-placeholder-count="2"><button onClick="{{ tc.on }}" style="{{ tc.style }}">{{ tc.label }}</button></sc-for></div>
+        </sc-if>
       </sc-if>
       <div style="font:500 13px 'Anuphan';color:#a89d8b;text-align:center;margin-bottom:10px">ลากรูปเพื่อเลือกส่วนที่อยากให้เห็น</div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
@@ -4574,8 +4585,19 @@ class Component extends DCLogic {
   }
   _pickNewer(l, r) {
     const lm = l._m || 0, rm = r._m || 0;
-    let w = (lm !== rm) ? (lm > rm ? l : r)
-      : (JSON.stringify(l) >= JSON.stringify(r) ? l : r); // เท่ากัน — เลือกแบบเดียวกันทุกเครื่อง (กันลูป)
+    // เท่ากัน — เลือกแบบเดียวกันทุกเครื่อง (กันลูป)
+    // ⚠⚠ 16 ธ.ค. 2569: ก่อนเทียบตัวอักษร ให้ฉบับที่มีตัวชี้ idb: น้อยกว่าชนะ
+    //   hoistImages เปลี่ยน idb:p… เป็นลิงก์คลาวด์โดยไม่แตะ _m → สองฉบับ _m เท่ากัน ต่างกันแค่รูป
+    //   เดิมเทียบ JSON ตรงๆ: "idb:" ('i') > "https:" ('h') → ฉบับที่ยังไม่อัปชนะทุกครั้ง
+    //   = เครื่องที่ไม่มีไฟล์ดันตัวชี้ idb กลับขึ้นคลาวด์ทับลิงก์ที่อัปแล้ว รูปค้างวนไม่จบ (เจ้าของเจอกับแรงบันดาลใจ Samsung + iPhone)
+    //   จำนวนตัวชี้คิดจากเนื้อหาล้วน ทุกเครื่องจึงยังเลือกฉบับเดียวกัน
+    let w;
+    if (lm !== rm) w = lm > rm ? l : r;
+    else {
+      const sl = JSON.stringify(l), sr = JSON.stringify(r);
+      const il = (sl.match(/idb:p\d+/g) || []).length, ir = (sr.match(/idb:p\d+/g) || []).length;
+      w = il !== ir ? (il < ir ? l : r) : (sl >= sr ? l : r);
+    }
     // เรื่องเล่า: รวม "รายตอน" ไม่ใช่ทับทั้งเล่ม — สองเครื่องแก้คนละตอนต้องไม่กินกัน
     const o = w === l ? r : l;
     if (Array.isArray(w.chapters) && Array.isArray(o.chapters)) {
@@ -5350,7 +5372,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.15f'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.16d'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -12016,6 +12038,11 @@ class Component extends DCLogic {
   //   หน้าเดียวกันจึงขึ้น "198 รูป" กับ "ทริปนี้ยังไม่มีรูป" พร้อมกัน — จำลองซ้ำได้แล้ว
   //   ⚠ เปิดเล่มจากชั้นหนังสือ (_ebStoryOverride / _ebTripOverride) ต้องเคารพของเดิม ห้ามไปทับ
   pbTripId() {
+    // ⚠⚠ หน้าปรับกรอบ/ตรวจเล่มไม่ใช่หน้า summary — เดิมหล่นไป ebTripId() (เรื่องเล่าที่ค้างอยู่)
+    //   ลำดับรูปที่ลากจัดจึงถูกบันทึกใต้ทริปอื่น/คีย์ว่าง แล้วหายเมื่อรวบรวมเล่มใหม่ (เจ้าของเจอ 16 ธ.ค. 2569)
+    //   → จำทริปไว้ตอนเปิดหน้าพวกนี้ (_pbFrameTrip) แล้วใช้ตัวนั้นตลอดที่อยู่ในหน้า
+    const sc = this.state.screen;
+    if ((sc === 'pbFrame' || sc === 'pbCheck') && this._pbFrameTrip != null) return this._pbFrameTrip;
     if (this._ebStoryOverride || this._ebTripOverride) return this.ebTripId();
     if (this.state.screen === 'summary' && this.state.trip) return this.state.trip;
     return this.ebTripId();
@@ -12855,6 +12882,27 @@ class Component extends DCLogic {
       localStorage.setItem('wtn-pb-order', JSON.stringify(all));
     } catch (e) {}
   }
+  // กู้ลำดับที่เคยถูกบันทึกใต้คีย์ผิด (บั๊ก pbTripId บนหน้าปรับกรอบ ก่อน 2026.12.16c)
+  //   ไล่คีย์อื่นใน wtn-pb-order วันเดียวกัน ถ้ารูปในลำดับนั้นเป็นรูปของวันนี้อย่างน้อยครึ่ง → ก๊อปมาไว้ใต้ทริปนี้
+  //   ref คือรูปแต่ละใบ (ไม่ซ้ำข้ามทริป) จึงไม่หยิบลำดับของทริปอื่นมาผิด · ไม่ลบของเดิมที่คีย์ผิด
+  _pbOrderHeal(trip, dayIdx, refs) {
+    try {
+      if (!trip || !refs || !refs.length) return null;
+      const all = this.pbOrders, mine = new Set(refs);
+      let best = null, bestHit = 0;
+      Object.keys(all).forEach(k => {
+        if (k === trip) return;
+        const v = all[k] && all[k][dayIdx];
+        if (!Array.isArray(v) || !v.length) return;
+        const hit = v.filter(r => mine.has(r)).length;
+        if (hit * 2 >= v.length && hit * 2 >= Math.min(refs.length, v.length) && hit > bestHit) { best = v; bestHit = hit; }
+      });
+      if (!best) return null;
+      all[trip] = all[trip] || {}; all[trip][dayIdx] = best.slice();
+      localStorage.setItem('wtn-pb-order', JSON.stringify(all));
+      return best.slice();
+    } catch (e) { return null; }
+  }
   // สลับลำดับรูปภายในวันเดียวกัน (ลำดับนี้คือลำดับที่รูปไหลลงหน้า)
   pbMoveShot(ref, dir) {
     const D = this._pbData; if (!D || !ref) return;
@@ -12898,6 +12946,21 @@ class Component extends DCLogic {
     if (!v) delete all[String(ref)]; else all[String(ref)] = v;
     try { localStorage.setItem('wtn-pb-size', JSON.stringify(all)); } catch (e) {}
     this.forceUpdate();
+  }
+  // ── ตัวหนังสือบนหน้ารูปเต็ม: ซ่อนได้ทีละรูป (ชื่อวัน/ชื่อที่ทับหน้าคน) · คีย์ด้วย ref เหมือน wtn-pb-focal ──
+  get pbNoTexts() { try { return JSON.parse(localStorage.getItem('wtn-pb-notext')) || {}; } catch (e) { return {}; } }
+  pbNoTextOf(ref) { return !!this.pbNoTexts[String(ref || '')]; }
+  setPbNoText(ref, on) {
+    if (!ref) return;
+    const all = this.pbNoTexts;
+    if (on) all[String(ref)] = 1; else delete all[String(ref)];
+    try { localStorage.setItem('wtn-pb-notext', JSON.stringify(all)); } catch (e) {}
+    this.forceUpdate();
+  }
+  // หัวข้อบนหน้ารูปเต็ม = ชื่อโมเมนต์ของรูปนั้น · รูปที่เพิ่มเองจากเครื่องไม่มีโมเมนต์ → หัวข้อของวัน
+  pbHeroTitle(s, d) {
+    const ttl = String((d && d.title) || '').replace(/^\s*วันที่\s*\d+\s*[·:\-]\s*/, '').trim() || (d && d.title) || '';
+    return (s && s.nm) || ttl;
   }
   pbSizeLabels = { '': 'อัตโนมัติ', bleed: 'เต็มหน้าไม่มีขอบ', one: 'เดี่ยวมีขอบ', tall: 'ครึ่งหน้าแนวตั้ง', small: 'ช่องเล็ก' };
   savePbFocal(ref, f) {
@@ -12994,6 +13057,7 @@ class Component extends DCLogic {
     this._pbChkBusy = true;
     this.setState({ pbBusy: true, pbPct: 6 });
     try {
+      this._pbFrameTrip = this.pbTripId();
       this._pbData = await this.pbGather();
       if (!this._pbData.days.length) { this.showToast('ทริปนี้ยังไม่มีรูปที่เลือกไว้สำหรับโฟโต้บุ๊ก'); return; }
       this.setState({ pbAud: this.pbAudit(this._pbData), pbOpen: false });
@@ -13133,7 +13197,8 @@ class Component extends DCLogic {
     const pages = [{ kind: 'cover' }];
     let li = 0;
     const port = s => s && s.r < 0.95;
-    const sz = s => this.pbFitSize(s, this.pbSizeOf(s && s.ref), !!D.fit);
+    // เล่มจากลิงก์แชร์: กรอบที่เจ้าของเลือกมากับแปลน (s.sz) — เครื่องคนดูไม่มี wtn-pb-size ของเจ้าของ
+    const sz = s => this.pbFitSize(s, (s && s.sz != null) ? s.sz : this.pbSizeOf(s && s.ref), !!D.fit);
     (D.days || []).forEach(d => {
       const rest = d.shots.slice();
       const wide = s => s && s.r >= 1.15 && (s.w || 0) >= (D.fit ? 2200 : 1400);
@@ -13198,6 +13263,8 @@ class Component extends DCLogic {
       if (!p.shots || !p.shots.length) return;
       p.shots.forEach((s, i) => out.push({
         page: pi + 1, ref: s.ref, u: s.u, cls: p.cls, hero: p.kind === 'hero', dayo: !!p.dayo,
+        heroTitle: p.kind === 'hero' ? this.pbHeroTitle(s, p.day) : '',
+        heroKick: p.kind === 'hero' && p.day ? ('วันที่ ' + String(p.day.n).padStart(2, '0') + (p.day.label ? ' · ' + p.day.label : '')) : '',
         aspect: this.pbSlotAspect(p.cls, i, !!p.dayo),
         day: p.day ? ('วันที่ ' + p.day.n) : '', dn: p.day ? p.day.n : null,
         slotName: p.kind === 'hero' ? 'รูปเต็มหน้า' : (p.shots.length > 1 ? ('ช่องที่ ' + (i + 1) + ' จาก ' + p.shots.length) : 'รูปเดียวเต็มหน้า')
@@ -13210,6 +13277,7 @@ class Component extends DCLogic {
     this._pbFrBusy = true;
     this.setState({ pbBusy: true, pbPct: 5, pbFrLoading: true });
     try {
+      this._pbFrameTrip = this.pbTripId();
       this._pbData = await this.pbGather();
       if (!this._pbData.days.length) { this.showToast('ทริปนี้ยังไม่มีรูปที่เลือกไว้สำหรับโฟโต้บุ๊ก'); return; }
       this.setState({ pbOpen: false });
@@ -13274,6 +13342,65 @@ class Component extends DCLogic {
     if (on) { if (cur.indexOf(ref) < 0) cur.push(ref); } else cur = cur.filter(r => r !== ref);
     if (cur.length) all[k] = cur; else delete all[k];
     try { localStorage.setItem('wtn-pb-off', JSON.stringify(all)); } catch (e) {}
+  }
+  // กู้ลำดับรูปของทริปนี้จากสำรองบนคลาวด์ (backup_versions 7 ชุด) — แตะเฉพาะ wtn-pb-order ของทริปนี้
+  //   ทำเพราะบั๊กหน้าปรับกรอบบันทึกลำดับผิดทริป (แก้ 16c) — เจ้าของใช้เว็บบน iPhone จึงต้องกดได้ในแอป ไม่ใช่สคริปต์ในคอนโซล
+  //   ลำดับในสำรองอาจอยู่ใต้คีย์ผิดด้วย → ใช้กติกาเดียวกับ _pbOrderHeal (รูปของวันนั้น ≥ ครึ่ง)
+  async pbRestoreOrder() {
+    const be = window.WTNBackend;
+    if (this.state.pbRestBusy) return;
+    if (!be || !be._uid) { this.showToast('ต้องเข้าสู่ระบบก่อน ถึงจะเปิดสำรองบนคลาวด์ได้'); return; }
+    const trip = this.pbTripId(), D = this._pbData;
+    if (!trip || !D) return;
+    const dayRefs = {};
+    // รูปทั้งหมดของแต่ละวัน (รวมรูปที่เอาออกจากเล่ม) — ใช้จับคู่ลำดับในสำรอง
+    (D.days || []).forEach(d => { dayRefs[d.n - 1] = d.shots.map(s => s.ref); });
+    (D.off || D.offOut || []).forEach(o => { if (o && o.ref != null && dayRefs[o.i]) dayRefs[o.i].push(o.ref); });
+    this.setState({ pbRestBusy: true });
+    try {
+      const vers = await be.listBackupVersions();
+      const curAll = this.pbOrders, cur = curAll[trip] || {}, seen = {}, cands = [];
+      for (const v of vers) {
+        let all = {};
+        try {
+          const bk = await be.getBackupVersion(v.id), m = bk && (bk.data || bk);
+          all = JSON.parse((m && m['wtn-pb-order']) || '{}') || {};
+        } catch (e) { continue; }
+        const ord = {};
+        Object.keys(dayRefs).forEach(i => {
+          const refs = dayRefs[i], mine = new Set(refs);
+          let best = (all[trip] && Array.isArray(all[trip][i]) && all[trip][i].length) ? all[trip][i] : null, bestHit = 0;
+          if (!best) Object.keys(all).forEach(k => {
+            const o = all[k] && all[k][i];
+            if (!Array.isArray(o) || !o.length) return;
+            const hit = o.filter(r => mine.has(r)).length;
+            if (hit * 2 >= o.length && hit * 2 >= Math.min(refs.length, o.length) && hit > bestHit) { best = o; bestHit = hit; }
+          });
+          if (best) ord[i] = best.slice();
+        });
+        const n = Object.keys(ord).length;
+        if (!n) continue;
+        const diff = Object.keys(ord).filter(i => JSON.stringify(ord[i]) !== JSON.stringify(cur[i])).length;
+        const sig = JSON.stringify(ord);
+        if (!diff || seen[sig]) continue;
+        seen[sig] = 1;
+        cands.push({ at: v.at, ord, n, diff });
+      }
+      if (!cands.length) { this.showToast('ไม่เจอลำดับที่ต่างจากตอนนี้ ในสำรองทั้ง ' + vers.length + ' ชุด'); return; }
+      const fmt = t => new Date(t).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+      const list = cands.map((c, k) => (k + 1) + ') สำรองเมื่อ ' + fmt(c.at) + ' — ลำดับต่างจากตอนนี้ ' + c.diff + ' วัน').join('\n');
+      const ans = window.prompt('เลือกสำรองที่จะเอาลำดับรูปกลับมา (พิมพ์เลข)\n\n' + list + '\n\nเปลี่ยนเฉพาะลำดับรูปของทริปนี้ — กรอบ/ซูม/รูปอื่นไม่ถูกแตะ', '1');
+      const k = parseInt(ans, 10) - 1;
+      if (!(k >= 0 && k < cands.length)) return;
+      const all = this.pbOrders;
+      all[trip] = Object.assign({}, all[trip] || {}, cands[k].ord);
+      localStorage.setItem('wtn-pb-order', JSON.stringify(all));
+      await this.pbRefresh();
+      this.showToast('✓ เอาลำดับรูปกลับมาแล้ว ' + cands[k].diff + ' วัน (สำรองเมื่อ ' + fmt(cands[k].at) + ')');
+    } catch (e) {
+      console.warn('[wtn] pb restore order', e);
+      this.showToast('เปิดสำรองไม่สำเร็จ ลองอีกครั้ง');
+    } finally { this.setState({ pbRestBusy: false }); }
   }
   async pbRefresh() {
     try { this._pbData = await this.pbGather(); } catch (e) { console.warn('[wtn] pb regather', e); }
@@ -13421,17 +13548,18 @@ class Component extends DCLogic {
       // รูปที่ผู้ใช้กด "เอาออกจากเล่ม" — ข้ามตอนจัดเล่ม แต่เก็บไว้ให้กดเอากลับได้ที่ท้ายหน้า
       const off = new Set(this.pbOffOf(trip, i));
       for (const r of off) { try { offOut.push({ ref: r, i, day: 'วันที่ ' + (i + 1), u: await this.resolvePhoto(r) }); } catch (e) {} }
-      const push = (u, ref) => { const r = ref || u; if (u && !seen[u] && !off.has(r)) { seen[u] = 1; items.push({ u, ref: r }); } };
+      // nm = ชื่อโมเมนต์ที่รูปนี้มา — หน้ารูปเต็มใช้เป็นหัวข้อของรูปนั้น (เดิมทุกหน้าในวันได้ชื่อโมเมนต์แรกของวัน)
+      const push = (u, ref, nm) => { const r = ref || u; if (u && !seen[u] && !off.has(r)) { seen[u] = 1; items.push({ u, ref: r, nm: String(nm || '').trim() }); } };
       // โฟโต้บุ๊กใช้เฉพาะรูปจากโมเมนต์ที่ติ๊กไว้ — ไม่ดึงปก/รูปของเรื่องเล่า (มักเป็นรูปเดิมอัปซ้ำ → ซ้ำในเล่ม)
       for (const c of list) {
         if (!this.ciWantsPb(c)) continue;
-        for (const p of (c.photos || []).slice(0, 6)) { if (this.spriteOf(p)) continue; const r = await this.resolvePhoto(p); push(r, p); }
+        for (const p of (c.photos || []).slice(0, 6)) { if (this.spriteOf(p)) continue; const r = await this.resolvePhoto(p); push(r, p, c.name); }
       }
       // รูปที่เพิ่มเองเข้าวันนี้ — ต่อท้ายรูปจากโมเมนต์ · ลำดับจริงยังจัดได้ในหน้าปรับกรอบ
       for (const r of this.pbExtraOf(trip, i)) { const u = await this.resolvePhoto(r); push(u, r); }
       if (!items.length) continue;
-      const shots = await Promise.all(items.map(it => this._shotMeta(it.u).then(m => ({ ...m, ref: it.ref }))));
-      const ord = this.pbOrderOf(i);
+      const shots = await Promise.all(items.map(it => this._shotMeta(it.u).then(m => ({ ...m, ref: it.ref, nm: it.nm }))));
+      const ord = this.pbOrderOf(i) || this._pbOrderHeal(trip, i, shots.map(s => s.ref));
       if (ord && ord.length) {
         const pos = {}; ord.forEach((r, k) => { pos[r] = k; });
         shots.sort((a, b) => {
@@ -13576,9 +13704,9 @@ class Component extends DCLogic {
       (d.shots || []).forEach(s => {
         const u = this._cloudSrc(s.ref) || this._cloudSrc(s.u);
         if (!u) { miss++; return; }
-        shots.push({ u, ref: s.ref, r: s.r, w: s.w, h: s.h, sty: this.pbImgStyle(s) });
+        shots.push({ u, ref: s.ref, r: s.r, w: s.w, h: s.h, sty: this.pbImgStyle(s), nm: s.nm || '', nt: this.pbNoTextOf(s.ref) ? 1 : 0, sz: this.pbSizeOf(s.ref) });
       });
-      if (shots.length) days.push({ n: d.n, label: d.label, title: d.title, places: (d.places || []).slice(0, 3), shots });
+      if (shots.length) days.push({ n: d.n, label: d.label, title: d.title, places: (d.places || []).slice(0, 3), shots, pinned: !!d.pinned });
     });
     const cover = this._cloudSrc(D.cover) || ((days[0] || {}).shots || [{}])[0].u || '';
     const plan = { v: 1, shared: true, quality: 'screen',
@@ -13605,14 +13733,16 @@ class Component extends DCLogic {
     this._sbBusy = true;
     this.setState({ sbOpen: true, sbBusy: true, sbLink: '', sbMiss: 0 });
     try {
-      const D = (this._pbData && (this._pbData.days || []).length) ? this._pbData : (this._pbData = await this.pbGather());
+      // รวบรวมใหม่ทุกครั้ง — _pbData อาจค้างจากทริปอื่น หรือก่อนปรับกรอบ/ซ่อนตัวหนังสือ
+      const D = this._pbData = await this.pbGather();
       const { plan, miss } = this.pbSharePlan(D);
       if (!plan.days.length) {
         this.setState({ sbOpen: false, sbBusy: false });
         this.showToast('รูปในเล่มนี้ยังอยู่แต่ในเครื่อง — ต้องสำรองรูปขึ้นคลาวด์ก่อนถึงจะแชร์ได้');
         return;
       }
-      const trip = this.ebTripId(), map = this.pbShareMap(), cur = map[trip] || {};
+      // ⚠ ต้องเป็น pbTripId (ทริปที่เปิดอยู่) — ebTripId ยึดเรื่องเล่าที่ค้างอยู่ เคยทำให้แชร์ทริปหนึ่งไปทับลิงก์ของอีกทริป
+      const trip = this.pbTripId(), map = this.pbShareMap(), cur = map[trip] || {};
       const id = cur.id || ('b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
       const vis = cur.vis || 'link';
       await be.saveBook({ id, kind: 'photo', vis, title: plan.title, cover: plan.cover,
@@ -13627,7 +13757,7 @@ class Component extends DCLogic {
     } finally { this._sbBusy = false; }
   }
   async setSbVis(vis) {
-    const trip = this.ebTripId(), map = this.pbShareMap(), cur = map[trip];
+    const trip = this.pbTripId(), map = this.pbShareMap(), cur = map[trip];
     if (!cur || !cur.id) return;
     this.setState({ sbVis: vis });
     map[trip] = { ...cur, vis };
@@ -13729,10 +13859,13 @@ class Component extends DCLogic {
       if (p.kind === 'cover' || p.kind === 'end') return;
       const d = p.day;
       const ttl = String(d.title || '').replace(/^\s*วันที่\s*\d+\s*[·:\-]\s*/, '').trim() || d.title;
-      const cap = '<div class="cap"><span>' + dayKick(d) + '</span><span>' + E(d.places.slice(0, 2).join('  ·  ')) + '</span></div>';
+      // มุมขวาล่าง = ชื่อโมเมนต์ของรูปในหน้านี้ (ไม่มี → ชื่อที่ของวัน แบบเดิม)
+      const pn = []; p.shots.forEach(s => { if (s.nm && pn.indexOf(s.nm) < 0) pn.push(s.nm); });
+      const cap = '<div class="cap"><span>' + dayKick(d) + '</span><span>' + E((pn.length ? pn : (d.places || [])).slice(0, 2).join('  ·  ')) + '</span></div>';
       if (p.kind === 'hero') {
-        out.push(page(IM(p.shots[0], 'bleed') + '<div class="scrim"></div>' +
-          '<div class="op"><div class="k">' + dayKick(d) + '</div><h3>' + E(ttl) + '</h3></div>'));
+        const s0 = p.shots[0], nt = s0.nt != null ? !!s0.nt : this.pbNoTextOf(s0.ref);
+        out.push(page(IM(s0, 'bleed') + (nt ? '' : '<div class="scrim"></div>' +
+          '<div class="op"><div class="k">' + dayKick(d) + '</div><h3>' + E(this.pbHeroTitle(s0, d)) + '</h3></div>')));
       } else if (p.kind === 'dayopen') {
         out.push(page('<div class="sheet dayo"><div class="dayh"><div class="k">' + dayKick(d) + '</div><h3>' + E(ttl) + '</h3></div>' +
           '<div class="g ' + p.cls + '">' + p.shots.map(s => IM(s)).join('') + '</div>' + cap + wm + '</div>'));
@@ -16209,7 +16342,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.15i',
+      appVersion: '2026.12.16e',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -16522,12 +16655,15 @@ class Component extends DCLogic {
                     slots.forEach(s => {
                       const last = groups[groups.length - 1];
                       if (last && last.page === s.page) last.items.push({ s, i: gi++ });
-                      else groups.push({ page: s.page, day: s.day, dn: s.dn, cls: s.cls, hero: s.hero, dayo: s.dayo, items: [{ s, i: gi++ }] });
+                      else groups.push({ page: s.page, day: s.day, dn: s.dn, cls: s.cls, hero: s.hero, dayo: s.dayo, heroTitle: s.heroTitle, heroKick: s.heroKick, items: [{ s, i: gi++ }] });
                     });
                     const navP = on => 'flex:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid rgba(43,36,32,.14);background:#fffaf0;color:#8a7d6f;cursor:' + (on ? 'pointer' : 'default') + ';opacity:' + (on ? '1' : '.28');
                     return groups.map((g, gk) => ({
                       label: 'หน้า ' + g.page + (g.day ? ' · ' + g.day : ''),
-                      meta: g.hero ? 'รูปเต็มหน้า' : (g.items.length + ' รูป'),
+                      meta: g.hero ? ('รูปเต็มหน้า' + (this.pbNoTextOf(g.items[0].s.ref) ? ' · ซ่อนชื่อ' : '')) : (g.items.length + ' รูป'),
+                      // ตัวอย่างตัวหนังสือบนหน้ารูปเต็ม ให้เห็นก่อนสร้างเล่มว่าทับอะไรอยู่
+                      capShow: !!g.hero && !this.pbNoTextOf(g.items[0].s.ref),
+                      capKick: g.heroKick || '', capTitle: g.heroTitle || '',
                       upStyle: navP(gk > 0 && groups[gk - 1].dn === g.dn),
                       downStyle: navP(gk < groups.length - 1 && groups[gk + 1].dn === g.dn),
                       addStyle: navP(!this.state.pbAddBusy && !!g.dn),
@@ -16547,6 +16683,8 @@ class Component extends DCLogic {
                       })
                     }));
                   })(),
+                  pbRestoreOrd: () => this.pbRestoreOrder(),
+                  pbRestoreLabel: this.state.pbRestBusy ? 'กำลังเปิดสำรอง…' : '↺ กู้ลำดับรูปจากสำรองบนคลาวด์',
                   pbFrDone: () => { this.setState({ pbOpen: true, pbUrl: '', pbPct: 0 }); this.back(); this.makePhotobook(); },
                   frOpen: !!fr,
                   frPbTools: sc === 'pbFrame' || sc === 'pbCheck',
@@ -16565,6 +16703,11 @@ class Component extends DCLogic {
                       frMoveNext: () => { if (fr) this.pbMoveShot(fr.ref, 1); }
                     };
                   })(),
+                  frIsHero: !!(frSlot && frSlot.hero),
+                  frTextChips: [[false, 'แสดง'], [true, 'ไม่แสดง']].map(([v, label]) => ({
+                    label, style: (fr && this.pbNoTextOf(fr.ref) === v) ? zOn : zOff,
+                    on: () => { if (fr) this.setPbNoText(fr.ref, v); }
+                  })),
                   frSizeChips: ['', 'bleed', 'one', 'tall', 'small'].map(k => ({
                     label: this.pbSizeLabels[k], style: frSize === k ? zOn : zOff,
                     on: () => { if (fr) this.setPbSize(fr.ref, k); }
