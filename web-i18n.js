@@ -241,6 +241,7 @@
   "ความเป็นส่วนตัว": "Privacy",
   "ติดต่อ": "Contact",
   "เพจ Facebook": "Facebook page",
+  "กลุ่ม Facebook": "Facebook group",
 
   // ── alt ──
   "ตัวอย่างหน้าจอวันนี้ในแอป Vela": "The Today screen in the Vela app",
