@@ -16341,7 +16341,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.16e',
+      appVersion: '2026.12.20a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17259,7 +17259,7 @@ class Component extends DCLogic {
       ciSheetHost: sc === 'trip' || sc === 'map',   // ชีตเช็คอินต้องโผล่ทั้งหน้าทริปและหน้าแผนที่
       mapRef: el => { this._mapEl = el; if (el) setTimeout(() => this.initMap(), 0); },
       photoPendShow: this.pendPhotos() > 0,
-      fbGroupUrl: 'https://www.facebook.com/groups/1112021235137883',
+      fbGroupUrl: 'https://www.facebook.com/groups/onevela',
       fbWelcomeShow: this.fbWelcomeShow(),
       fbGroupJoin: () => { setTimeout(() => this.fbGroupDismiss(), 0); },   // ไม่ preventDefault — ให้ลิงก์เปิดหน้ากลุ่มตามปกติ
       fbGroupLater: () => this.fbGroupDismiss(),
