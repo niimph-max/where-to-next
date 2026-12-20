@@ -2253,12 +2253,22 @@
           <sc-if value="{{ dvIsNote }}" hint-placeholder-val="{{ false }}">
             <div style="flex:1;overflow-y:auto;padding:16px 20px 24px">
               <sc-if value="{{ dnView }}" hint-placeholder-val="{{ true }}">
-                <div style="font:500 15.5px/1.6 'Anuphan';color:#4a4239"><sc-for list="{{ dnBlocks }}" as="nb" hint-placeholder-count="0"><div style="{{ nb.style }}"><sc-if value="{{ nb.bullet }}" hint-placeholder-val="{{ false }}"><span style="flex:none;color:#c05f39;font-weight:700">•</span></sc-if><span style="flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:pretty"><sc-if value="{{ nb.hasLabel }}" hint-placeholder-val="{{ false }}"><b style="font-weight:600;color:#2b241f;margin-right:4px">{{ nb.label }}</b></sc-if>{{ nb.text }}</span></div></sc-for></div>
+                <div style="font:500 15.5px/1.6 'Anuphan';color:#4a4239"><sc-for list="{{ dnBlocks }}" as="nb" hint-placeholder-count="0"><div style="{{ nb.style }}"><sc-if value="{{ nb.bullet }}" hint-placeholder-val="{{ false }}"><span style="flex:none;color:#c05f39;font-weight:700">•</span></sc-if><span style="flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:pretty"><sc-if value="{{ nb.hasLabel }}" hint-placeholder-val="{{ false }}"><b style="font-weight:600;color:#2b241f;margin-right:4px">{{ nb.label }}</b></sc-if><sc-for list="{{ nb.segs }}" as="sg" hint-placeholder-count="1"><sc-if value="{{ sg.isLink }}" hint-placeholder-val="{{ false }}"><a href="{{ sg.url }}" target="_blank" rel="noopener" style="color:#c05f39;text-decoration:underline;word-break:break-all">{{ sg.text }}</a></sc-if><sc-if value="{{ sg.plain }}" hint-placeholder-val="{{ true }}"><span>{{ sg.text }}</span></sc-if></sc-for></span></div></sc-for></div>
+                <sc-if value="{{ dnHasPhotos }}" hint-placeholder-val="{{ false }}"><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:14px"><sc-for list="{{ dnPhotos }}" as="ph" hint-placeholder-count="0"><img src="{{ ph.src }}" onClick="{{ ph.open }}" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;background:#efe4d3;cursor:zoom-in;display:block"></sc-for></div></sc-if>
                 <sc-if value="{{ dnEmpty }}" hint-placeholder-val="{{ false }}"><div style="font:500 14.5px 'Anuphan';color:#a1927c">ยังไม่มีข้อความ — กด “แก้ไข” เพื่อเขียน</div></sc-if>
               </sc-if>
               <sc-if value="{{ dnEdit }}" hint-placeholder-val="{{ false }}">
                 <input value="{{ dnName }}" onInput="{{ setDnName }}" placeholder="หัวข้อ เช่น ข้อควรรู้เรื่องตั๋ว" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:11px;padding:10px 12px;font:600 17px 'Anuphan';color:#2b241f;outline:none;margin-bottom:10px">
                 <textarea value="{{ dnText }}" onInput="{{ setDnText }}" placeholder="พิมพ์หรือวางข้อความ ขึ้นบรรทัดด้วย - หรือ * จะเป็นข้อๆ" rows="14" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:11px;padding:10px 12px;font:500 15px/1.55 'IBM Plex Sans Thai Looped',sans-serif;color:#4a4239;outline:none;resize:vertical"></textarea>
+                <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin:14px 0 7px">รูป <span style="font-weight:500">(เช่น ภาพแคปหน้าจอ · ใส่ได้ {{ dnMaxPhotos }} รูป)</span></div>
+                <div style="display:flex;gap:9px;flex-wrap:wrap">
+                  <sc-for list="{{ dnPhotos }}" as="ph" hint-placeholder-count="0">
+                    <span style="position:relative;width:84px;height:112px;flex:none;border-radius:11px;overflow:hidden;background:#efe4d3"><img src="{{ ph.src }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"><button onClick="{{ ph.del }}" aria-label="เอารูปออก" style="position:absolute;top:3px;right:3px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(43,36,32,.6);color:#fff;font:600 16px/1 'Anuphan';cursor:pointer">×</button></span>
+                  </sc-for>
+                  <sc-if value="{{ dnCanAddPhoto }}" hint-placeholder-val="{{ true }}">
+                    <label style="width:84px;height:112px;flex:none;border-radius:11px;border:1.5px dashed rgba(43,36,32,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#8a7d6f;font:600 12.5px 'Anuphan';cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เพิ่มรูป<input type="file" accept="image/*" multiple="multiple" onChange="{{ addDnPhotos }}" style="display:none"></label>
+                  </sc-if>
+                </div>
               </sc-if>
             </div>
           </sc-if>
@@ -2796,7 +2806,7 @@
           <div style="padding:14px 20px 0">
             <a href="{{ fbGroupUrl }}" onClick="{{ fbGroupJoin }}" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:11px;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:16px;padding:12px 14px;min-height:44px;text-decoration:none">
               <span style="width:36px;height:36px;border-radius:10px;background:#f6efe2;display:flex;align-items:center;justify-content:center;flex:none"><svg width="19" height="19" viewBox="0 0 24 24" fill="#c05f39"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.7 0-6 1.3-6 3.5V19h7v-2.5c0-1.2.5-2.3 1.5-3.1A8 8 0 0 0 8 13zm8 0c-3 0-7 1.5-7 4v2h14v-2c0-2.5-4-4-7-4z"></path></svg></span>
-              <span style="flex:1;min-width:0"><span style="display:block;font:600 15px 'Anuphan';color:#2b241f">เข้ากลุ่มคนใช้ Vela</span><span style="display:block;font:500 12.5px 'Anuphan';color:#8a7d6f">กลุ่มปิดบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้</span></span>
+              <span style="flex:1;min-width:0"><span style="display:block;font:600 15px 'Anuphan';color:#2b241f">เข้ากลุ่มคนใช้ Vela</span><span style="display:block;font:500 12.5px 'Anuphan';color:#8a7d6f">กลุ่มบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้</span></span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9b79b" stroke-width="2" style="flex:none"><path d="M9 6l6 6-6 6"></path></svg>
             </a>
           </div>
@@ -4027,7 +4037,7 @@ class Component extends DCLogic {
   // จุดเตือนบนไอคอน "ฉัน" — เจ้าของ: "ไม่รู้ว่าโมเมนต์จะหายไปตอนไหน" (30 ต.ค. 69)
   //   เรื่องเล่าเคยหยุดซิงก์เงียบๆ ตั้งแต่ 12 ต.ค. เพราะสถานะซ่อนอยู่ท้ายหน้า "ฉัน" ไม่มีใครเลื่อนไปดู
   //   คืนข้อความเหตุผล หรือ '' ถ้าปกติ · ค้างส่งนับเฉพาะตอนออนไลน์ (ออฟไลน์ระหว่างเที่ยว = ปกติ ไม่ต้องเตือน)
-  // กลุ่มปิด Facebook ของคนใช้ Vela (5 ธ.ค. 69 · เจ้าของสั่ง) — ระบบเพิ่มคนเข้ากลุ่มเองไม่ได้ (FB ปิด Groups API) จึงพาไปหน้ากลุ่ม
+  // กลุ่ม Facebook ของคนใช้ Vela (5 ธ.ค. 69 · เจ้าของสั่ง · เปิดเป็นสาธารณะ 20 ธ.ค. 69) — ระบบเพิ่มคนเข้ากลุ่มเองไม่ได้ (FB ปิด Groups API) จึงพาไปหน้ากลุ่ม
   // การ์ดต้อนรับขึ้นครั้งเดียวหลังล็อกอิน · คีย์ wtn- ซิงก์ข้ามเครื่อง ปิดที่เครื่องไหนก็ไม่ขึ้นที่อื่นอีก
   fbGroupDismiss() { try { localStorage.setItem('wtn-fbgroup-seen', String(Date.now())); } catch (e) {} this.forceUpdate(); }
   fbWelcomeShow() {
@@ -5372,7 +5382,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.16d'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.20d'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -9610,6 +9620,48 @@ class Component extends DCLogic {
     this.saveDocs(list);
     this.setState({ openDocId: id, dnEdit: true });
     this.go('docView');
+  }
+  // โน้ตใน "ตั๋ว & เอกสาร": ลิงก์กดได้ + แนบรูป (20 ธ.ค. 2569 · เจ้าของขอ)
+  //   รูปเก็บ idb: ใน d.photos → hoistImages อัปขึ้นคลาวด์เอง (wtn-docs ขึ้นต้น wtn-) ห้ามเขียนโค้ดอัปซ้ำ
+  //   1600px q0.8 — มักเป็นภาพแคปที่มีตัวหนังสือ ต้องอ่านออกตอนขยาย
+  NOTE_MAX_PHOTOS = 12;
+  _linkSegs(t) {
+    const out = [], re = /(https?:\/\/[^\s<>"'）)]+|www\.[^\s<>"'）)]+)/gi;
+    let last = 0, m; t = String(t || '');
+    while ((m = re.exec(t))) {
+      let u = m[0].replace(/[.,;:!?…]+$/, ''); const end = m.index + u.length;
+      if (m.index > last) out.push({ isLink: false, plain: true, text: t.slice(last, m.index), url: '' });
+      out.push({ isLink: true, plain: false, text: u, url: /^https?:/i.test(u) ? u : 'https://' + u });
+      last = end; re.lastIndex = end;
+    }
+    if (last < t.length || !out.length) out.push({ isLink: false, plain: true, text: t.slice(last), url: '' });
+    return out;
+  }
+  addDocNotePhotos(ev) {
+    const MAXP = this.NOTE_MAX_PHOTOS, id = this.state.openDocId;
+    let files = Array.from((ev && ev.target && ev.target.files) || []).filter(f => /^image\//.test(f.type || ''));
+    if (ev && ev.target) ev.target.value = '';
+    const cur = () => ((this.docs.find(d => d.id === id) || {}).photos || []);
+    if (files.length > MAXP - cur().length) this.showToast('ใส่ได้สูงสุด ' + MAXP + ' รูป');
+    files = files.slice(0, Math.max(0, MAXP - cur().length));
+    files.forEach(f => {
+      const rd = new FileReader();
+      rd.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const M = 1600, r = Math.min(1, M / Math.max(im.width, im.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          this.stashPhoto(c.toDataURL('image/jpeg', 0.8)).then(ref => {
+            if (!ref) return;
+            this.saveDocs(this.docs.map(d => d.id === id ? { ...d, photos: [...(d.photos || []), ref].slice(0, MAXP) } : d));
+          });
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(f);
+    });
   }
   patchDocNote(patch) {
     const id = this.state.openDocId; if (!id) return;
@@ -16318,11 +16370,13 @@ class Component extends DCLogic {
         const d = this.openDoc;
         if (!d) return { dvName: '', dvNoFile: true, dvHasFile: false, dvIsPdf: false, dvIsImg: false, dvIsNote: false, dvDelLabel: 'ลบเอกสาร' };
         if (d.kind === 'note') {
-          const ed = !!this.state.dnEdit, blocks = this.noteBlocks(d.text);
+          const ed = !!this.state.dnEdit, blocks = this.noteBlocks(d.text).map(b => ({ ...b, segs: this._linkSegs(b.text) })), dph = d.photos || [], dfull = dph.map(p => this.px(p));
           return { dvName: d.name, dvUrl: '', dvHasFile: false, dvNoFile: false, dvIsPdf: false, dvIsImg: false, dvIsNote: true,
-            dnEdit: ed, dnView: !ed, dnBlocks: blocks, dnEmpty: !blocks.length, dnName: d.name === 'โน้ต' ? '' : (d.name || ''), dnText: d.text || '',
+            dnEdit: ed, dnView: !ed, dnBlocks: blocks, dnEmpty: !blocks.length && !(d.photos || []).length, dnName: d.name === 'โน้ต' ? '' : (d.name || ''), dnText: d.text || '',
             setDnName: e => this.patchDocNote({ name: e.target.value.trim() ? e.target.value : 'โน้ต' }),
             setDnText: e => this.patchDocNote({ text: e.target.value }),
+            dnPhotos: dph.map((p, pi) => ({ src: this.pxT(p), open: () => this.openLightbox(dfull, pi), del: () => this.patchDocNote({ photos: dph.filter((_, j) => j !== pi) }) })),
+            dnHasPhotos: dph.length > 0, dnCanAddPhoto: dph.length < this.NOTE_MAX_PHOTOS, dnMaxPhotos: this.NOTE_MAX_PHOTOS, addDnPhotos: e => this.addDocNotePhotos(e),
             dnEditLabel: ed ? 'เสร็จ' : 'แก้ไข', toggleDnEdit: () => this.setState({ dnEdit: !ed }),
             dvDelLabel: 'ลบโน้ต', deleteDocFn: () => this.askConfirm('ลบโน้ต “' + (d.name || 'โน้ต') + '”?', () => this.deleteDoc(d.id)) };
         }
@@ -16342,7 +16396,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.16e',
+      appVersion: '2026.12.20d',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17260,7 +17314,7 @@ class Component extends DCLogic {
       ciSheetHost: sc === 'trip' || sc === 'map',   // ชีตเช็คอินต้องโผล่ทั้งหน้าทริปและหน้าแผนที่
       mapRef: el => { this._mapEl = el; if (el) setTimeout(() => this.initMap(), 0); },
       photoPendShow: this.pendPhotos() > 0,
-      fbGroupUrl: 'https://www.facebook.com/groups/1112021235137883',
+      fbGroupUrl: 'https://www.facebook.com/groups/onevela',
       fbWelcomeShow: this.fbWelcomeShow(),
       fbGroupJoin: () => { setTimeout(() => this.fbGroupDismiss(), 0); },   // ไม่ preventDefault — ให้ลิงก์เปิดหน้ากลุ่มตามปกติ
       fbGroupLater: () => this.fbGroupDismiss(),

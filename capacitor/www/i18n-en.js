@@ -1801,7 +1801,9 @@ Object.assign(window.WTN_EN, {
   "ไว้ทีหลัง": "Later",
   "ปุ่มนี้อยู่ในหน้า \"ฉัน\" เสมอ กดทีหลังก็ได้": "This button is always on the \"Me\" page — you can join any time",
   "เข้ากลุ่มคนใช้ Vela": "Join the Vela users' group",
-  "กลุ่มปิดบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้": "Private Facebook group · share trips, ask questions, request features",
+  "กลุ่มบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้": "Facebook group · share trips, ask questions, request features",
+  "(เช่น ภาพแคปหน้าจอ · ใส่ได้ 12 รูป)": "(e.g. screenshots · up to 12)",
+  "ใส่ได้สูงสุด 12 รูป": "Up to 12 photos",
 
   // แรงบันดาลใจ
   "เก็บแรงบันดาลใจ": "Save inspiration",
