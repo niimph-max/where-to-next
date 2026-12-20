@@ -67,7 +67,7 @@
 <helmet>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chonburi&display=swap" rel="stylesheet">
 <script src="image-slot.js"></script>
-<script src="web-i18n.js?v=2026.12.20d"></script>
+<script src="web-i18n.js?v=2026.12.20e"></script>
 <script>
 // แอปย้ายไป /app/ แล้ว — ถ้ามี service worker ตัวเก่าค้างที่ root ให้ปลดระวางทิ้ง
 // (ไม่งั้นเดสก์ท็อปจะโดนแคชเก่าเสิร์ฟแอปเวอร์ชันเดิมค้างไว้ตลอด)
@@ -236,58 +236,39 @@ if ('serviceWorker' in navigator) {
         <h2 style="font-family:'Chonburi',serif;font-weight:400;font-size:clamp(25px,3.6vw,40px);line-height:1.28;margin:8px 0 14px;text-wrap:pretty">ครบตั้งแต่ก่อนไป จนถึงหลังกลับ</h2>
         <p style="font-size:16px;line-height:1.75;color:#6c5f4f;margin:0;text-wrap:pretty">Vela ทำงานบนมือถือเป็นหลัก เปิดจากหน้าจอโฮมได้เหมือนแอป ใช้บนคอมได้เต็มจอ และซิงก์ให้ทุกเครื่องที่ล็อกอินบัญชีเดียวกัน</p>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
         <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
           <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">แผนรายวัน + ที่พัก</h3>
           <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">ไทม์ไลน์ต่อวัน แก้ไขได้ไว เพิ่มหรือลบวันได้ตามแผนจริง ใส่วันเข้า–ออกที่พักครั้งเดียว เติมให้ครบทุกคืนอัตโนมัติ</p>
         </div>
         <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">งบทริป</h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">ตั้งงบก่อนไป จดค่าใช้จ่ายจริงระหว่างทาง เห็นยอดคงเหลือทั้งทริปในที่เดียว</p>
-        </div>
-        <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
           <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">โมเมนต์ &amp; แกลเลอรี</h3>
           <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">รูป คลิป โน้ต ผูกกับวันและสถานที่ ดูรวมทั้งทริปได้ในแกลเลอรีเดียว</p>
         </div>
-        <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">แผนที่ทริป</h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">เห็นทุกจุดที่เช็คอินบนแผนที่ ย้อนดูเส้นทางที่เคยไปทั้งทริป</p>
-        </div>
-        <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">ตั๋ว &amp; เอกสาร</h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">เก็บตั๋วเครื่องบิน การจอง และโน้ตของทริปไว้ที่เดียว ถึงเคาน์เตอร์เช็คอินก็เปิดหาเจอทันที ไม่ต้องไล่หาในแชตหรืออีเมล</p>
-        </div>
-        <div id="pdf" style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">แชร์แผนเป็น PDF <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">ทำได้ฟรี</span></h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">กดครั้งเดียวได้โปรแกรมเดินทางเป็นไฟล์ PDF หน้า A4 สวยพร้อมรูปปก ส่งให้เพื่อนร่วมทริปหรือที่บ้านทางแชตได้เลย</p>
-        </div>
-        <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">เตือนให้บันทึกทุกวัน</h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">ตั้งเวลาให้ Vela เตือนจดโมเมนต์ระหว่างทริป ใช้ได้ทั้งแอป iPhone และเว็บแอปที่เพิ่มลงหน้าจอโฮม — วันไหนบันทึกแล้วจะไม่เตือนซ้ำ</p>
-        </div>
         <div id="share" style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
           <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">แชร์แผนให้เพื่อน <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">ทำได้ฟรี</span></h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">ส่งแผนทั้งทริปเป็นข้อความในไลน์ได้เลย เพื่อนวางกลับเข้า Vela แล้วได้แผนรายวัน ที่พัก และงบครบเหมือนกัน ไม่ต้องพิมพ์ใหม่ทีละวัน</p>
-        </div>
-        <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">AI ช่วยคิด &amp; ช่วยเขียน <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">พรีเมียม</span></h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">วางข้อความหรือแนบ PDF โปรแกรมทัวร์ให้ AI แยกเป็นแผนรายวัน ถาม AI ระหว่างเที่ยวแล้วเก็บคำตอบเป็นโน้ตในทริป หรือให้ช่วยร่างเรื่องเล่าจากโมเมนต์จริง — ไม่ต้องหา API key เอง ใช้ AI ของ Vela ได้เลย</p>
+          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">ส่งแผนทั้งทริปเป็นข้อความในไลน์ เพื่อนวางกลับเข้า Vela ได้แผนครบไม่ต้องพิมพ์ใหม่ หรือกดครั้งเดียวได้ไฟล์ PDF หน้า A4 พร้อมรูปปก</p>
         </div>
         <div id="book" style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">รวมเป็นเล่ม <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">ทำได้ฟรี</span></h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">รวมทั้งทริปเป็นหนังสือเต็มเล่ม หรือโฟโต้บุ๊กที่ให้รูปเล่าเรื่อง เลือกกรอบรูปและเลย์เอาต์เองได้ เปิดอ่านแบบพลิกหน้าในแอป · พรีเมียมออกเป็นไฟล์ EPUB สำหรับ Apple Books / Play Books</p>
-        </div>
-        <div id="recap" style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">คลิปสรุปทริป <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">ทำได้ฟรี</span></h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">แอปเลือกรูปเด่นจากทั้งทริปมาต่อเป็นคลิปแนวตั้ง 45–60 วินาที ลง Reels หรือ TikTok ได้เลย ทำกี่ครั้งก็ได้</p>
+          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">รวมเป็นเล่ม คลิป &amp; โฟโต้บุ๊ก <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">ทำได้ฟรี</span></h3>
+          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">รวมทั้งทริปเป็นหนังสือเต็มเล่ม โฟโต้บุ๊กที่ให้รูปเล่าเรื่อง และคลิปแนวตั้งสั้นๆ ลง Reels หรือ TikTok · พรีเมียมออกเป็นไฟล์ EPUB</p>
         </div>
         <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">ซิงก์ &amp; ออฟไลน์</h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">ข้อมูลอยู่ครบในเครื่องแม้เน็ตหลุด และซิงก์ขึ้นคลาวด์ให้ทุกเครื่องที่ล็อกอินบัญชีเดียวกัน</p>
+          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">แรงบันดาลใจ <span style="font-size:12.5px;font-weight:600;color:#a54e2c;background:rgba(192,95,57,.11);padding:2px 8px;border-radius:999px;vertical-align:middle">ใหม่</span></h3>
+          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">เห็นร้านหรือที่เที่ยวน่าสนใจจาก Facebook TikTok IG วางลิงก์เก็บไว้ จัดกองตามประเทศและเมือง ถึงเวลาเที่ยวก็ดึงใส่ลงวันได้เลย</p>
         </div>
-        <div style="background:#fffaf0;border:1px solid rgba(43,36,32,.07);border-radius:20px;padding:22px">
-          <h3 style="font-size:17.5px;font-weight:700;margin:0 0 7px">ใช้บนคอมได้เต็มจอ</h3>
-          <p style="font-size:14.5px;line-height:1.7;color:#6c5f4f;margin:0">เปิดบนคอมหรือ iPad ได้เลย์เอาต์จอกว้าง แผนหลายคอลัมน์ข้างแผนที่ หน้าเขียนเรื่องเต็มจอ และลากรูปวางลงโมเมนต์ได้เลย</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px">
+        <div style="position:relative;overflow:hidden;background:linear-gradient(150deg,#2b241f,#3d2f24);border-radius:24px;padding:clamp(24px,3vw,32px)">
+          <span style="display:inline-block;font-weight:700;font-size:12px;letter-spacing:.06em;color:#e9b48a;background:rgba(233,180,138,.14);padding:5px 12px;border-radius:999px">สายบล็อก · พรีเมียม</span>
+          <h3 style="font-family:'Chonburi',serif;font-weight:400;font-size:clamp(21px,2.4vw,26px);line-height:1.35;margin:14px 0 10px;color:#f6efe2">AI ช่วยคิด &amp; ช่วยเขียน</h3>
+          <p style="font-size:15px;line-height:1.75;color:#c9b79b;margin:0">วางโปรแกรมทัวร์หรือแนบ PDF ให้ AI แยกเป็นแผนรายวัน ถามระหว่างเที่ยวแล้วเก็บคำตอบเป็นโน้ต และร่างเรื่องเล่าจากโมเมนต์ที่จดไว้จริง ไม่ต้องหา API key เอง</p>
+        </div>
+        <div style="position:relative;overflow:hidden;background:linear-gradient(150deg,#2b241f,#3d2f24);border-radius:24px;padding:clamp(24px,3vw,32px)">
+          <span style="display:inline-block;font-weight:700;font-size:12px;letter-spacing:.06em;color:#e9b48a;background:rgba(233,180,138,.14);padding:5px 12px;border-radius:999px">สาย vlog · พรีเมียม</span>
+          <h3 style="font-family:'Chonburi',serif;font-weight:400;font-size:clamp(21px,2.4vw,26px);line-height:1.35;margin:14px 0 10px;color:#f6efe2">ออกแบบ Storyboard</h3>
+          <p style="font-size:15px;line-height:1.75;color:#c9b79b;margin:0">AI ร่างฉาก บทพูด และช็อตที่ต้องได้จากแผนของวัน ติ๊กช็อตระหว่างถ่าย แล้วเรียงโครงตัดต่อจากโมเมนต์จริง</p>
+          <a href="#vlog" style="display:inline-block;margin-top:14px;font-size:14.5px;font-weight:700;color:#e9b48a;text-decoration:none">ดูเพิ่มเติม ↓</a>
         </div>
       </div>
     </div>

@@ -242,6 +242,17 @@
   "ติดต่อ": "Contact",
   "เพจ Facebook": "Facebook page",
   "กลุ่ม Facebook": "Facebook group",
+  "ส่งแผนทั้งทริปเป็นข้อความในไลน์ เพื่อนวางกลับเข้า Vela ได้แผนครบไม่ต้องพิมพ์ใหม่ หรือกดครั้งเดียวได้ไฟล์ PDF หน้า A4 พร้อมรูปปก": "Send the whole plan as a LINE message — friends paste it into Vela and get every day, nothing to retype — or get an A4 PDF with a cover photo in one tap.",
+  "รวมเป็นเล่ม คลิป & โฟโต้บุ๊ก": "Books, clips & photo books",
+  "รวมทั้งทริปเป็นหนังสือเต็มเล่ม โฟโต้บุ๊กที่ให้รูปเล่าเรื่อง และคลิปแนวตั้งสั้นๆ ลง Reels หรือ TikTok · พรีเมียมออกเป็นไฟล์ EPUB": "Turn the whole trip into a full book, a photo book where the pictures tell the story, and a short vertical clip for Reels or TikTok · Premium exports an EPUB file.",
+  "แรงบันดาลใจ": "Inspiration",
+  "เห็นร้านหรือที่เที่ยวน่าสนใจจาก Facebook TikTok IG วางลิงก์เก็บไว้ จัดกองตามประเทศและเมือง ถึงเวลาเที่ยวก็ดึงใส่ลงวันได้เลย": "Saw a great restaurant or spot on Facebook, TikTok or IG? Paste the link to save it, sorted by country and city, then drop it into a day when the trip comes.",
+  "สายบล็อก · พรีเมียม": "For bloggers · Premium",
+  "สาย vlog · พรีเมียม": "For vloggers · Premium",
+  "วางโปรแกรมทัวร์หรือแนบ PDF ให้ AI แยกเป็นแผนรายวัน ถามระหว่างเที่ยวแล้วเก็บคำตอบเป็นโน้ต และร่างเรื่องเล่าจากโมเมนต์ที่จดไว้จริง ไม่ต้องหา API key เอง": "Paste a tour itinerary or attach its PDF and AI splits it into days, ask on the road and save the answer as a note, and draft your story from the moments you really logged — no API key needed.",
+  "ออกแบบ Storyboard": "Design your storyboard",
+  "AI ร่างฉาก บทพูด และช็อตที่ต้องได้จากแผนของวัน ติ๊กช็อตระหว่างถ่าย แล้วเรียงโครงตัดต่อจากโมเมนต์จริง": "AI drafts scenes, lines to camera and must-get shots from the day's plan; tick shots off as you film, then build the edit outline from your real moments.",
+  "ดูเพิ่มเติม ↓": "See more ↓",
 
   // ── alt ──
   "ตัวอย่างหน้าจอวันนี้ในแอป Vela": "The Today screen in the Vela app",
