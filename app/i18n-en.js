@@ -1801,7 +1801,7 @@ Object.assign(window.WTN_EN, {
   "ไว้ทีหลัง": "Later",
   "ปุ่มนี้อยู่ในหน้า \"ฉัน\" เสมอ กดทีหลังก็ได้": "This button is always on the \"Me\" page — you can join any time",
   "เข้ากลุ่มคนใช้ Vela": "Join the Vela users' group",
-  "กลุ่มปิดบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้": "Private Facebook group · share trips, ask questions, request features",
+  "กลุ่มสาธารณะบน Facebook · อวดทริป ถามวิธีใช้ บอกฟีเจอร์ที่อยากได้": "Public Facebook group · share trips, ask questions, request features",
 
   // แรงบันดาลใจ
   "เก็บแรงบันดาลใจ": "Save inspiration",
