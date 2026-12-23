@@ -78,6 +78,7 @@ window.WTN_EN = {
   "เย็น": "Evening",
   "ค่ำ": "Night",
   "สาย": "Late morning",
+  "เที่ยง": "Noon",
   "ตอนนี้": "Now",
   "วิ": "s",
   "ไม่ระบุเวลา": "No time set",
@@ -2012,7 +2013,20 @@ Object.assign(window.WTN_EN, {
   "เปิดไว้แล้ว — แตะสวิตช์ปิดแล้วเปิดใหม่ เพื่ออนุญาตการแจ้งเตือน": "On — toggle off and on again to allow notifications",
   "บน iPhone ต้องเพิ่ม Vela ลงหน้าจอโฮม แล้วเปิดจากไอคอน ถึงจะเตือนได้": "On iPhone, add Vela to your Home Screen and open it from the icon to get reminders",
   "พิมพ์": "Type",
-  "เพื่อยืนยัน": "to confirm"
+  "เพื่อยืนยัน": "to confirm",
+  // โหลดทริปจากคลาวด์ (2026.12.23a)
+  "กำลังโหลดทริป…": "Loading your trips…",
+  "ดึงข้อมูลของบัญชีนี้จากคลาวด์": "Fetching this account's data from the cloud",
+  "โหลดทริปไม่สำเร็จ": "Couldn't load your trips",
+  "ไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วกดลองใหม่": "No internet — connect and tap Try again",
+  "โหลดนานผิดปกติ — เน็ตอาจช้า": "This is taking unusually long — the connection may be slow",
+  "ตกลง": "OK",
+  "แก้เวลา": "Edit time",
+  "เลือกช่วง (บันทึกทันที) หรือใส่เวลา": "Pick a time of day (saves right away) or set a time",
+  "กิจกรรมนี้เปลี่ยนไปแล้ว — ลองแตะเวลาอีกครั้ง": "This activity has changed — tap the time again",
+  "✓ บันทึกเวลาแล้ว": "✓ Time saved",
+  "เชื่อมต่อบัญชีไม่ได้": "Couldn't connect to your account",
+  "ยังไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วลองใหม่": "Still offline — connect and try again"
 });
 
 window.WTN_EN_RULES = (window.WTN_EN_RULES || []).concat([

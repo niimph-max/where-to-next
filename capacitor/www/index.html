@@ -676,6 +676,13 @@
           </div>
           </sc-if>
           <sc-if value="{{ plansTabTrips }}" hint-placeholder-val="{{ true }}">
+          <sc-if value="{{ tripsSyncing }}" hint-placeholder-val="{{ false }}"><div style="display:flex;align-items:center;gap:7px;margin:-4px 0 12px;font:500 13px 'Anuphan';color:#8a7d6f"><span style="width:12px;height:12px;border-radius:50%;border:2px solid rgba(192,95,57,.25);border-top-color:#c05f39;animation:wtnSpin .9s linear infinite;flex:none"></span>กำลังซิงก์…</div></sc-if>
+          <sc-if value="{{ tripsLoading }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:30px 16px 34px;text-align:center"><span style="display:inline-block;width:26px;height:26px;border-radius:50%;border:3px solid rgba(192,95,57,.22);border-top-color:#c05f39;animation:wtnSpin .9s linear infinite;margin-bottom:12px"></span><div style="font:600 16px 'Anuphan';color:#6f6157">กำลังโหลดทริป…</div><div style="font:500 13.5px/1.6 'Anuphan';color:#9c8d7e;margin-top:4px">ดึงข้อมูลของบัญชีนี้จากคลาวด์</div></div>
+          </sc-if>
+          <sc-if value="{{ tripsLoadFailed }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:26px 16px 34px;text-align:center"><div style="font:600 16px 'Anuphan';color:#b3563a;margin-bottom:5px">โหลดทริปไม่สำเร็จ</div><div style="font:500 13.5px/1.6 'Anuphan';color:#9c8d7e;margin-bottom:14px;overflow-wrap:anywhere">{{ tripsLoadErr }}</div><button onClick="{{ retryTripsLoad }}" style="border:none;background:#c05f39;color:#fff;font:600 15.5px 'Anuphan';min-height:46px;padding:0 26px;border-radius:14px;cursor:pointer">ลองใหม่</button></div>
+          </sc-if>
           <sc-for list="{{ myTrips }}" as="t" hint-placeholder-count="0">
             <sc-if value="{{ t.sec }}" hint-placeholder-val="{{ false }}"><div style="font:600 14px 'Anuphan';color:#8a7d6f;letter-spacing:.3px;margin:6px 0 12px">{{ t.sec }}</div></sc-if>
             <div onClick="{{ t.open }}" class="wtn-tripcard" style="background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:18px;overflow:hidden;margin-bottom:14px;cursor:pointer">
@@ -1106,16 +1113,23 @@
           <div style="padding:0 20px">
             <sc-for list="{{ cur.stops }}" as="s" hint-placeholder-count="3">
               <div style="display:flex;gap:12px">
-                <div style="display:flex;flex-direction:column;align-items:center;width:46px;flex:none;padding-top:3px"><span style="font:600 12.5px 'Anuphan';color:#5c5347;text-align:center;line-height:1.3;white-space:pre-line">{{ s.t }}</span><span style="width:10px;height:10px;border-radius:50%;background:#c05f39;margin:6px 0 0;box-shadow:0 0 0 4px #f2e3d4"></span><span style="flex:1;width:2px;background:rgba(43,36,32,.12)"></span></div>
+                <div style="display:flex;flex-direction:column;align-items:center;width:46px;flex:none;padding-top:0"><button onClick="{{ s.quickT }}" aria-label="แก้เวลา" style="display:flex;align-items:flex-start;justify-content:center;width:52px;margin:0 -3px -25px;min-height:44px;position:relative;z-index:1;padding:3px 0 0;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:rgba(192,95,57,.12);border-radius:8px"><span style="font:600 12.5px 'Anuphan';color:#5c5347;text-align:center;line-height:1.3;white-space:pre-line;text-decoration:underline dotted rgba(92,83,71,.45);text-underline-offset:3px">{{ s.t }}</span></button><span style="width:10px;height:10px;border-radius:50%;background:#c05f39;margin:6px 0 0;box-shadow:0 0 0 4px #f2e3d4"></span><span style="flex:1;width:2px;background:rgba(43,36,32,.12)"></span></div>
                 <div style="flex:1;min-width:0;overflow-wrap:anywhere;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:15px;padding:13px 14px;margin-bottom:11px">
+                  <sc-if value="{{ s.quickThis }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin:-2px 0 11px;padding-bottom:11px;border-bottom:1px solid rgba(43,36,32,.08)">
+                      <div style="font:600 13px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เลือกช่วง (บันทึกทันที) หรือใส่เวลา</div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><sc-for list="{{ qtChips }}" as="qc" hint-placeholder-count="6"><button onClick="{{ qc.on }}" style="{{ qc.style }}">{{ qc.label }}</button></sc-for></div>
+                      <div style="display:flex;align-items:center;gap:7px"><input type="time" value="{{ qtTime }}" onInput="{{ setQtTime }}" onBlur="{{ qtBlur }}" style="flex:1;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 11px;font:500 15px 'Anuphan';color:#2b241f;outline:none"><button onClick="{{ confirmQuickTime }}" style="flex:none;min-height:44px;min-width:60px;padding:0 13px;border:none;background:#c05f39;color:#fff;font:600 14px 'Anuphan';border-radius:10px;cursor:pointer">ตกลง</button><button onClick="{{ cancelQuickTime }}" aria-label="ปิด" style="flex:none;min-height:44px;min-width:44px;padding:0;border:1px solid rgba(43,36,32,.14);background:transparent;color:#8a7d6f;font:600 16px 'Anuphan';border-radius:10px;cursor:pointer">✕</button></div>
+                    </div>
+                  </sc-if>
                   <sc-if value="{{ s.viewMode }}" hint-placeholder-val="{{ true }}">
                     <span style="display:inline-block;background:#efe4d3;color:#6f6558;font:600 12px 'Anuphan';padding:3px 9px;border-radius:8px;margin-bottom:6px">{{ s.kind }}</span><div style="font:600 16.5px 'Anuphan';color:#2b241f;line-height:1.3">{{ s.title }}</div><sc-if value="{{ s.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font:500 14.5px/1.55 'Anuphan';color:#6f6558;margin-top:3px"><sc-for list="{{ s.noteBlocks }}" as="nb" hint-placeholder-count="0"><div style="{{ nb.style }}"><sc-if value="{{ nb.bullet }}" hint-placeholder-val="{{ false }}"><span style="flex:none;color:#c05f39;font-weight:700">•</span></sc-if><sc-if value="{{ nb.isCheck }}" hint-placeholder-val="{{ false }}"><button onClick="{{ nb.toggle }}" aria-label="ติ๊กช็อตนี้" style="{{ nb.boxStyle }}">{{ nb.boxMark }}</button></sc-if><span style="flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:pretty;{{ nb.textStyle }}"><sc-if value="{{ nb.hasLabel }}" hint-placeholder-val="{{ false }}"><b style="font-weight:600;color:#2b241f;margin-right:4px">{{ nb.label }}</b></sc-if>{{ nb.text }}</span></div></sc-for></div></sc-if>
                     <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(43,36,32,.08)"><button onClick="{{ s.edit }}" style="display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;font:600 13.5px 'Anuphan';color:#5c5347;cursor:pointer;padding:2px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20h4L18 10l-4-4L4 16z"/></svg>แก้ไข</button><button onClick="{{ s.del }}" style="display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;font:600 13.5px 'Anuphan';color:#b5563a;margin-left:auto;cursor:pointer;padding:2px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>ลบ</button></div></sc-if>
                   </sc-if>
                   <sc-if value="{{ s.editingThis }}" hint-placeholder-val="{{ false }}">
                     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px"><sc-for list="{{ stopKindChips }}" as="k" hint-placeholder-count="6"><button onClick="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button></sc-for></div>
-                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px"><sc-for list="{{ sePeriodChips }}" as="pc" hint-placeholder-count="5"><button onClick="{{ pc.on }}" style="{{ pc.style }}">{{ pc.label }}</button></sc-for></div>
-                    <input type="time" value="{{ seTime }}" onInput="{{ setSeTime }}" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 11px;font:500 15px 'Anuphan';color:#2b241f;outline:none;margin-bottom:7px">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px"><sc-for list="{{ sePeriodChips }}" as="pc" hint-placeholder-count="6"><button onClick="{{ pc.on }}" style="{{ pc.style }}">{{ pc.label }}</button></sc-for></div>
+                    <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px"><input type="time" value="{{ seTime }}" onInput="{{ setSeTime }}" style="flex:1;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 11px;font:500 15px 'Anuphan';color:#2b241f;outline:none"><sc-if value="{{ seHasTime }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearSeTime }}" style="flex:none;min-height:44px;padding:0 13px;border:1px solid rgba(43,36,32,.14);background:transparent;color:#8a7d6f;font:600 13.5px 'Anuphan';border-radius:10px;cursor:pointer">ล้างเวลา</button></sc-if></div>
                     <input value="{{ seTitle }}" onInput="{{ setSeTitle }}" placeholder="ชื่อกิจกรรม" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 11px;font:500 15px 'Anuphan';color:#2b241f;outline:none;margin-bottom:7px">
                     <textarea value="{{ seNote }}" onInput="{{ setSeNote }}" placeholder="รายละเอียด (ไม่บังคับ)" rows="2" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 11px;font:500 14.5px/1.5 'IBM Plex Sans Thai Looped',sans-serif;color:#4a4239;outline:none;resize:vertical;margin-bottom:8px"></textarea>
                     <div style="display:flex;gap:8px"><button onClick="{{ cancelStopEdit }}" style="flex:1;border:1px solid rgba(43,36,32,.15);background:transparent;color:#5c5347;font:600 14.5px 'Anuphan';padding:8px;border-radius:10px;cursor:pointer">ยกเลิก</button><button onClick="{{ saveStopEdit }}" style="flex:1.4;border:none;background:#c05f39;color:#fff;font:600 14.5px 'Anuphan';padding:8px;border-radius:10px;cursor:pointer">บันทึก</button></div>
@@ -1281,7 +1295,7 @@
             <div><div style="font:500 13.5px 'Anuphan';color:#8a7d6f;margin-bottom:5px">ชื่อกิจกรรม</div><input value="{{ addTitle }}" onInput="{{ onAddTitle }}" placeholder="เช่น กระเช้าขึ้นเขา" style="width:100%;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:12px;padding:13px 14px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
             <div>
               <div style="font:500 13.5px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ช่วงเวลา</div>
-              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"><sc-for list="{{ periodChips }}" as="pc" hint-placeholder-count="5"><button onClick="{{ pc.on }}" style="{{ pc.style }}">{{ pc.label }}</button></sc-for></div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px"><sc-for list="{{ periodChips }}" as="pc" hint-placeholder-count="6"><button onClick="{{ pc.on }}" style="{{ pc.style }}">{{ pc.label }}</button></sc-for></div>
               <div style="display:flex;align-items:center;gap:9px">
                 <input type="time" value="{{ addTime }}" onInput="{{ onAddTime }}" style="flex:1;min-width:0;box-sizing:border-box;min-height:48px;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:12px;padding:12px 14px;font:500 16px 'Anuphan';color:#2b241f;outline:none">
                 <sc-if value="{{ addHasTime }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearAddTime }}" style="flex:none;min-height:48px;padding:0 15px;border:1px solid rgba(43,36,32,.14);background:transparent;color:#8a7d6f;font:600 14.5px 'Anuphan';border-radius:12px;cursor:pointer">ล้างเวลา</button></sc-if>
@@ -3834,6 +3848,11 @@ class Component extends DCLogic {
     sharedBook: (() => { try { return !!new URLSearchParams(location.search).get('b'); } catch (e) { return false; } })(),
     deepLoading: (() => { try { const p = new URLSearchParams(location.search); if (p.get('b')) return true; return !!(p.get('st') && p.get('ch') && localStorage.getItem('wtn-deep-last') !== p.get('st') + ':' + p.get('ch')); } catch (e) { return false; } })(),
     online: (typeof navigator === 'undefined' || navigator.onLine !== false),
+    // สถานะโหลดข้อมูลจากคลาวด์รอบแรกของการเปิดแอป — หน้า "แผนของฉัน" ใช้แยก "กำลังโหลด" ออกจาก "ไม่มีทริปจริง"
+    //   none = ไม่ได้ล็อกอิน · wait = ล็อกอินไว้ ยังไม่ได้เริ่มดึง · loading · ok · error · offline
+    //   เดิมเครื่องใหม่ขึ้น "ทริป · 0" + "เริ่มจากสร้างทริปแรก" หลายวินาทีทั้งที่บัญชีมี 15 ทริป (23 ธ.ค. 69)
+    cloudLoad: (() => { try { const a = JSON.parse(localStorage.getItem('wtn-auth') || '{}') || {}; if (!(a.uid || a.email)) return 'none'; return navigator.onLine === false ? 'offline' : 'wait'; } catch (e) { return 'none'; } })(),
+    cloudLoadErr: '',
     // ฟีดสาธารณะที่ดึงมารอบก่อน — โชว์ได้ทันทีระหว่างรอของใหม่ ไม่ต้องเห็นจอว่าง
     remoteFeed: (() => { try { const a = JSON.parse(localStorage.getItem('wtn-feed-cache') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })(),
     tab: (() => { try { const t = localStorage.getItem('wtn-home-tab'); return ['today', 'stories', 'plan', 'me'].indexOf(t) !== -1 ? t : 'plan'; } catch (e) { return 'plan'; } })(),
@@ -3981,6 +4000,7 @@ class Component extends DCLogic {
         }
         this.setState({ cloud: 'error', cloudErr: 'เซสชันหมดอายุ — ไปที่ ฉัน แล้วกด "ซิงก์เดี๋ยวนี้" เพื่อเข้าสู่ระบบอีกครั้ง' });
       }
+      if (this.state.cloudLoad !== 'ok' && this.state.cloudLoad !== 'none') this._setCloudLoad('error', 'เซสชันหมดอายุ — ไปที่ "ฉัน" แล้วกด "ซิงก์ตอนนี้" เพื่อเข้าสู่ระบบอีกครั้ง');
       return; // ยังไม่ล็อกอิน — ปล่อยตามเดิม (logout จัดการ local เอง)
     }
     const pid = (u.providerData && u.providerData[0] && u.providerData[0].providerId) || 'password';
@@ -4000,6 +4020,7 @@ class Component extends DCLogic {
     this.migrateEbPhotoCfg();
     // เช็คสถานะพรีเมียมจากเซิร์ฟเวอร์ให้เสร็จก่อน แล้วค่อยดึง/ซิงก์ (กันจังหวะที่ธงยังไม่ตั้ง)
     try { if (this.lsStats().total > 3.6e6) this.purgeCaches(true); } catch (e) {}   // ใกล้เต็ม → ทิ้งสำเนา/แคชที่สร้างใหม่ได้
+    if (this.state.cloudLoad !== 'ok') this._setCloudLoad(navigator.onLine === false ? 'offline' : 'loading', navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต' : '');   // รอเช็กพรีเมียมก็นับเป็น "กำลังโหลด"
     Promise.resolve(this.syncPremium()).then(() => { this.cloudPull(); this.subscribeCloud(); this.retryPendingPush(); this.loadCredits(); });
     setTimeout(() => this._pendPhotosRefresh(), 1500);   // นับรูปค้างหนึ่งรอบหลังเปิดแอป
   }
@@ -4916,19 +4937,6 @@ class Component extends DCLogic {
     if (kind === 'push') return (o.pushes || 0) >= this.EG_PUSHES_DAY;
     return false;
   }
-  async _pullBlobGated() {
-    const be = window.WTNBackend;
-    const cached = this._getBase();
-    const gap = Date.now() - (this._lastFullPull || 0);
-    if (cached && gap < 120000) return { data: cached, _at: Number(localStorage.getItem('wtn-cloud-at') || 0) };
-    if (cached && this.egCapped('pull')) return { data: cached, _at: Number(localStorage.getItem('wtn-cloud-at') || 0) };   // ชนเพดานวันนี้ — ใช้สำเนาในเครื่อง
-    const bk = await be.pullBackup();
-    this._lastFullPull = Date.now();
-    this._pullN = (this._pullN || 0) + 1;
-    try { this._egBump('pull', JSON.stringify(bk || {}).length); } catch (e) { this._egBump('pull', 0); }
-    if (bk && bk.data) this._baseMem = bk.data;
-    return bk;
-  }
   _mergeData(remoteData) {
     try { if (!localStorage.getItem('wtn-base-v2')) { localStorage.removeItem('wtn-sync-base'); this._baseMem = null; localStorage.setItem('wtn-base-v2', '1'); } } catch (e) {} // ล้าง baseline เก่าที่นับรูปค้างผิด
     let base = this._getBase() || {};
@@ -4994,47 +5002,64 @@ class Component extends DCLogic {
     try { localStorage.setItem('wtn-cloud-at', String(at)); } catch (e) {}
     this._lastSyncSig = this._sigOf(data); this._synced = true;
   }
+  // คืน { ok, pushed, reason } ให้ "ซิงก์ตอนนี้" บอกผลจริง — เดิมจับ error ไว้ข้างในแล้วจบเงียบ
+  //   ปุ่มเลยขึ้น "เรียบร้อย ✓" แม้ดันล้ม / ออฟไลน์ / ชนโควตา (23 ธ.ค. 69) · ที่เรียกแบบเบื้องหลังไม่ต้องใช้ค่านี้
   async cloudPush() {
     const be = window.WTNBackend;
-    if (!be || !be._uid) return;
-    if (!this._synced) { return; } // ยังไม่ได้รับข้อมูลล่าสุดจากคลาวด์ — ห้ามดัน (กันเครื่องเปล่าทับ)
+    if (!be || !be._uid) return { ok: false, reason: 'ยังไม่ได้เข้าสู่ระบบ' };
+    if (!this._synced) { return { ok: false, reason: 'ยังโหลดข้อมูลจากคลาวด์ไม่เสร็จ' }; } // ยังไม่ได้รับข้อมูลล่าสุดจากคลาวด์ — ห้ามดัน (กันเครื่องเปล่าทับ)
     if (navigator.onLine === false) {                                   // ออฟไลน์ — เก็บค้างไว้ ไม่ต้องยิงให้ค้าง
       this._pendingPush = true;
       try { this._markPending(); } catch (e) {}
       this.setState({ cloud: 'idle' });
-      return;
+      return { ok: false, reason: 'ไม่มีอินเทอร์เน็ต — เก็บไว้ในเครื่องแล้ว จะส่งเองเมื่อต่อเน็ตได้' };
     }
-    if (!this.localHasData()) { this.setState({ cloud: 'idle' }); return; }
+    if (!this.localHasData()) { this.setState({ cloud: 'idle' }); return { ok: true, pushed: false, empty: true }; }
     if (this.storyBodiesPending() && (this._sbDefer = (this._sbDefer || 0) + 1) <= 3) {   // เนื้อเรื่องยังอ่านไม่ครบ — รอไม่เกิน 3 รอบ
       this._pendingPush = true;
       try { this._markPending(); } catch (e) {}
       this.setState({ cloud: 'idle' });
       setTimeout(() => this.scheduleCloudPush(), 4000);
-      return;
+      return { ok: false, reason: 'เนื้อเรื่องเล่ายังโหลดไม่ครบ — ระบบจะลองส่งเองอีกครั้งในไม่กี่วินาที' };
     }
     this._sbDefer = 0;
     if (this.egCapped('push')) {                                        // ชนเพดานข้อมูลของวันนี้ — พักไว้ก่อน ค่อยดันพรุ่งนี้
       this._pendingPush = true;
       try { this._markPending(); } catch (e) {}
       this.setState({ cloud: 'idle' });
-      return;
+      return { ok: false, reason: 'วันนี้ซิงก์ครบโควตาข้อมูลแล้ว — ของยังอยู่ในเครื่อง จะส่งต่อพรุ่งนี้' };
     }
-    if (this._pushing) { this._pushAgain = true; return; }
+    if (this._pushing) { this._pushAgain = true; return { ok: false, busy: true, reason: 'กำลังซิงก์รอบก่อนอยู่' }; }
     this._pushing = true; this._pendingPush = false;
+    let result = { ok: false, reason: '' };
     await this._ensureBase();
     if (this.state.cloud !== 'saving') this.setState({ cloud: 'saving' });
     try {
       try { await this.hoistImages(); } catch (e) { console.warn('[wtn] hoist', e); }
       try { await this.hoistDocs(); } catch (e) { console.warn('[wtn] hoistDocs', e); }
       // ดึงก้อนเต็มจากคลาวด์เฉพาะเมื่อมันเปลี่ยนจริง — ไม่งั้นใช้สำเนาที่ดันขึ้นครั้งก่อน (ประหยัด egress)
-      let remote = null;
-      try {
-        const rAt = be.backupAt ? await be.backupAt() : -1;
-        const knownAt = Number(localStorage.getItem('wtn-cloud-at') || 0);
-        let base = null;
-        if ((rAt > 0 && knownAt && rAt <= knownAt) || rAt === -1) base = this._getBase();
-        remote = base ? { data: base, _at: knownAt } : await this._pullBlobGated();
-      } catch (e) {}
+      // ⚠⚠ ห้ามรวมกับ "ของเก่า" แล้วดันทับคลาวด์ (23 ธ.ค. 69) — เดิมมีสามช่อง:
+      //   1. ถามเวลาไม่ได้ (rAt = -1) → ใช้สำเนาเก่าในเครื่องแทนคลาวด์
+      //   2. คลาวด์ใหม่กว่า แต่เพิ่งดึงไม่ถึง 2 นาที → ตัวดึงแบบมีแคช (_pullBlobGated เดิม) คืนสำเนาเก่า
+      //   3. ดึงล้ม → catch ว่าง → ถือว่าคลาวด์ว่าง
+      //   ทั้งสามแบบ = ของที่อีกเครื่องเพิ่งดันขึ้นถูกทับด้วยฉบับเก่าของเครื่องนี้
+      //   ตอนนี้ใช้สำเนาในเครื่องได้เฉพาะเมื่อยืนยันแล้วว่าคลาวด์ไม่ได้ใหม่กว่า · นอกนั้นดึงจริง · ดึงไม่ได้ = ไม่ดัน
+      let remote = null, rAt = -1, pulledAt = 0;
+      const knownAt = Number(localStorage.getItem('wtn-cloud-at') || 0);
+      try { rAt = be.backupAt ? await be.backupAt() : -1; } catch (e) { rAt = -1; }
+      const cached = (rAt > 0 && knownAt && rAt <= knownAt) ? this._getBase() : null;
+      if (cached) remote = { data: cached, _at: knownAt };
+      else {
+        if (this.egCapped('pull')) {                                    // ต้องดึงก่อนถึงจะดันได้ แต่วันนี้ดึงครบโควตาแล้ว
+          this._pendingPush = true; try { this._markPending(); } catch (e) {}
+          this.setState({ cloud: 'idle' });
+          return (result = { ok: false, reason: 'วันนี้ซิงก์ครบโควตาข้อมูลแล้ว — ของยังอยู่ในเครื่อง จะส่งต่อพรุ่งนี้' });
+        }
+        remote = await be.pullBackup();                                 // ล้ม = โยนไป catch ด้านล่าง → ไม่ดัน ขึ้นว่าไม่สำเร็จ
+        this._lastFullPull = Date.now();
+        try { this._egBump('pull', JSON.stringify(remote || {}).length); } catch (e) { this._egBump('pull', 0); }
+        if (remote && remote.data) { this._baseMem = remote.data; pulledAt = Number(remote._at) || rAt || 0; }
+      }
       const rData = (remote && remote.data) || null;
       const merged = this._mergeData(rData);                           // รวมกับของล่าสุดบนคลาวด์ก่อนเสมอ (ไม่ทับทั้งก้อน)
       this._writeLocal(merged);
@@ -5051,10 +5076,15 @@ class Component extends DCLogic {
         await be.pushBackup({ _app: 'where-to-next', _at: at, data: payload });
         this._setBase(payload);
         try { localStorage.setItem('wtn-cloud-at', String(at)); } catch (e) {}
+      } else if (pulledAt) {                                            // ดึงของใหม่มารวมแล้ว ไม่มีอะไรต้องส่ง — จำเวลาก้อนไว้ รอบหน้าไม่ต้องดึงซ้ำ
+        try { localStorage.setItem('wtn-cloud-at', String(pulledAt)); } catch (e) {}
       }
       this._errN = 0; try { localStorage.removeItem('wtn-sync-pending'); localStorage.removeItem('vela-pending-at'); } catch (e) {} this.setState({ cloud: 'saved' }); this.forceUpdate();
+      this._markSyncOk(); if (this.state.cloudLoad !== 'ok') this._setCloudLoad('ok');
+      result = { ok: true, pushed: needPush, pulled: !!pulledAt };
     } catch (e) {
       console.warn('[wtn] cloud push', e);
+      result = { ok: false, reason: (e && (e.code || e.message)) || String(e) };
       this.setState({ cloud: 'error', cloudErr: 'push: ' + ((e && (e.code || e.message)) || String(e)) });
       this._errN = (this._errN || 0) + 1; clearTimeout(this._cloudRetry);
       if (this._errN <= 5) this._cloudRetry = setTimeout(() => this.cloudPush(), 60000); // retry สูงสุด 5 ครั้ง ห่าง 1 นาที — ไม่วนเผาเงินทั้งคืน
@@ -5063,6 +5093,7 @@ class Component extends DCLogic {
       if (this._pendingBk) { const b = this._pendingBk; this._pendingBk = null; setTimeout(() => this.applyCloudBackup(b), 200); }
       if (this._pushAgain) { this._pushAgain = false; setTimeout(() => this.cloudPush(), 500); }
     }
+    return result;
   }
   async forceRestoreCloud() {
     const be = window.WTNBackend;
@@ -5149,45 +5180,113 @@ class Component extends DCLogic {
     if (navigator.onLine === false) return;
     await this._ensureBase();
     try {
+      if (this.state.cloudLoad !== 'loading') this._setCloudLoad('loading');
       const bk = await be.pullBackup();
       this._lastFullPull = Date.now();
       this._synced = true;
       if (bk && bk.data) this.applyCloudBackup(bk);
-    } catch (e) { console.warn('[wtn] pullRemote', e); }
+      this._markSyncOk(); this._setCloudLoad('ok');
+    } catch (e) { console.warn('[wtn] pullRemote', e); if (this.state.cloudLoad === 'loading') this._setCloudLoad('ok'); }
   }
-  async cloudPull() {
+  // เครื่องนี้ได้คุยกับคลาวด์สำเร็จ และข้อมูลตรงกันแล้ว (ดึงมารวม หรือดันขึ้น หรือเช็กแล้วไม่มีอะไรใหม่)
+  //   ⚠ คนละค่ากับ wtn-cloud-at (= เวลาของก้อนบนคลาวด์ เปลี่ยนเฉพาะเมื่อมีคนดันของใหม่)
+  //   เดิมบรรทัด "ซิงก์สำเร็จล่าสุด" อ่าน wtn-cloud-at → กด "ซิงก์ตอนนี้" แล้วไม่มีอะไรต้องส่ง เวลาไม่ขยับ ดูเหมือนซิงก์ไม่ผ่าน
+  //   คีย์ vela- = ของเครื่องนี้ ไม่ซิงก์ข้ามเครื่อง
+  _markSyncOk() { try { localStorage.setItem('vela-sync-ok', String(Date.now())); } catch (e) {} }
+  _setCloudLoad(v, err) {
+    if (v === 'loading') {
+      // โหลดค้างนานเกิน (เน็ตช้ามาก) → ขึ้น "โหลดไม่สำเร็จ + ลองใหม่" ไม่ค้างหมุนตลอดไป · ตัวดึงยังวิ่งต่อ เสร็จเมื่อไหร่ทริปขึ้นเอง
+      clearTimeout(this._cloudLoadSlow);
+      this._cloudLoadSlow = setTimeout(() => { if (this.state.cloudLoad === 'loading') this.setState({ cloudLoad: 'error', cloudLoadErr: 'โหลดนานผิดปกติ — เน็ตอาจช้า' }); }, 45000);
+    } else clearTimeout(this._cloudLoadSlow);
+    if (this.state.cloudLoad === v && (err || '') === (this.state.cloudLoadErr || '')) return;
+    this.setState({ cloudLoad: v, cloudLoadErr: err || '' });
+  }
+  // หน้า "แผนของฉัน": ทริปว่างเพราะยังโหลดไม่เสร็จ / โหลดไม่ได้ / ไม่มีจริง — ต้องแยกกันให้ออก
+  //   ไม่ได้ล็อกอิน = ไม่มีอะไรต้องรอ → ถือว่าโหลดเสร็จ
+  tripsLoadView() {
+    const be = window.WTNBackend, a = this.acct || {};
+    const logged = !!(be && be._uid) || !!(a.uid || a.email);
+    const st = logged ? (this.state.cloudLoad || 'none') : 'none';
+    const has = this.userTrips.length > 0;
+    const busy = st === 'wait' || st === 'loading';
+    const bad = st === 'error' || st === 'offline';
+    return {
+      loading: !has && busy,
+      failed: !has && bad,
+      empty: !has && !busy && !bad,
+      syncing: has && busy,
+      err: st === 'offline' ? 'ไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วกดลองใหม่' : (this.state.cloudLoadErr || this.state.cloudErr || ''),
+    };
+  }
+  // เช็กของใหม่จากคลาวด์ — เปิดแอป · กลับเข้าแอป · กลับมาออนไลน์
+  //   ถามแค่ "เวลาล่าสุดของก้อน" ก่อน (ไม่กี่ไบต์) โหลดก้อนเต็มเฉพาะเมื่อคลาวด์ใหม่กว่า → egress ไม่เพิ่ม
+  //   คืน { ok, pulled, reason } · มีรอบที่วิ่งอยู่แล้ว = คืนรอบนั้น (ไม่ยิงซ้อน)
+  cloudPull() {
+    if (this._pullP) return this._pullP;
+    this._pullP = this._cloudPullRun().finally(() => { this._pullP = null; });
+    return this._pullP;
+  }
+  async _cloudPullRun() {
     const be = window.WTNBackend;
-    if (!be || !be._uid) return;
-    if (navigator.onLine === false) { this.setState({ cloud: 'idle' }); return; }
-    if (!this.isPremium && this._synced) { this.setState({ cloud: 'saved' }); return; }
+    if (!be || !be._uid) return { ok: false, reason: 'ยังไม่ได้เข้าสู่ระบบ' };
+    if (navigator.onLine === false) {
+      this.setState({ cloud: 'idle' });
+      if (this.state.cloudLoad !== 'ok') this._setCloudLoad('offline', 'ไม่มีอินเทอร์เน็ต');
+      return { ok: false, reason: 'ไม่มีอินเทอร์เน็ต' };
+    }
+    const first = this.state.cloudLoad !== 'ok';
+    if (first) this._setCloudLoad('loading');
     await this._ensureBase();
-    this._pulling = true;
-    this.setState({ cloud: 'saving' });
     try {
       // เช็คเวลาก่อน — ถ้าคลาวด์ไม่มีอะไรใหม่กว่าที่เครื่องนี้มี ไม่ต้องโหลดก้อนสำรองทั้งก้อนซ้ำ
-      let cloudNewer = false;
+      let cloudNewer = false, rAt = -1;
       if (be.backupAt) {
-        const rAt = await be.backupAt();
+        rAt = await be.backupAt();
         const knownAt = Number(localStorage.getItem('wtn-cloud-at') || 0);
         cloudNewer = rAt > 0 && rAt > knownAt;
         if (rAt > 0 && knownAt && rAt === knownAt && this.localHasData()) {
           this._synced = true;
           this.setState({ cloud: 'saved' });
-          return;
+          this._markSyncOk(); this._setCloudLoad('ok');
+          return { ok: true, pulled: false };
         }
       }
       // กันดึงก้อนเต็มซ้ำๆ ตอนสลับแท็บ (ประหยัด egress) — 5 นาที/ครั้ง ถ้าเครื่องนี้ซิงก์แล้วและมีข้อมูลอยู่
       //   ⚠ ใช้เฉพาะตอน "ไม่รู้" ว่าคลาวด์ใหม่กว่าไหม — ถ้ารู้แน่แล้วว่าใหม่กว่า (อีกเครื่องเพิ่งดันขึ้น) ต้องดึงเลย
       //   เดิมกั้นเสมอ: เขียนเรื่องเล่าบนมือถือ เปิดคอม → คอมรู้ว่ามีของใหม่แต่รออีก 5 นาที (เจ้าของ: "ซิงค์กันช้าจัง" 30 ต.ค. 69)
-      const fresh = !cloudNewer && this._lastFullPull && (Date.now() - this._lastFullPull) < 300000;
-      if (fresh && this._synced && this.localHasData()) { this.setState({ cloud: 'saved' }); return; }
+      //   rAt = -1 (ถามเวลาไม่ได้ = เน็ตมีปัญหา) ไม่นับว่า "ตรงกันแล้ว" — ลองดึงจริง ล้มก็ขึ้นว่าไม่สำเร็จ
+      const fresh = !cloudNewer && rAt !== -1 && this._lastFullPull && (Date.now() - this._lastFullPull) < 300000;
+      if (fresh && this._synced && this.localHasData()) { this.setState({ cloud: 'saved' }); this._markSyncOk(); this._setCloudLoad('ok'); return { ok: true, pulled: false }; }
+      // ⚠ ฟรีเคยถูกกั้นไม่ให้ดึงซ้ำหลังรอบแรก (if !isPremium && _synced return) → สร้างทริปเครื่องหนึ่ง อีกเครื่องไม่เห็นจนปิดแอปเปิดใหม่
+      //   ตอนนี้ฟรีก็เช็กเวลาก่อนเหมือนกัน (ไม่กี่ไบต์) ดึงก้อนเต็มเฉพาะเมื่อคลาวด์ใหม่กว่า · ซิงก์สด (realtime) ยังเป็นของพรีเมียม
+      this._setCloudLoad('loading');   // โหลดก้อนเต็มจริง → ขึ้นป้าย "กำลังซิงก์…"
+      this.setState({ cloud: 'saving' });
       const bk = await be.pullBackup();
       this._lastFullPull = Date.now();
       this._synced = true; // เห็นสถานะคลาวด์แล้ว — จากนี้ push/merge ได้
       if (bk && bk.data) { this.applyCloudBackup(bk); }          // merge เสมอ (ไม่ทับของเรา ไม่ทับของคลาวด์)
       else if (this.localHasData()) { this.cloudPush(); }        // คลาวด์ว่าง — ดันของเราขึ้น
       else { this.setState({ cloud: 'saved' }); }
-    } catch (e) { console.warn('[wtn] cloud pull', e); this.setState({ cloud: 'error', cloudErr: 'pull: ' + ((e && (e.code || e.message)) || String(e)) }); }
+      this._markSyncOk(); this._setCloudLoad('ok');
+      return { ok: true, pulled: !!(bk && bk.data) };
+    } catch (e) {
+      const msg = (e && (e.code || e.message)) || String(e);
+      console.warn('[wtn] cloud pull', e);
+      this.setState({ cloud: 'error', cloudErr: 'pull: ' + msg });
+      this._setCloudLoad('error', navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต' : msg);
+      return { ok: false, reason: navigator.onLine === false ? 'ไม่มีอินเทอร์เน็ต' : msg };
+    }
+  }
+  // ปุ่ม "ลองใหม่" ในหน้า "แผนของฉัน" ตอนโหลดทริปไม่สำเร็จ
+  async retryCloudLoad() {
+    if (navigator.onLine === false) { this._setCloudLoad('offline', 'ไม่มีอินเทอร์เน็ต'); this.showToast('ยังไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วลองใหม่'); return; }
+    this._setCloudLoad('loading');
+    const uid = await this.ensureUid();
+    if (!uid) { this._setCloudLoad('error', 'เซสชันหมดอายุ — ไปที่ "ฉัน" แล้วกด "ซิงก์ตอนนี้" เพื่อเข้าสู่ระบบอีกครั้ง'); return; }
+    this._lastFullPull = 0;
+    const r = await this.cloudPull();
+    if (r && r.ok) this.retryPendingPush();
   }
   loadVersions() {
     const be = window.WTNBackend;
@@ -5382,7 +5481,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.20d'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.23b'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -5474,7 +5573,18 @@ class Component extends DCLogic {
   }
 
   // ---------- ช่วงเวลาของกิจกรรม: { period, time } ----------
-  PERIODS = ['เช้า', 'สาย', 'บ่าย', 'เย็น', 'ค่ำ'];
+  // ⚠ เพิ่ม "เที่ยง" 23 ธ.ค. 69 — โปรแกรมทัวร์เขียน "เที่ยง: อาหารกลางวัน" แต่เดิมไม่มีช่องนี้ AI ส่งมาแล้วโดนทิ้ง → "ไม่ระบุเวลา" ท้ายวัน
+  //   แอป iOS ≤ 1.0.17 ไม่รู้จัก "เที่ยง" → กิจกรรมที่มีแค่ช่วงเที่ยง (ไม่มีเวลา) ขึ้น "ไม่ระบุเวลา" ในแอปเก่า ไม่พัง ข้อมูลไม่หาย
+  PERIODS = ['เช้า', 'สาย', 'เที่ยง', 'บ่าย', 'เย็น', 'ค่ำ'];
+  // จุดบนเส้นเวลาของแต่ละช่วง (นาทีจากเที่ยงคืน) — ใช้เรียงเท่านั้น ไม่แสดง · ช่วงกับเวลาจริงจึงอยู่บนเส้นเดียวกัน
+  PERIOD_AT = { 'เช้า': 480, 'สาย': 600, 'เที่ยง': 720, 'บ่าย': 840, 'เย็น': 1020, 'ค่ำ': 1140 };
+  // คำที่ AI / ข้อความนำเข้า อาจใช้แทนชื่อช่วง
+  PERIOD_ALIAS = { 'เช้าตรู่': 'เช้า', 'ตอนเช้า': 'เช้า', 'ช่วงเช้า': 'เช้า', 'morning': 'เช้า', 'early morning': 'เช้า',
+    'ตอนสาย': 'สาย', 'ช่วงสาย': 'สาย', 'late morning': 'สาย',
+    'เที่ยงวัน': 'เที่ยง', 'ตอนเที่ยง': 'เที่ยง', 'ช่วงเที่ยง': 'เที่ยง', 'กลางวัน': 'เที่ยง', 'ตอนกลางวัน': 'เที่ยง', 'มื้อเที่ยง': 'เที่ยง', 'มื้อกลางวัน': 'เที่ยง', 'อาหารกลางวัน': 'เที่ยง', 'lunch': 'เที่ยง', 'noon': 'เที่ยง', 'midday': 'เที่ยง',
+    'ตอนบ่าย': 'บ่าย', 'ช่วงบ่าย': 'บ่าย', 'afternoon': 'บ่าย',
+    'ตอนเย็น': 'เย็น', 'ช่วงเย็น': 'เย็น', 'evening': 'เย็น',
+    'ตอนค่ำ': 'ค่ำ', 'ช่วงค่ำ': 'ค่ำ', 'กลางคืน': 'ค่ำ', 'ดึก': 'ค่ำ', 'night': 'ค่ำ', 'dinner': 'ค่ำ', 'เที่ยงคืน': 'ค่ำ', 'breakfast': 'เช้า' };
   normHHMM(v) {
     const m = String(v == null ? '' : v).match(/(\d{1,2})[:.](\d{2})/);
     if (!m) return '';
@@ -5486,20 +5596,35 @@ class Component extends DCLogic {
     const h = +t.slice(0, 2);
     if (h < 9) return 'เช้า';
     if (h < 12) return 'สาย';
+    if (h < 13) return 'เที่ยง';
     if (h < 16) return 'บ่าย';
     if (h < 19) return 'เย็น';
     return 'ค่ำ';
   }
-  normPeriod(p) { p = String(p == null ? '' : p).trim(); return this.PERIODS.indexOf(p) !== -1 ? p : ''; }
+  normPeriod(p) {
+    p = String(p == null ? '' : p).trim();
+    if (this.PERIODS.indexOf(p) !== -1) return p;
+    return this.PERIOD_ALIAS[p.toLowerCase()] || '';
+  }
   // อ่าน free text เก่า → { period, time } (ใช้ทั้งตอน migrate และตอนแสดงข้อมูล seed)
   parseLegacyT(t) {
     const s = String(t == null ? '' : t);
     const time = this.normHHMM(s);
     let period = '';
-    const tests = [[/เช้าตรู่|เช้า/, 'เช้า'], [/สาย/, 'สาย'], [/เที่ยง|บ่าย/, 'บ่าย'], [/เย็น/, 'เย็น'], [/ค่ำ|กลางคืน|ดึก/, 'ค่ำ']];
+    const tests = [[/เที่ยงคืน|midnight/i, 'ค่ำ'], [/เช้าตรู่|เช้า|breakfast|morning/i, 'เช้า'], [/สาย/, 'สาย'], [/เที่ยง|กลางวัน|lunch|noon|midday/i, 'เที่ยง'], [/บ่าย|afternoon/i, 'บ่าย'], [/เย็น|evening/i, 'เย็น'], [/ค่ำ|กลางคืน|ดึก|dinner|night/i, 'ค่ำ']];
     for (const [re, p] of tests) { if (re.test(s)) { period = p; break; } }
     if (!period) period = this.periodOfTime(time);
     return { period, time };
+  }
+  // AI แยกโปรแกรมแล้วไม่ใส่ทั้งช่วงและเวลา แต่ชื่อกิจกรรมบอกมื้อชัดๆ (เช่น "อาหารกลางวัน") → ใช้ช่วงของมื้อนั้น
+  //   ไม่ใช่การเดาเวลา — ได้แค่ช่วง และเฉพาะคำที่บอกมื้อตรงตัว
+  mealPeriod(title) {
+    const s = String(title || '');
+    if (/อาหารเช้า|มื้อเช้า|breakfast/i.test(s)) return 'เช้า';
+    if (/อาหารกลางวัน|อาหารเที่ยง|มื้อเที่ยง|มื้อกลางวัน|lunch/i.test(s)) return 'เที่ยง';
+    if (/อาหารเย็น|มื้อเย็น/.test(s)) return 'เย็น';
+    if (/อาหารค่ำ|มื้อค่ำ|dinner/i.test(s)) return 'ค่ำ';
+    return '';
   }
   stopWhen(s) {
     s = s || {};
@@ -5515,12 +5640,16 @@ class Component extends DCLogic {
     const w = this.stopWhen(s);
     return w.time || w.period || 'ไม่ระบุเวลา';
   }
+  // เรียงบนเส้นเวลาเดียว: เวลาจริง = นาทีนั้น · มีแค่ช่วง = จุดของช่วง (PERIOD_AT) · ไม่ระบุเวลา = ท้ายวัน
+  //   เดิมจัดกลุ่มตามช่วงก่อนแล้วค่อยดูเวลา → "ค่ำ" (ไม่มีเวลา) ไปอยู่หลัง 23:00 · มื้อเย็นกับไปสนามบินตกไปอยู่หลังไฟลต์กลับ
+  //   ค่าเท่ากันคงลำดับเดิม (Array.sort เสถียร — ห้ามเติมตัวตัดสินอื่น)
   stopRank(s) {
     const w = this.stopWhen(s);
-    const pi = this.PERIODS.indexOf(w.period);
-    const m = w.time ? [+w.time.slice(0, 2), +w.time.slice(3, 5)] : null;
-    return (pi < 0 ? 9 : pi) * 10000 + (m ? m[0] * 60 + m[1] : 9999);
+    if (w.time) return +w.time.slice(0, 2) * 60 + +w.time.slice(3, 5);
+    const at = this.PERIOD_AT[w.period];
+    return at != null ? at : 100000;
   }
+  sortStops(list) { return (list || []).slice().sort((a, b) => this.stopRank(a) - this.stopRank(b)); }
   mkWhen(period, time) {
     const t = this.normHHMM(time), p = this.normPeriod(period) || this.periodOfTime(t);
     return { t: t || p || '', period: p, time: t };
@@ -6428,7 +6557,8 @@ class Component extends DCLogic {
     this.back();
   }
 
-  editStop(origin, si, s) { const w = this.stopWhen(s); this.setState({ stopEdit: { origin, idx: si }, seKind: s.kind || '', sePeriod: w.period, seTime: w.time, seTitle: s.title || '', seNote: s.note || '' }); }
+  // มีเวลาแล้ว = ช่วงตามเวลาเอง (sePeriod ว่าง) · เดิมเก็บช่วงเดิมค้างไว้ → แก้เวลาแล้วต้องกดเอาช่วงเก่าออกอีกรอบ กิจกรรมถึงจะย้ายที่
+  editStop(origin, si, s) { const w = this.stopWhen(s); this.setState({ stopEdit: { origin, idx: si }, seKind: s.kind || '', sePeriod: w.time ? '' : w.period, seTime: w.time, seTitle: s.title || '', seNote: s.note || '' }); }
   // ที่มาของ iframe คลิป — บนแอป (capacitor://) YouTube ปฏิเสธการฝัง (Error 153) จึงฝานผ่านหน้าเล่นคลิปบนโดเมนจริง
   // เลื่อนให้บรรทัดที่กำลังพิมพ์อยู่ในสายตาเสมอ (ไม่ให้โดนแป้นพิมพ์/แถบล่างบัง)
   _ceCaretIn(force) {
@@ -6515,17 +6645,46 @@ class Component extends DCLogic {
   saveStopEdit() {
     const se = this.state.stopEdit; if (!se) return;
     const patch = { ...this.mkWhen(this.state.sePeriod, this.state.seTime), kind: (this.state.seKind || '').trim(), title: (this.state.seTitle || '').trim(), note: this._tidyClipNote(this.state.seNote, this.state.seKind) };
-    const i = this.state.day;
-    if (se.origin === 'base') {
-      const days = this.days.map(d => ({ ...d, stops: [...(d.stops || [])] }));
-      if (days[i] && days[i].stops[se.idx]) { days[i].stops[se.idx] = { ...days[i].stops[se.idx], ...patch }; this.saveItinerary(this.state.trip, days); }
-    } else {
-      const key = this.state.trip + ':' + i, added = { ...(this.state.added || {}) }, list = [...(added[key] || [])];
-      if (list[se.idx]) { list[se.idx] = { ...list[se.idx], ...patch }; added[key] = list; this.setState({ added }); }
-    }
+    this._patchStop(se.origin, se.idx, patch);
     this.setState({ stopEdit: null });
     this.showToast('✓ แก้ไขกิจกรรมแล้ว');
   }
+  _patchStop(origin, idx, patch) {   // เส้นบันทึกเดียวของ "แก้ไข" และ "แตะเวลาบนการ์ด"
+    const i = this.state.day;
+    if (origin === 'base') {
+      const days = this.days.map(d => ({ ...d, stops: [...(d.stops || [])] }));
+      if (days[i] && days[i].stops[idx]) { days[i].stops[idx] = { ...days[i].stops[idx], ...patch }; this.saveItinerary(this.state.trip, days); return true; }
+    } else {
+      const key = this.state.trip + ':' + i, added = { ...(this.state.added || {}) }, list = [...(added[key] || [])];
+      if (list[idx]) { list[idx] = { ...list[idx], ...patch }; added[key] = list; this.setState({ added }); return true; }
+    }
+    return false;
+  }
+  // ── แตะเวลาบนการ์ด → แก้เวลาได้ทันที (ไม่ต้องกด "แก้ไข" ของวัน) ──
+  //   เลือกช่วง = บันทึกเลย · ใส่เวลาเอง = บันทึกเมื่อกด "ตกลง" หรือปิดตัวเลือกเวลา (blur)
+  //   จำ trip/day ไว้ ถ้าเปลี่ยนวันระหว่างเปิดอยู่ จะไม่บันทึกผิดวัน
+  openQuickTime(origin, si, s) {
+    const q = this.state.quickT;
+    if (q && q.origin === origin && q.idx === si && q.trip === this.state.trip && q.day === this.state.day) { this.setState({ quickT: null }); return; }
+    const w = this.whenOfStop(s);
+    this.setState({ quickT: { origin, idx: si, trip: this.state.trip, day: this.state.day, from: this._stopKey(s) }, qtTime: w.time || '', stopEdit: null });
+  }
+  _quickLive() {
+    const q = this.state.quickT;
+    return (q && q.trip === this.state.trip && q.day === this.state.day) ? q : null;
+  }
+  applyQuickTime(period, time) {
+    const q = this._quickLive(); if (!q) { if (this.state.quickT) this.setState({ quickT: null }); return; }
+    const list = q.origin === 'base' ? ((this.days[q.day] || {}).stops || []) : (((this.state.added || {})[q.trip + ':' + q.day]) || []);
+    const cur = list[q.idx];
+    if (!cur || this._stopKey(cur) !== q.from) { this.setState({ quickT: null }); this.showToast('กิจกรรมนี้เปลี่ยนไปแล้ว — ลองแตะเวลาอีกครั้ง'); return; }
+    const w = this.whenOfStop(cur), nt = this.normHHMM(time) || '';
+    const np = nt ? '' : (period || '');
+    this.setState({ quickT: null });
+    if ((w.time || '') === nt && (nt || (w.period || '') === np)) return;   // ค่าเดิม ไม่ต้องบันทึก
+    if (this._patchStop(q.origin, q.idx, this.mkWhen(np, nt))) { this.forceUpdate(); this.showToast('✓ บันทึกเวลาแล้ว'); }
+  }
+  confirmQuickTime() { const t = this.normHHMM(this.state.qtTime); if (t) this.applyQuickTime('', t); }
   delStop(origin, si) {
     const i = this.state.day;
     if (origin === 'base') {
@@ -7012,9 +7171,10 @@ class Component extends DCLogic {
     this.setState({ impBusy: true, impErr: '' });
     const prompt = 'คุณคือตัวช่วยแยกโปรแกรมทัวร์เป็นแผนรายวันของแอปท่องเที่ยว\n' +
       'อ่านโปรแกรมทัวร์ต่อไปนี้ แล้วตอบเป็น JSON เท่านั้น ห้ามมีข้อความอื่นนอก JSON และห้ามใส่ ```\n' +
-      'โครงสร้าง: {"name":"ชื่อทริปสั้นๆ","country":"ประเทศ","city":"เมืองหลัก","days":[{"city":"หัวข้อสั้นของวัน","summary":"สรุปวันสั้นๆ","stops":[{"period":"เช้า|สาย|บ่าย|เย็น|ค่ำ หรือ \'\'","time":"HH:MM แบบ 24 ชม. หรือ \'\'","kind":"ประเภทสั้นๆ เช่น เที่ยวบิน/ที่เที่ยว/กิน/เดินทาง/ที่พัก","title":"กิจกรรม","note":"รายละเอียดสั้น"}],"stayName":"ที่พักคืนนั้น","stayMeta":"เมือง/โน้ต"}]}\n' +
+      'โครงสร้าง: {"name":"ชื่อทริปสั้นๆ","country":"ประเทศ","city":"เมืองหลัก","days":[{"city":"หัวข้อสั้นของวัน","summary":"สรุปวันสั้นๆ","stops":[{"period":"เช้า|สาย|เที่ยง|บ่าย|เย็น|ค่ำ หรือ \'\'","time":"HH:MM แบบ 24 ชม. หรือ \'\'","kind":"ประเภทสั้นๆ เช่น เที่ยวบิน/ที่เที่ยว/กิน/เดินทาง/ที่พัก","title":"กิจกรรม","note":"รายละเอียดสั้น"}],"stayName":"ที่พักคืนนั้น","stayMeta":"เมือง/โน้ต"}]}\n' +
       'กฎเวลา (สำคัญมาก): ห้ามเดาหรือแต่งเวลาเองเด็ดขาด — ใส่ time เฉพาะตอนที่โปรแกรมระบุเวลาไว้จริง\n' +
       'ถ้าโปรแกรมบอกแค่ช่วง (เช้า/บ่าย/เย็น) ให้ใส่ period อย่างเดียว time เป็น \'\' · ถ้าไม่มีข้อมูลเลยให้ทั้ง period และ time เป็น \'\'\n' +
+      'period ต้องเป็นหนึ่งในหกคำนี้เท่านั้น: เช้า สาย เที่ยง บ่าย เย็น ค่ำ · "เที่ยง" "กลางวัน" "lunch" "noon" ให้ใช้ เที่ยง · "dinner" "กลางคืน" ให้ใช้ ค่ำ\n' +
       'เรียง stops ตามลำดับที่เกิดจริงในวัน\n' +
       'ใช้ภาษาไทย จำนวน days ให้ตรงกับโปรแกรมจริง ช่องที่ไม่มีข้อมูลใส่ "" ' +
       '\n\nข้อความโปรแกรม:\n' + full;
@@ -7041,7 +7201,7 @@ class Component extends DCLogic {
         if (start && !isNaN(start)) { const dt = new Date(start.getTime() + i * 86400000); date = dt.getDate() + ' ' + M[dt.getMonth()]; }
         return { n: String(i + 1), date, tag: 'วันที่ ' + (i + 1) + (date !== 'วัน ' + (i + 1) ? ' · ' + date : ''),
           city: (d.city || '').trim() || 'วันที่ ' + (i + 1), summary: (d.summary || '').trim(),
-          stops: (d.stops || []).map(s => ({ ...this.mkWhen(this.normPeriod(s.period) || this.parseLegacyT(s.t).period, s.time || s.t), kind: (s.kind || '').trim(), title: (s.title || '').trim(), note: (s.note || '').trim() })),
+          stops: (d.stops || []).map(s => ({ ...this.mkWhen(this.normPeriod(s.period) || this.parseLegacyT(s.t).period || (this.normHHMM(s.time || s.t) ? '' : this.mealPeriod(s.title)), s.time || s.t), kind: (s.kind || '').trim(), title: (s.title || '').trim(), note: (s.note || '').trim() })),
           stayName: (d.stayName || '').trim() || 'ยังไม่ได้เลือกที่พัก', stayMeta: (d.stayMeta || '').trim() };
       });
       if (!days.length) throw new Error('แยกวันไม่สำเร็จ ลองวางข้อความให้ชัดขึ้น หรือแนบไฟล์ PDF ของโปรแกรม');
@@ -7116,7 +7276,7 @@ class Component extends DCLogic {
   }
   dayContext() {
     const dd = this.days, d = dd[this.state.day] || {};
-    const stops = (d.stops || []).slice().sort((a, b) => this.stopRank(a) - this.stopRank(b))
+    const stops = this.sortStops(d.stops)
       .map(s => this.stopTLabel(s) + ' ' + (s.kind || '') + ': ' + (s.title || '')).join('\n');
     const ti = this.tripInfo;
     return 'ทริป ' + (ti.title || '') + ' (' + dd.length + ' วัน) ' + (d.tag || '') + ' — ' + (d.city || '') +
@@ -7554,7 +7714,7 @@ class Component extends DCLogic {
     }
     this.clearLocalAppData();
     this._baseMem = null;
-    try { ['wtn-auth', 'wtn-links', 'wtn-pass', 'wtn-cloud-uid', 'wtn-cloud-at', 'wtn-sync-base', 'wtn-img-map'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try { ['wtn-auth', 'wtn-links', 'wtn-pass', 'wtn-cloud-uid', 'wtn-cloud-at', 'wtn-sync-base', 'wtn-img-map', 'vela-sync-ok'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
     try { indexedDB.deleteDatabase('wtn-photos'); } catch (e) {}
     this.setState({ delBusy: false, delConfirm: false, delText: '', delErr: '', screen: 'onboard', history: [], auth: 'choice' });
     this.showToast('ลบบัญชีและข้อมูลทั้งหมดแล้ว');
@@ -7568,7 +7728,7 @@ class Component extends DCLogic {
     try { if (be && be._uid) await be.wipeBackup(); } catch (e) { console.warn('[wtn] wipe cloud', e); }
     this.clearLocalAppData();
     this._baseMem = null;
-    try { localStorage.removeItem('wtn-cloud-at'); localStorage.removeItem('wtn-sync-base'); localStorage.removeItem('wtn-img-map'); } catch (e) {}
+    try { localStorage.removeItem('wtn-cloud-at'); localStorage.removeItem('vela-sync-ok'); localStorage.removeItem('wtn-sync-base'); localStorage.removeItem('wtn-img-map'); } catch (e) {}
     this.setState({ wipeBusy: false });
     try { location.reload(); } catch (e) { this.forceUpdate(); }
   }
@@ -9910,7 +10070,8 @@ class Component extends DCLogic {
     const need = sc === 'myplans' || sc === 'inspoEdit' || sc === 'inspoTrip' || sc === 'trip';
     if (!need) return out;
     const all = this.inspo;
-    out.plansSegTripsLabel = 'ทริป · ' + trips.length;
+    const tl = this.tripsLoadView();
+    out.plansSegTripsLabel = (tl.loading || tl.failed) ? 'ทริป' : 'ทริป · ' + trips.length;   // ยังไม่รู้จำนวนจริง ห้ามโชว์ 0
     out.plansSegInspoLabel = 'แรงบันดาลใจ · ' + all.length;
     const tName = id => { const t = trips.find(x => x.id === id); return t ? (t.name || t.city || 'ทริป') : ''; };
     const PH = { 'กิน': '#e7c6a8', 'ที่เที่ยว': '#c9d6c0', 'ที่พัก': '#c8d3df', 'ช้อป': '#e0cbdc' };
@@ -10066,8 +10227,11 @@ class Component extends DCLogic {
     } catch (e) { alert(this.authErrMsg(e)); }
     return null;
   }
+  // ⚠ ต้องบอกผลจริงเสมอ (23 ธ.ค. 69) — เดิม cloudPush จับ error ไว้ข้างในแล้วจบเงียบ ปุ่มเลยขึ้น "เรียบร้อย ✓" ทุกกรณี
+  //   และเวลา "ซิงก์สำเร็จล่าสุด" ไม่ขยับเมื่อไม่มีอะไรต้องส่ง → เจ้าของแยกไม่ออกว่าซิงก์ไม่ผ่าน หรือแค่จอไม่อัปเดต
   async syncNow() {
     const be = window.WTNBackend;
+    if (navigator.onLine === false) { alert('ซิงก์ไม่สำเร็จ: ไม่มีอินเทอร์เน็ต\nข้อมูลยังอยู่ในเครื่องครบ จะซิงก์เองเมื่อต่อเน็ตได้'); return; }
     let uid = await this.ensureUid();
     if (!uid) uid = await this.reAuth();
     if (!be || !uid) return;
@@ -10075,8 +10239,20 @@ class Component extends DCLogic {
     this._syncing = true; this.setState({ syncBusy: true });
     try {
       await this.hoistImages();
-      this._synced = true;
-      await this.cloudPush();
+      // รอบที่วิ่งค้างอยู่ (ดันเบื้องหลัง / ดึงตอนเปิดแอป) ให้จบก่อน — ไม่งั้นได้ "กำลังซิงก์รอบก่อนอยู่" แล้วไม่รู้ผล
+      if (this._pullP) { try { await this._pullP; } catch (e) {} }
+      for (let i = 0; i < 300 && this._pushing; i++) await new Promise(r => setTimeout(r, 200));
+      clearTimeout(this._cloudT); this._pendingPush = false;
+      let r;
+      if (!this._synced || !this.localHasData()) {
+        // ยังไม่เคยเห็นคลาวด์ หรือเครื่องนี้ว่าง → ดึงก่อน (เครื่องว่างห้ามดันทับ) แล้วค่อยดันของที่ยังไม่ขึ้น
+        this._lastFullPull = 0;
+        r = await this.cloudPull();
+        if (r && r.ok && this.localHasData()) r = await this.cloudPush();
+      } else {
+        r = await this.cloudPush();
+      }
+      if (!r || !r.ok) throw Object.assign(new Error((r && r.reason) || 'ไม่ทราบสาเหตุ'), { code: '' });
       // ตรวจว่ามีรูปที่ยังอัปไม่ขึ้นไหม
       // เดิมนับเฉพาะคีย์ photopick: (รูปโปรไฟล์/ปก) — รูปในโมเมนต์/ตอนเก็บเป็น idb: ref
       // ใน wtn-moments / wtn-stories จึงไม่เคยถูกนับ ซิงก์เลยขึ้น "สำเร็จ" ทั้งที่รูปไม่ได้ไปไหน
@@ -10084,14 +10260,17 @@ class Component extends DCLogic {
          เดิมนับแคบเกินไป เลยขึ้น ✓ ทั้งที่รูปยังไม่ไปไหน — เสียเวลาไล่หาสาเหตุไปสามรอบ */
       const pending = this._pendPhotosRefresh();
       const hs = this._hoistStat || null;
+      const what = r.pushed ? 'ส่งของใหม่ขึ้นคลาวด์แล้ว' : (r.pulled ? 'ดึงของใหม่จากคลาวด์มาแล้ว' : 'ข้อมูลตรงกับคลาวด์แล้ว ไม่มีอะไรต้องส่ง');
+      const when = new Date().toLocaleTimeString(this.LC, { hour: '2-digit', minute: '2-digit' });
       alert(pending
-        ? ('ซิงก์ข้อมูลขึ้นคลาวด์แล้ว ✓\nแต่ยังมีรูป ' + pending + ' ใบที่ยังไม่ขึ้นคลาวด์ — ยังอยู่ในเครื่องนี้ครบ ไม่หาย\nเครื่องอื่นจะเห็นเป็นกรอบว่างจนกว่าจะอัปขึ้นได้\n⚠ ซ่อมได้จากเครื่องนี้เท่านั้น (เครื่องที่มีไฟล์จริง) — กด "ลองอัปรูปที่ค้างอีกครั้ง" ในหน้านี้เมื่อเน็ตดีขึ้น'
+        ? ('ซิงก์ข้อมูลสำเร็จ ✓ (' + when + ') — ' + what + '\nแต่ยังมีรูป ' + pending + ' ใบที่ยังไม่ขึ้นคลาวด์ — ยังอยู่ในเครื่องนี้ครบ ไม่หาย\nเครื่องอื่นจะเห็นเป็นกรอบว่างจนกว่าจะอัปขึ้นได้\n⚠ ซ่อมได้จากเครื่องนี้เท่านั้น (เครื่องที่มีไฟล์จริง) — กด "ลองอัปรูปที่ค้างอีกครั้ง" ในหน้านี้เมื่อเน็ตดีขึ้น'
             + (hs && hs.lastErr ? ('\n\n(' + hs.lastErr + ')') : ''))
-        : 'ซิงก์ขึ้นคลาวด์เรียบร้อย ✓ รูปและข้อมูลพร้อมข้ามเครื่องแล้ว');
+        : ('ซิงก์สำเร็จ ✓ (' + when + ')\n' + what));
     } catch (e) {
       console.warn('[wtn] syncNow', e);
-      alert('ซิงก์ไม่สำเร็จ: ' + ((e && (e.code || e.message)) || String(e)));
-      this.setState({ cloud: 'error', cloudErr: (e && (e.code || e.message)) || String(e) });
+      const msg = (e && (e.code || e.message)) || String(e);
+      alert('ซิงก์ไม่สำเร็จ: ' + msg + '\nข้อมูลในเครื่องยังอยู่ครบ ลองใหม่อีกครั้งได้');
+      this.setState({ cloud: 'error', cloudErr: msg });
     } finally { this._syncing = false; this.setState({ syncBusy: false }); }
   }
   async exportBackup(withPhotos) {
@@ -10657,6 +10836,8 @@ class Component extends DCLogic {
   }
   componentDidMount() {
     this.i18nBoot();
+    // ล็อกอินไว้แต่ระบบบัญชีไม่ตอบเลย (สคริปต์โหลดไม่ขึ้น / เซสชันค้าง) → ห้ามค้าง "กำลังโหลดทริป…" ตลอดไป
+    this._cloudLoadWd = setTimeout(() => { if (this.state.cloudLoad === 'wait') this._setCloudLoad('error', 'เชื่อมต่อบัญชีไม่ได้'); }, 30000);
     this._zoomGuard();
     // ซ่อนแถบ ^ v ✓ เหนือแป้นพิมพ์ (มีแต่ในแอป native — บนเบราว์เซอร์เป็นของ Safari เอง ปิดไม่ได้)
     // เรียกตอนเปิดแอปครั้งเดียวไม่พอ: บางที WKWebView สร้าง accessory view ใหม่หลังกลับเข้าแอป
@@ -10892,7 +11073,7 @@ class Component extends DCLogic {
       L.push('');
       L.push('▸ ' + (EN ? 'Day ' : 'วันที่ ') + (d.n || (i + 1)) + ' (' + (d.date || '') + ')' + (d.city ? ' · ' + d.city : ''));
       if (d.summary) L.push('» ' + d.summary);
-      [...(d.stops || []), ...(((this.state.added || {})[key]) || [])].forEach(s => {
+      this.sortStops([...(d.stops || []), ...(((this.state.added || {})[key]) || [])]).forEach(s => {   // เรียงเหมือนบนจอ
         const w = this.whenOfStop(s);
         const when = w.time || w.period || '';
         L.push('· ' + (when ? '[' + when + '] ' : '') + (s.kind ? s.kind + ' — ' : '') + (s.title || ''));
@@ -11118,7 +11299,7 @@ class Component extends DCLogic {
     const cover = P.cover || '';
     const days = this.days.map((d, i) => {
       const key = this.state.trip + ':' + i;
-      const stops = [...(d.stops || []), ...(((this.state.added || {})[key]) || [])].map(s => {
+      const stops = this.sortStops([...(d.stops || []), ...(((this.state.added || {})[key]) || [])]).map(s => {   // เรียงเหมือนบนจอ
         const w = this.whenOfStop(s);
         return { when: w.time || w.period || '', kind: s.kind || '', title: s.title || '', note: s.note || '' };
       }).filter(s => s.title || s.kind);
@@ -16127,7 +16308,8 @@ class Component extends DCLogic {
     const baseDay = this.days[active] || this.days[0];
     const curMerged = { ...baseDay, stops: [...baseDay.stops, ...curExtra] };
     const seSel = this.state.stopEdit || null;
-    const mkStop = (s, origin, si) => { const et = !!(seSel && seSel.origin === origin && seSel.idx === si); return { ...s, t: this.stopTLabel(s), _rank: this.stopRank(s), hasNote: !!(s.note || '').trim(), noteBlocks: this.noteBlocks(s.note, (s.kind === this.CLIP_KIND && this.isPremium) ? { toggle: (ln, pt) => () => this.toggleShot(origin, si, ln, pt) } : null), editingThis: et, viewMode: !et, edit: () => this.editStop(origin, si, s), del: () => this.askConfirm('ลบ “' + ((s.title || '').trim() || (s.kind || '').trim() || 'รายการนี้') + '” ออกจากแผนวันนี้?', () => this.delStop(origin, si)) }; };
+    const qk = this._quickLive();
+    const mkStop = (s, origin, si) => { const et = !!(seSel && seSel.origin === origin && seSel.idx === si); return { ...s, t: this.stopTLabel(s), _rank: this.stopRank(s), hasNote: !!(s.note || '').trim(), noteBlocks: this.noteBlocks(s.note, (s.kind === this.CLIP_KIND && this.isPremium) ? { toggle: (ln, pt) => () => this.toggleShot(origin, si, ln, pt) } : null), editingThis: et, viewMode: !et, edit: () => this.editStop(origin, si, s), quickT: () => this.openQuickTime(origin, si, s), quickThis: !et && !!(qk && qk.origin === origin && qk.idx === si), del: () => this.askConfirm('ลบ “' + ((s.title || '').trim() || (s.kind || '').trim() || 'รายการนี้') + '” ออกจากแผนวันนี้?', () => this.delStop(origin, si)) }; };
     const stopItems = (baseDay.stops || []).map((s, si) => mkStop(s, 'base', si)).concat((curExtra || []).map((s, si) => mkStop(s, 'added', si)));
     stopItems.sort((a, b) => a._rank - b._rank);
     // กรองเฉพาะคิวถ่ายคลิป (พรีเมียม) — ปุ่มโผล่เมื่อวันนั้นมีกิจกรรมประเภทถ่ายคลิปอย่างน้อยหนึ่งรายการ
@@ -16144,7 +16326,8 @@ class Component extends DCLogic {
     if (!this._migT) { this._migT = 1; this.migrateStopTimes(); }
     const addTimeVal = this.normHHMM(this.state.addTime);
     const addPeriodSel = this.normPeriod(this.state.addPeriod);
-    const periodChips = this.PERIODS.map(p => ({ label: p, on: () => this.setState({ addPeriod: this.normPeriod(this.state.addPeriod) === p ? '' : p }), style: addPeriodSel === p ? chipOn : chipOff }));
+    // แตะช่วง = ใช้ช่วงอย่างเดียว (ล้างเวลา) · ใส่เวลา = ช่วงตามเวลา — ไม่ให้ได้ "ค่ำ" คู่กับ 08:00
+    const periodChips = this.PERIODS.map(p => ({ label: p, on: () => this.setState({ addPeriod: (addPeriodSel === p && !addTimeVal) ? '' : p, addTime: '' }), style: (addPeriodSel || this.periodOfTime(addTimeVal)) === p ? chipOn : chipOff }));
     const addDayRec = this.days[active] || {};
     const addDayLabel = 'วันที่ ' + (addDayRec.n || (active + 1)) + (addDayRec.date ? ' (' + addDayRec.date + ')' : '');
     const addWhenNote = (() => {
@@ -16396,7 +16579,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.20d',
+      appVersion: '2026.12.23b',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -16413,7 +16596,7 @@ class Component extends DCLogic {
         (this.lang === 'en' ? '#fffaf0' : 'transparent') + ';color:' + (this.lang === 'en' ? '#c05f39' : '#8a7d6f') +
         ';box-shadow:' + (this.lang === 'en' ? '0 1px 4px rgba(43,36,32,.12)' : 'none'),
       syncLine: (() => {
-        const at = Number(localStorage.getItem('wtn-cloud-at') || 0);
+        const at = Number(localStorage.getItem('vela-sync-ok') || 0) || Number(localStorage.getItem('wtn-cloud-at') || 0);   // เวลาที่เครื่องนี้ซิงก์ผ่านจริง (ดู _markSyncOk)
         const EN = this.lang === 'en';
         const t = at ? new Date(at).toLocaleString(this.LC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (EN ? '' : ' น.') : (EN ? 'never' : 'ยังไม่เคย');
         if (this.state.cloud === 'error') return (EN ? 'Sync failed (' : 'ซิงก์ไม่สำเร็จ (') + (this.state.cloudErr || '?') + (EN ? ') · last success ' : ') · สำเร็จล่าสุด ') + t;
@@ -17291,7 +17474,9 @@ class Component extends DCLogic {
         edit: e => { if (e && e.stopPropagation) e.stopPropagation(); this.openCreate(t.id); },
         del: e => { if (e && e.stopPropagation) e.stopPropagation(); if (confirm('ลบทริป “' + (t.name || '') + '”?')) this.saveUserTrips(this.userTrips.filter(x => x.id !== t.id)); } }));
       })(),
-      hasMyTrips: this.userTrips.length > 0, noMyTrips: this.userTrips.length === 0,
+      hasMyTrips: this.userTrips.length > 0, noMyTrips: this.tripsLoadView().empty,
+      tripsLoading: this.tripsLoadView().loading, tripsLoadFailed: this.tripsLoadView().failed, tripsSyncing: this.tripsLoadView().syncing,
+      tripsLoadErr: this.tripsLoadView().err, retryTripsLoad: () => this.retryCloudLoad(),
       // แท็บ "แรงบันดาลใจ" เดิม (เรื่องเล่าจากฟีด) ถอดออก 2026.10.08a · 2026.12.13a กลับมาเป็นที่เก็บร้าน/ที่เที่ยว — ดู _inspoVals
       ...this._inspoVals(),
       tripTitle: this.tripInfo.title, tripHero: this.tripInfo.hero, coverSlotId: 'wtn-cover-' + this.state.trip, tripM1: this.tripInfo.m1, tripM2: this.tripInfo.m2,
@@ -17610,9 +17795,16 @@ class Component extends DCLogic {
       setDayCity: e => this.patchDay(this.state.day, { city: e.target.value }),
       setDaySummary: e => this.patchDay(this.state.day, { summary: e.target.value }),
       stopKindChips: kinds.map(k => ({ label: k, on: () => this.setState(st => ({ seKind: k, ...(k === this.CLIP_KIND && !String(st.seNote || '').trim() ? { seNote: this.CLIP_TPL } : {}) })), style: (this.state.seKind === k ? 'background:#c05f39;color:#fff;' : 'background:#efe4d3;color:#6f6558;') + "font:600 13px 'Anuphan';padding:6px 11px;border-radius:14px;border:none;cursor:pointer" })),
-      seTime: this.state.seTime ?? '', setSeTime: e => this.setState({ seTime: e.target.value }),
-      sePeriodChips: this.PERIODS.map(p => ({ label: p, on: () => this.setState({ sePeriod: this.normPeriod(this.state.sePeriod) === p ? '' : p }),
-        style: (this.normPeriod(this.state.sePeriod) === p ? 'background:#c05f39;color:#fff;' : 'background:#efe4d3;color:#6f6558;') + "font:600 13px 'Anuphan';padding:7px 12px;border-radius:16px;border:none;cursor:pointer" })),
+      seTime: this.state.seTime ?? '', setSeTime: e => this.setState({ seTime: e.target.value, sePeriod: '' }),   // เลือกเวลา = ช่วงตามเวลา
+      seHasTime: !!this.normHHMM(this.state.seTime), clearSeTime: () => this.setState({ seTime: '' }),
+      // แตะช่วง = ใช้ช่วงอย่างเดียว (ล้างเวลา) · ช่วงที่ไฮไลต์ = ช่วงที่เลือก หรือช่วงของเวลาที่ใส่
+      qtTime: this.state.qtTime || '', setQtTime: e => this.setState({ qtTime: e.target.value }),
+      qtBlur: () => { if (this._quickLive() && this.normHHMM(this.state.qtTime)) this.confirmQuickTime(); },
+      confirmQuickTime: () => this.confirmQuickTime(), cancelQuickTime: () => this.setState({ quickT: null }),
+      qtChips: (() => { const q = this._quickLive(); if (!q) return []; const list = q.origin === 'base' ? ((this.days[q.day] || {}).stops || []) : (((this.state.added || {})[q.trip + ':' + q.day]) || []); const cur = list[q.idx]; const w = cur ? this.whenOfStop(cur) : {}; const on = w.time ? '' : (w.period || '');
+        return this.PERIODS.map(p => ({ label: p, on: () => this.applyQuickTime(p, ''), style: (on === p ? 'background:#c05f39;color:#fff;' : 'background:#efe4d3;color:#6f6558;') + "font:600 14px 'Anuphan';min-height:44px;min-width:52px;padding:0 13px;border-radius:22px;border:none;cursor:pointer" })); })(),
+      sePeriodChips: this.PERIODS.map(p => ({ label: p, on: () => this.setState({ sePeriod: (this.normPeriod(this.state.sePeriod) === p && !this.normHHMM(this.state.seTime)) ? '' : p, seTime: '' }),
+        style: ((this.normPeriod(this.state.sePeriod) || this.periodOfTime(this.state.seTime)) === p ? 'background:#c05f39;color:#fff;' : 'background:#efe4d3;color:#6f6558;') + "font:600 13px 'Anuphan';padding:7px 12px;border-radius:16px;border:none;cursor:pointer" })),
       seTitle: this.state.seTitle ?? '', setSeTitle: e => this.setState({ seTitle: e.target.value }),
       seNote: this.state.seNote ?? '', setSeNote: e => this.setState({ seNote: e.target.value }),
       saveStopEdit: () => this.saveStopEdit(), cancelStopEdit: () => this.cancelStopEdit(),
@@ -17704,7 +17896,7 @@ class Component extends DCLogic {
       saveStopLabel: 'บันทึกลง' + addDayLabel,
       clearAddTime: () => this.setState({ addTime: '' }),
       onAddTitle: (e) => this.setState({ addTitle: e.target.value }),
-      onAddTime: (e) => this.setState({ addTime: e.target.value }),
+      onAddTime: (e) => this.setState({ addTime: e.target.value, addPeriod: '' }),
       onAddNote: (e) => this.setState({ addNote: e.target.value }),
       affilGo: () => this.openAffiliate(),
       showTransfer: this.state.addKind === 'เดินทาง',
