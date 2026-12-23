@@ -2020,6 +2020,11 @@ Object.assign(window.WTN_EN, {
   "โหลดทริปไม่สำเร็จ": "Couldn't load your trips",
   "ไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วกดลองใหม่": "No internet — connect and tap Try again",
   "โหลดนานผิดปกติ — เน็ตอาจช้า": "This is taking unusually long — the connection may be slow",
+  "ตกลง": "OK",
+  "แก้เวลา": "Edit time",
+  "เลือกช่วง (บันทึกทันที) หรือใส่เวลา": "Pick a time of day (saves right away) or set a time",
+  "กิจกรรมนี้เปลี่ยนไปแล้ว — ลองแตะเวลาอีกครั้ง": "This activity has changed — tap the time again",
+  "✓ บันทึกเวลาแล้ว": "✓ Time saved",
   "เชื่อมต่อบัญชีไม่ได้": "Couldn't connect to your account",
   "ยังไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วลองใหม่": "Still offline — connect and try again"
 });

@@ -1112,8 +1112,15 @@
           <div style="padding:0 20px">
             <sc-for list="{{ cur.stops }}" as="s" hint-placeholder-count="3">
               <div style="display:flex;gap:12px">
-                <div style="display:flex;flex-direction:column;align-items:center;width:46px;flex:none;padding-top:3px"><span style="font:600 12.5px 'Anuphan';color:#5c5347;text-align:center;line-height:1.3;white-space:pre-line">{{ s.t }}</span><span style="width:10px;height:10px;border-radius:50%;background:#c05f39;margin:6px 0 0;box-shadow:0 0 0 4px #f2e3d4"></span><span style="flex:1;width:2px;background:rgba(43,36,32,.12)"></span></div>
+                <div style="display:flex;flex-direction:column;align-items:center;width:46px;flex:none;padding-top:0"><button onClick="{{ s.quickT }}" aria-label="แก้เวลา" style="display:flex;align-items:flex-start;justify-content:center;width:52px;margin:0 -3px -25px;min-height:44px;position:relative;z-index:1;padding:3px 0 0;border:none;background:transparent;cursor:pointer;-webkit-tap-highlight-color:rgba(192,95,57,.12);border-radius:8px"><span style="font:600 12.5px 'Anuphan';color:#5c5347;text-align:center;line-height:1.3;white-space:pre-line;text-decoration:underline dotted rgba(92,83,71,.45);text-underline-offset:3px">{{ s.t }}</span></button><span style="width:10px;height:10px;border-radius:50%;background:#c05f39;margin:6px 0 0;box-shadow:0 0 0 4px #f2e3d4"></span><span style="flex:1;width:2px;background:rgba(43,36,32,.12)"></span></div>
                 <div style="flex:1;min-width:0;overflow-wrap:anywhere;background:#fffaf0;border:1px solid rgba(43,36,32,.08);border-radius:15px;padding:13px 14px;margin-bottom:11px">
+                  <sc-if value="{{ s.quickThis }}" hint-placeholder-val="{{ false }}">
+                    <div style="margin:-2px 0 11px;padding-bottom:11px;border-bottom:1px solid rgba(43,36,32,.08)">
+                      <div style="font:600 13px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เลือกช่วง (บันทึกทันที) หรือใส่เวลา</div>
+                      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><sc-for list="{{ qtChips }}" as="qc" hint-placeholder-count="6"><button onClick="{{ qc.on }}" style="{{ qc.style }}">{{ qc.label }}</button></sc-for></div>
+                      <div style="display:flex;align-items:center;gap:7px"><input type="time" value="{{ qtTime }}" onInput="{{ setQtTime }}" onBlur="{{ qtBlur }}" style="flex:1;min-width:0;box-sizing:border-box;min-height:44px;border:1px solid rgba(43,36,32,.14);background:#fff;border-radius:10px;padding:8px 11px;font:500 15px 'Anuphan';color:#2b241f;outline:none"><button onClick="{{ confirmQuickTime }}" style="flex:none;min-height:44px;min-width:60px;padding:0 13px;border:none;background:#c05f39;color:#fff;font:600 14px 'Anuphan';border-radius:10px;cursor:pointer">ตกลง</button><button onClick="{{ cancelQuickTime }}" aria-label="ปิด" style="flex:none;min-height:44px;min-width:44px;padding:0;border:1px solid rgba(43,36,32,.14);background:transparent;color:#8a7d6f;font:600 16px 'Anuphan';border-radius:10px;cursor:pointer">✕</button></div>
+                    </div>
+                  </sc-if>
                   <sc-if value="{{ s.viewMode }}" hint-placeholder-val="{{ true }}">
                     <span style="display:inline-block;background:#efe4d3;color:#6f6558;font:600 12px 'Anuphan';padding:3px 9px;border-radius:8px;margin-bottom:6px">{{ s.kind }}</span><div style="font:600 16.5px 'Anuphan';color:#2b241f;line-height:1.3">{{ s.title }}</div><sc-if value="{{ s.hasNote }}" hint-placeholder-val="{{ false }}"><div style="font:500 14.5px/1.55 'Anuphan';color:#6f6558;margin-top:3px"><sc-for list="{{ s.noteBlocks }}" as="nb" hint-placeholder-count="0"><div style="{{ nb.style }}"><sc-if value="{{ nb.bullet }}" hint-placeholder-val="{{ false }}"><span style="flex:none;color:#c05f39;font-weight:700">•</span></sc-if><sc-if value="{{ nb.isCheck }}" hint-placeholder-val="{{ false }}"><button onClick="{{ nb.toggle }}" aria-label="ติ๊กช็อตนี้" style="{{ nb.boxStyle }}">{{ nb.boxMark }}</button></sc-if><span style="flex:1;min-width:0;overflow-wrap:anywhere;text-wrap:pretty;{{ nb.textStyle }}"><sc-if value="{{ nb.hasLabel }}" hint-placeholder-val="{{ false }}"><b style="font-weight:600;color:#2b241f;margin-right:4px">{{ nb.label }}</b></sc-if>{{ nb.text }}</span></div></sc-for></div></sc-if>
                     <sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(43,36,32,.08)"><button onClick="{{ s.edit }}" style="display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;font:600 13.5px 'Anuphan';color:#5c5347;cursor:pointer;padding:2px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 20h4L18 10l-4-4L4 16z"/></svg>แก้ไข</button><button onClick="{{ s.del }}" style="display:inline-flex;align-items:center;gap:4px;border:none;background:transparent;font:600 13.5px 'Anuphan';color:#b5563a;margin-left:auto;cursor:pointer;padding:2px"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>ลบ</button></div></sc-if>
@@ -5473,7 +5480,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.23a'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.23b'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -6637,17 +6644,46 @@ class Component extends DCLogic {
   saveStopEdit() {
     const se = this.state.stopEdit; if (!se) return;
     const patch = { ...this.mkWhen(this.state.sePeriod, this.state.seTime), kind: (this.state.seKind || '').trim(), title: (this.state.seTitle || '').trim(), note: this._tidyClipNote(this.state.seNote, this.state.seKind) };
-    const i = this.state.day;
-    if (se.origin === 'base') {
-      const days = this.days.map(d => ({ ...d, stops: [...(d.stops || [])] }));
-      if (days[i] && days[i].stops[se.idx]) { days[i].stops[se.idx] = { ...days[i].stops[se.idx], ...patch }; this.saveItinerary(this.state.trip, days); }
-    } else {
-      const key = this.state.trip + ':' + i, added = { ...(this.state.added || {}) }, list = [...(added[key] || [])];
-      if (list[se.idx]) { list[se.idx] = { ...list[se.idx], ...patch }; added[key] = list; this.setState({ added }); }
-    }
+    this._patchStop(se.origin, se.idx, patch);
     this.setState({ stopEdit: null });
     this.showToast('✓ แก้ไขกิจกรรมแล้ว');
   }
+  _patchStop(origin, idx, patch) {   // เส้นบันทึกเดียวของ "แก้ไข" และ "แตะเวลาบนการ์ด"
+    const i = this.state.day;
+    if (origin === 'base') {
+      const days = this.days.map(d => ({ ...d, stops: [...(d.stops || [])] }));
+      if (days[i] && days[i].stops[idx]) { days[i].stops[idx] = { ...days[i].stops[idx], ...patch }; this.saveItinerary(this.state.trip, days); return true; }
+    } else {
+      const key = this.state.trip + ':' + i, added = { ...(this.state.added || {}) }, list = [...(added[key] || [])];
+      if (list[idx]) { list[idx] = { ...list[idx], ...patch }; added[key] = list; this.setState({ added }); return true; }
+    }
+    return false;
+  }
+  // ── แตะเวลาบนการ์ด → แก้เวลาได้ทันที (ไม่ต้องกด "แก้ไข" ของวัน) ──
+  //   เลือกช่วง = บันทึกเลย · ใส่เวลาเอง = บันทึกเมื่อกด "ตกลง" หรือปิดตัวเลือกเวลา (blur)
+  //   จำ trip/day ไว้ ถ้าเปลี่ยนวันระหว่างเปิดอยู่ จะไม่บันทึกผิดวัน
+  openQuickTime(origin, si, s) {
+    const q = this.state.quickT;
+    if (q && q.origin === origin && q.idx === si && q.trip === this.state.trip && q.day === this.state.day) { this.setState({ quickT: null }); return; }
+    const w = this.whenOfStop(s);
+    this.setState({ quickT: { origin, idx: si, trip: this.state.trip, day: this.state.day, from: this._stopKey(s) }, qtTime: w.time || '', stopEdit: null });
+  }
+  _quickLive() {
+    const q = this.state.quickT;
+    return (q && q.trip === this.state.trip && q.day === this.state.day) ? q : null;
+  }
+  applyQuickTime(period, time) {
+    const q = this._quickLive(); if (!q) { if (this.state.quickT) this.setState({ quickT: null }); return; }
+    const list = q.origin === 'base' ? ((this.days[q.day] || {}).stops || []) : (((this.state.added || {})[q.trip + ':' + q.day]) || []);
+    const cur = list[q.idx];
+    if (!cur || this._stopKey(cur) !== q.from) { this.setState({ quickT: null }); this.showToast('กิจกรรมนี้เปลี่ยนไปแล้ว — ลองแตะเวลาอีกครั้ง'); return; }
+    const w = this.whenOfStop(cur), nt = this.normHHMM(time) || '';
+    const np = nt ? '' : (period || '');
+    this.setState({ quickT: null });
+    if ((w.time || '') === nt && (nt || (w.period || '') === np)) return;   // ค่าเดิม ไม่ต้องบันทึก
+    if (this._patchStop(q.origin, q.idx, this.mkWhen(np, nt))) { this.forceUpdate(); this.showToast('✓ บันทึกเวลาแล้ว'); }
+  }
+  confirmQuickTime() { const t = this.normHHMM(this.state.qtTime); if (t) this.applyQuickTime('', t); }
   delStop(origin, si) {
     const i = this.state.day;
     if (origin === 'base') {
@@ -16271,7 +16307,8 @@ class Component extends DCLogic {
     const baseDay = this.days[active] || this.days[0];
     const curMerged = { ...baseDay, stops: [...baseDay.stops, ...curExtra] };
     const seSel = this.state.stopEdit || null;
-    const mkStop = (s, origin, si) => { const et = !!(seSel && seSel.origin === origin && seSel.idx === si); return { ...s, t: this.stopTLabel(s), _rank: this.stopRank(s), hasNote: !!(s.note || '').trim(), noteBlocks: this.noteBlocks(s.note, (s.kind === this.CLIP_KIND && this.isPremium) ? { toggle: (ln, pt) => () => this.toggleShot(origin, si, ln, pt) } : null), editingThis: et, viewMode: !et, edit: () => this.editStop(origin, si, s), del: () => this.askConfirm('ลบ “' + ((s.title || '').trim() || (s.kind || '').trim() || 'รายการนี้') + '” ออกจากแผนวันนี้?', () => this.delStop(origin, si)) }; };
+    const qk = this._quickLive();
+    const mkStop = (s, origin, si) => { const et = !!(seSel && seSel.origin === origin && seSel.idx === si); return { ...s, t: this.stopTLabel(s), _rank: this.stopRank(s), hasNote: !!(s.note || '').trim(), noteBlocks: this.noteBlocks(s.note, (s.kind === this.CLIP_KIND && this.isPremium) ? { toggle: (ln, pt) => () => this.toggleShot(origin, si, ln, pt) } : null), editingThis: et, viewMode: !et, edit: () => this.editStop(origin, si, s), quickT: () => this.openQuickTime(origin, si, s), quickThis: !et && !!(qk && qk.origin === origin && qk.idx === si), del: () => this.askConfirm('ลบ “' + ((s.title || '').trim() || (s.kind || '').trim() || 'รายการนี้') + '” ออกจากแผนวันนี้?', () => this.delStop(origin, si)) }; };
     const stopItems = (baseDay.stops || []).map((s, si) => mkStop(s, 'base', si)).concat((curExtra || []).map((s, si) => mkStop(s, 'added', si)));
     stopItems.sort((a, b) => a._rank - b._rank);
     // กรองเฉพาะคิวถ่ายคลิป (พรีเมียม) — ปุ่มโผล่เมื่อวันนั้นมีกิจกรรมประเภทถ่ายคลิปอย่างน้อยหนึ่งรายการ
@@ -16541,7 +16578,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.23a',
+      appVersion: '2026.12.23b',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17760,6 +17797,11 @@ class Component extends DCLogic {
       seTime: this.state.seTime ?? '', setSeTime: e => this.setState({ seTime: e.target.value, sePeriod: '' }),   // เลือกเวลา = ช่วงตามเวลา
       seHasTime: !!this.normHHMM(this.state.seTime), clearSeTime: () => this.setState({ seTime: '' }),
       // แตะช่วง = ใช้ช่วงอย่างเดียว (ล้างเวลา) · ช่วงที่ไฮไลต์ = ช่วงที่เลือก หรือช่วงของเวลาที่ใส่
+      qtTime: this.state.qtTime || '', setQtTime: e => this.setState({ qtTime: e.target.value }),
+      qtBlur: () => { if (this._quickLive() && this.normHHMM(this.state.qtTime)) this.confirmQuickTime(); },
+      confirmQuickTime: () => this.confirmQuickTime(), cancelQuickTime: () => this.setState({ quickT: null }),
+      qtChips: (() => { const q = this._quickLive(); if (!q) return []; const list = q.origin === 'base' ? ((this.days[q.day] || {}).stops || []) : (((this.state.added || {})[q.trip + ':' + q.day]) || []); const cur = list[q.idx]; const w = cur ? this.whenOfStop(cur) : {}; const on = w.time ? '' : (w.period || '');
+        return this.PERIODS.map(p => ({ label: p, on: () => this.applyQuickTime(p, ''), style: (on === p ? 'background:#c05f39;color:#fff;' : 'background:#efe4d3;color:#6f6558;') + "font:600 14px 'Anuphan';min-height:44px;min-width:52px;padding:0 13px;border-radius:22px;border:none;cursor:pointer" })); })(),
       sePeriodChips: this.PERIODS.map(p => ({ label: p, on: () => this.setState({ sePeriod: (this.normPeriod(this.state.sePeriod) === p && !this.normHHMM(this.state.seTime)) ? '' : p, seTime: '' }),
         style: ((this.normPeriod(this.state.sePeriod) || this.periodOfTime(this.state.seTime)) === p ? 'background:#c05f39;color:#fff;' : 'background:#efe4d3;color:#6f6558;') + "font:600 13px 'Anuphan';padding:7px 12px;border-radius:16px;border:none;cursor:pointer" })),
       seTitle: this.state.seTitle ?? '', setSeTitle: e => this.setState({ seTitle: e.target.value }),
