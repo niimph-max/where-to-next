@@ -2285,6 +2285,9 @@
               </sc-if>
             </div>
           </sc-if>
+          <sc-if value="{{ dvAway }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:30px 24px;text-align:center;font:500 15.5px/1.6 'Anuphan';color:#8a7d6f">ไฟล์นี้ยังไม่ขึ้นคลาวด์ — เปิด Vela ในเครื่องที่แนบไฟล์ไว้ แล้วกดซิงก์</div>
+          </sc-if>
           <sc-if value="{{ dvNoFile }}" hint-placeholder-val="{{ true }}">
             <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 24px;text-align:center">
               <div style="width:60px;height:60px;border-radius:16px;background:#efe4d3;display:flex;align-items:center;justify-content:center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9baa4" stroke-width="1.6"><path d="M14 3v5h5M8 3h7l5 5v13H4V3z"/></svg></div>
@@ -4330,6 +4333,7 @@ class Component extends DCLogic {
     for (const r of refs) {
       const d = await this.idbGet(r.slice(4));
       if (d && d.indexOf('data:image') === 0) { dataOfRef[r] = d; found.add(d); }
+      else if (d && d.indexOf('data:') === 0) continue;   // ไฟล์เอกสาร (PDF) — hoistDocs เป็นคนอัป ไม่ใช่ "หาไฟล์ไม่เจอ"
       else missRef++;   /* ⚠ ตัวชี้ที่หาไฟล์ในเครื่องนี้ไม่เจอ — เดิมข้ามเงียบ แล้วไปรายงานว่า "สำเร็จ" */
     }
     // เนื้อตอนที่แยกเก็บใน IDB (idb:h...) — รูป base64 ฝังในเนื้อก็ต้องยกขึ้นด้วย ไม่งั้นก้อนซิงก์บวม
@@ -4379,10 +4383,11 @@ class Component extends DCLogic {
     this._applyingCloud = true;
     try {
       keys.forEach(k => {
-        let nv = raw[k];
+        const cur = localStorage.getItem(k); if (cur == null) return;   // อ่านสดหลังอัปเสร็จ — ของที่เพิ่ม/แก้ระหว่างอัปต้องไม่ถูกฉบับก่อนอัปทับ
+        let nv = cur;
         Object.keys(dataOfRef).forEach(r => { const u = urlFor[dataOfRef[r]]; if (u) nv = nv.split(r).join(u); });   // ref → ลิงก์คลาวด์
         found.forEach(d => { if (urlFor[d]) nv = nv.split(d).join(urlFor[d]); });
-        if (nv !== raw[k]) { try { localStorage.setItem(k, nv); } catch (e) {} }
+        if (nv !== cur) { try { localStorage.setItem(k, nv); } catch (e) {} }
       });
       for (const id of Object.keys(bodyOf)) {                          // เนื้อตอนใน IDB: แทนรูปเป็นลิงก์คลาวด์แล้วเขียนกลับ
         let nv = bodyOf[id];
@@ -4467,7 +4472,7 @@ class Component extends DCLogic {
         for (const r of refs) {
           const d = await this.idbGet(r.slice(4));
           const where = k.indexOf('photopick:') === 0 ? 'รูปปก/รูปที่เลือก' : (LBL[k] || k);
-          out.push({ where, name: nameIn(v, r), here: !!(d && String(d).indexOf('data:image') === 0) });
+          out.push({ where, name: nameIn(v, r), here: !!(d && String(d).indexOf('data:') === 0) });
         }
       }
     } catch (e) {}
@@ -4488,7 +4493,7 @@ class Component extends DCLogic {
       this.showToast(left
         ? ('ยังเหลือรูป ' + left + ' ใบที่ยังไม่ขึ้นคลาวด์'
             + (away ? (' · ' + away + ' ใบไม่มีไฟล์ในเครื่องนี้') : '')
-            + (hs && hs.lastErr ? (' · ' + hs.lastErr) : ''))
+            + ((hs && hs.lastErr) || this._docErr ? (' · ' + ((hs && hs.lastErr) || this._docErr)) : ''))
         : '✓ รูปขึ้นคลาวด์ครบแล้ว');
     } catch (e) {
       this.showToast('ลองอัปไม่สำเร็จ: ' + ((e && (e.code || e.message)) || String(e)));
@@ -4511,26 +4516,33 @@ class Component extends DCLogic {
       if (t === 'image/heic' || t === 'image/heif') return '.jpg';
       return '.jpg';
     };
+    // ไฟล์อาจเป็น data: (ของเก่า) หรือ idb:p… (ตั้งแต่ 24 ธ.ค. 69) · อัปทีละไฟล์ แล้วเขียนกลับเฉพาะช่อง url ของชิ้นนั้น
+    // ⚠ ต้องอ่าน wtn-docs สดหลังอัปเสร็จ — อัป PDF ใช้เวลาหลายวินาที เขียนทับด้วยฉบับก่อนอัป = ของที่แก้ระหว่างนั้นหาย
     let changed = false;
+    this._docErr = '';
     for (const tid of Object.keys(all)) {
-      const list = all[tid];
-      if (!Array.isArray(list)) continue;
-      for (let i = 0; i < list.length; i++) {
-        const d = list[i];
-        if (!d || typeof d !== 'object') continue;
-        const u = d.url || '';
-        if (typeof u !== 'string' || u.indexOf('data:') !== 0) continue;
-        if (u.length > 12e6) continue;                       // ใหญ่เกิน ~9MB — ข้ามไว้ ไม่ให้ค้าง
-        const nm = String(d.name || 'doc').replace(/[^\w.\-]/g, '_').slice(0, 40) + extOf(u);
+      for (const d of (Array.isArray(all[tid]) ? all[tid] : [])) {
+        const u = d && typeof d === 'object' && typeof d.url === 'string' ? d.url : '';
+        const isRef = u.indexOf('idb:p') === 0;
+        if (!isRef && u.indexOf('data:') !== 0) continue;
+        const data = isRef ? await this.idbGet(u.slice(4)) : u;
+        if (!data || data.length > 16.8e6) continue;         // ไม่มีไฟล์ในเครื่องนี้ / เกิน 12 MB ที่เซิร์ฟเวอร์รับ
+        const nm = String(d.name || 'doc').replace(/[^\w.\-]/g, '_').slice(0, 40) + extOf(data);
+        let url = null;
+        try { url = await be.uploadImage(data, nm); }
+        catch (e) { this._docErr = (e && (e.message || e.code)) || String(e); if (e && e.quota) { this._pendPhotosRefresh(); return; } }   // คงไฟล์ไว้ในเครื่อง รอบหน้าลองใหม่
+        if (!url) continue;
+        this._applyingCloud = true;
         try {
-          const url = await be.uploadImage(u, nm);
-          if (url) { list[i] = { ...d, url, _m: Date.now() }; changed = true; }
-        } catch (e) { /* อัพไม่ได้ก็คงไฟล์ไว้ในเครื่อง รอบหน้าค่อยลองใหม่ */ }
+          const now = JSON.parse(localStorage.getItem('wtn-docs') || '{}');
+          // idb: ไม่ต้องแตะ _m (ฉบับที่มีตัวชี้น้อยกว่าชนะอยู่แล้ว · ดู _pickNewer) กันไปทับชื่อที่เพิ่งแก้จากอีกเครื่อง
+          now[tid] = (now[tid] || []).map(x => x && x.id === d.id && x.url === u ? { ...x, url, ...(isRef ? {} : { _m: Date.now() }) } : x);
+          localStorage.setItem('wtn-docs', JSON.stringify(now)); changed = true;
+        } catch (e) { this._docErr = (e && e.message) || String(e); } finally { this._applyingCloud = false; }
       }
     }
     if (!changed) return;
-    this._applyingCloud = true;
-    try { localStorage.setItem('wtn-docs', JSON.stringify(all)); } catch (e) {} finally { this._applyingCloud = false; }
+    this._pendPhotosRefresh();
     this.forceUpdate();
   }
   localHasData() {
@@ -5480,7 +5492,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.23b'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.24a'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -9738,16 +9750,43 @@ class Component extends DCLogic {
   }
   get openDoc() { return this.docs.find(d => d.id === this.state.openDocId) || null; }
   openDocument(d) { if (d.kind === 'flight' && this.state.trip === 'kazakh' && !d.url) { this.setState({ openDocId: d.id }); this.go('ticket'); return; } this.setState({ openDocId: d.id, dnEdit: d.kind === 'note' && !String(d.text || '').trim() }); this.go('docView'); }
-  _readDoc(f, cb) { if (f.type.startsWith('image/')) this.shrinkToUrl(f, 1600, cb); else { const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(f); } }
+  // ไฟล์แนบเก็บใน IndexedDB แล้วจดแค่ตัวชี้ idb:p… (24 ธ.ค. 2569)
+  //   ⚠ เดิมยัด PDF เป็น data: ลง localStorage (ทั้งเว็บจุ ~5 MB) → "พื้นที่เก็บเต็มจริงๆ" · ตัวย้ายหนีตอนเต็มก็ย้ายแต่รูป
+  DOC_MAX = 12 * 1024 * 1024;   // ตรงกับเพดานของ Worker vela-media
+  _isPdfFile(f) { return /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || ''); }
+  _readDoc(f, cb) {
+    const pdf = this._isPdfFile(f);
+    if (!pdf && !(f.type || '').startsWith('image/')) { alert('แนบได้เฉพาะ PDF หรือรูปภาพ'); return; }
+    if (pdf && f.size > this.DOC_MAX) { alert('ไฟล์ใหญ่เกิน 12 MB — ลองย่อไฟล์ PDF แล้วแนบใหม่'); return; }
+    const keep = async data => cb(await this.stashPhoto(data), pdf ? { mime: 'application/pdf', sub: 'PDF' } : { mime: 'image/jpeg', sub: 'รูปภาพ' });
+    if (!pdf) { this.shrinkToUrl(f, 1600, keep); return; }
+    const rd = new FileReader();
+    rd.onload = () => keep(String(rd.result).replace(/^data:[^,]*,/, 'data:application/pdf;base64,'));   // บางเครื่องไม่บอกชนิดไฟล์มา
+    rd.onerror = () => alert('อ่านไฟล์นี้ไม่ได้ — ลองเลือกไฟล์อีกครั้ง');
+    rd.readAsDataURL(f);
+  }
   addDocFile(ev) {
     const f = (ev.target.files || [])[0]; ev.target.value = '';
     if (!f) return;
-    this._readDoc(f, url => { const list = this.docs.slice(); list.push({ id: 'doc' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), sub: /pdf/i.test(f.type) ? 'PDF' : 'รูปภาพ', kind: 'file', url, mime: f.type }); this.saveDocs(list); });
+    this._readDoc(f, (url, t) => { const list = this.docs.slice(); list.push({ id: 'doc' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), kind: 'file', url, ...t }); this.saveDocs(list); });
   }
   attachDocFile(ev) {
     const f = (ev.target.files || [])[0]; ev.target.value = '';
     const id = this.state.openDocId; if (!f || !id) return;
-    this._readDoc(f, url => this.saveDocs(this.docs.map(d => d.id === id ? { ...d, url, mime: f.type, sub: /pdf/i.test(f.type) ? 'PDF' : 'รูปภาพ' } : d)));
+    this._readDoc(f, (url, t) => this.saveDocs(this.docs.map(d => d.id === id ? { ...d, url, ...t } : d)));
+  }
+  // ที่อยู่ไฟล์สำหรับเปิดดู: '' = กำลังอ่านจากเครื่อง · null = เครื่องนี้ไม่มีไฟล์ (แนบจากเครื่องอื่น ยังไม่ขึ้นคลาวด์)
+  docSrc(u) {
+    if (typeof u !== 'string' || u.indexOf('idb:') !== 0) return u || '';
+    const c = this._docSrcC || (this._docSrcC = {});
+    if (c[u] === undefined) {
+      c[u] = '';
+      this.idbGet(u.slice(4)).then(async v => {
+        try { c[u] = v ? URL.createObjectURL(await (await fetch(v)).blob()) : null; } catch (e) { c[u] = v || null; }
+        this.forceUpdate();
+      });
+    }
+    return c[u];
   }
   renameDoc(id) {
     const d = this.docs.find(x => x.id === id); if (!d) return;
@@ -10263,7 +10302,7 @@ class Component extends DCLogic {
       const when = new Date().toLocaleTimeString(this.LC, { hour: '2-digit', minute: '2-digit' });
       alert(pending
         ? ('ซิงก์ข้อมูลสำเร็จ ✓ (' + when + ') — ' + what + '\nแต่ยังมีรูป ' + pending + ' ใบที่ยังไม่ขึ้นคลาวด์ — ยังอยู่ในเครื่องนี้ครบ ไม่หาย\nเครื่องอื่นจะเห็นเป็นกรอบว่างจนกว่าจะอัปขึ้นได้\n⚠ ซ่อมได้จากเครื่องนี้เท่านั้น (เครื่องที่มีไฟล์จริง) — กด "ลองอัปรูปที่ค้างอีกครั้ง" ในหน้านี้เมื่อเน็ตดีขึ้น'
-            + (hs && hs.lastErr ? ('\n\n(' + hs.lastErr + ')') : ''))
+            + ((hs && hs.lastErr) || this._docErr ? ('\n\n(' + ((hs && hs.lastErr) || this._docErr) + ')') : ''))
         : ('ซิงก์สำเร็จ ✓ (' + when + ')\n' + what));
     } catch (e) {
       console.warn('[wtn] syncNow', e);
@@ -16563,8 +16602,9 @@ class Component extends DCLogic {
             dvDelLabel: 'ลบโน้ต', deleteDocFn: () => this.askConfirm('ลบโน้ต “' + (d.name || 'โน้ต') + '”?', () => this.deleteDoc(d.id)) };
         }
         const isPdf = /pdf/i.test(d.mime || '') || /\.pdf($|\?)/i.test(d.url || '');
-        return { dvName: d.name, dvUrl: d.url || '', dvHasFile: !!d.url, dvNoFile: !d.url, dvIsNote: false, dvDelLabel: 'ลบเอกสาร',
-          dvIsPdf: !!d.url && isPdf, dvIsImg: !!d.url && !isPdf,
+        const src = this.docSrc(d.url);
+        return { dvName: d.name, dvUrl: src || '', dvHasFile: !!d.url, dvNoFile: !d.url, dvAway: src === null, dvIsNote: false, dvDelLabel: 'ลบเอกสาร',
+          dvIsPdf: !!src && isPdf, dvIsImg: !!src && !isPdf,
           attachDocFile: e => this.attachDocFile(e), deleteDocFn: () => this.deleteDoc(d.id) };
       })(),
       goHome: () => this.setTab('plan'),
@@ -16578,7 +16618,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.23b',
+      appVersion: '2026.12.24a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}

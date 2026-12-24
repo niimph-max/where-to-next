@@ -2026,7 +2026,11 @@ Object.assign(window.WTN_EN, {
   "กิจกรรมนี้เปลี่ยนไปแล้ว — ลองแตะเวลาอีกครั้ง": "This activity has changed — tap the time again",
   "✓ บันทึกเวลาแล้ว": "✓ Time saved",
   "เชื่อมต่อบัญชีไม่ได้": "Couldn't connect to your account",
-  "ยังไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วลองใหม่": "Still offline — connect and try again"
+  "ยังไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วลองใหม่": "Still offline — connect and try again",
+  "แนบได้เฉพาะ PDF หรือรูปภาพ": "Only PDFs or images can be attached",
+  "ไฟล์ใหญ่เกิน 12 MB — ลองย่อไฟล์ PDF แล้วแนบใหม่": "This file is over 12 MB — compress the PDF and attach it again",
+  "อ่านไฟล์นี้ไม่ได้ — ลองเลือกไฟล์อีกครั้ง": "Couldn't read this file — try choosing it again",
+  "ไฟล์นี้ยังไม่ขึ้นคลาวด์ — เปิด Vela ในเครื่องที่แนบไฟล์ไว้ แล้วกดซิงก์": "This file isn't in the cloud yet — open Vela on the device you attached it from and tap sync"
 });
 
 window.WTN_EN_RULES = (window.WTN_EN_RULES || []).concat([
