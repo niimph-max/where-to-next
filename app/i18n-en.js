@@ -2027,6 +2027,7 @@ Object.assign(window.WTN_EN, {
   "✓ บันทึกเวลาแล้ว": "✓ Time saved",
   "เชื่อมต่อบัญชีไม่ได้": "Couldn't connect to your account",
   "ยังไม่มีอินเทอร์เน็ต — ต่อเน็ตแล้วลองใหม่": "Still offline — connect and try again",
+  "หาเมืองนี้บนแผนที่ไม่เจอ จึงยังไม่โชว์อุณหภูมิ — ลองพิมพ์ชื่อเมืองเป็นภาษาอังกฤษ": "Couldn't find this city on the map, so no temperature yet — try typing its English name",
   "แนบได้เฉพาะ PDF หรือรูปภาพ": "Only PDFs or images can be attached",
   "ไฟล์ใหญ่เกิน 12 MB — ลองย่อไฟล์ PDF แล้วแนบใหม่": "This file is over 12 MB — compress the PDF and attach it again",
   "อ่านไฟล์นี้ไม่ได้ — ลองเลือกไฟล์อีกครั้ง": "Couldn't read this file — try choosing it again",
