@@ -2030,6 +2030,8 @@ Object.assign(window.WTN_EN, {
   "หาเมืองนี้บนแผนที่ไม่เจอ จึงยังไม่โชว์อุณหภูมิ — ลองพิมพ์ชื่อเมืองเป็นภาษาอังกฤษ": "Couldn't find this city on the map, so no temperature yet — try typing its English name",
   "เช่น Kazakhstan": "e.g. Kazakhstan",
   "เช่น Almaty": "e.g. Almaty",
+  "เปิดเต็มไฟล์ (ดูได้ทุกหน้า)": "Open full file (all pages)",
+  "บน iPhone จะเห็นแค่หน้าแรก — ซิงก์ไฟล์ขึ้นคลาวด์ก่อน แล้วจะมีปุ่มเปิดดูได้ทุกหน้า": "On iPhone only the first page shows — sync the file to the cloud and a button to open every page will appear",
   "แนบได้เฉพาะ PDF หรือรูปภาพ": "Only PDFs or images can be attached",
   "ไฟล์ใหญ่เกิน 12 MB — ลองย่อไฟล์ PDF แล้วแนบใหม่": "This file is over 12 MB — compress the PDF and attach it again",
   "อ่านไฟล์นี้ไม่ได้ — ลองเลือกไฟล์อีกครั้ง": "Couldn't read this file — try choosing it again",
