@@ -689,6 +689,7 @@
               <div style="position:relative">
                 <photo-pick id="{{ t.coverId }}" readonly fallback="{{ t.cover }}" style="display:block;width:100%;height:110px"></photo-pick>
                 <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:11px;left:11px;background:rgba(233,180,138,.95);color:#5b3115;font:600 12px 'Anuphan';padding:4px 10px;border-radius:20px">{{ t.badge }}</span></sc-if>
+                <sc-if value="{{ t.hasTemp }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;bottom:9px;left:11px;display:inline-flex;align-items:baseline;gap:5px;background:rgba(43,36,32,.6);color:#fff;font:600 12.5px 'Anuphan';padding:4px 10px;border-radius:20px;pointer-events:none"><span style="font-weight:500">ตอนนี้</span><span>{{ t.temp }}</span></span></sc-if>
                 <div style="position:absolute;top:9px;right:9px;display:flex;gap:7px">
                   <button onClick="{{ t.edit }}" style="width:32px;height:32px;border:none;border-radius:50%;background:rgba(43,36,32,.55);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
                   <button onClick="{{ t.del }}" style="width:32px;height:32px;border:none;border-radius:50%;background:rgba(43,36,32,.55);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
@@ -743,9 +744,10 @@
           <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ชื่อทริป</div>
           <input value="{{ ncName }}" onInput="{{ setNcName }}" placeholder="เช่น คาซัคสถาน หน้าร้อน" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none">
           <div style="display:flex;gap:10px;margin-top:13px">
-            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ประเทศ</div><input value="{{ ncCountry }}" onInput="{{ setNcCountry }}" placeholder="เช่น คาซัคสถาน" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
-            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เมือง</div><input value="{{ ncCity }}" onInput="{{ setNcCity }}" placeholder="เช่น อัลมาตี" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
+            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ประเทศ</div><input value="{{ ncCountry }}" onInput="{{ setNcCountry }}" placeholder="เช่น Kazakhstan" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
+            <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">เมือง</div><input value="{{ ncCity }}" onInput="{{ setNcCity }}" placeholder="เช่น Almaty" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none"></div>
           </div>
+          <sc-if value="{{ ncCityMiss }}" hint-placeholder-val="{{ false }}"><div style="font:500 13px/1.5 'Anuphan';color:#b3563a;margin-top:7px">หาเมืองนี้บนแผนที่ไม่เจอ จึงยังไม่โชว์อุณหภูมิ — ลองพิมพ์ชื่อเมืองเป็นภาษาอังกฤษ</div></sc-if>
           <div style="display:flex;gap:10px;margin-top:13px">
             <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">วันเริ่ม</div><input type="date" value="{{ ncStart }}" onInput="{{ setNcStart }}" style="width:100%;height:47px;-webkit-appearance:none;appearance:none;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:11px 12px;font:500 15.5px 'Anuphan';color:#2b241f;outline:none"></div>
             <div style="flex:1"><div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">วันจบ</div><input type="date" value="{{ ncEnd }}" onInput="{{ setNcEnd }}" style="width:100%;height:47px;-webkit-appearance:none;appearance:none;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:11px 12px;font:500 15.5px 'Anuphan';color:#2b241f;outline:none"></div>
@@ -2259,6 +2261,8 @@
       <sc-if value="{{ sDocView }}" hint-placeholder-val="{{ false }}">
         <div class="wtn-screen" style="display:flex;flex-direction:column;height:100%">
           <sc-if value="{{ dvIsPdf }}" hint-placeholder-val="{{ false }}">
+            <sc-if value="{{ dvFull }}" hint-placeholder-val="{{ false }}"><a href="{{ dvUrl }}" target="_blank" rel="noopener" style="flex:none;display:flex;align-items:center;justify-content:center;min-height:46px;margin:10px 16px;border-radius:13px;background:#c05f39;color:#fff;font:600 15.5px 'Anuphan';text-decoration:none">เปิดเต็มไฟล์ (ดูได้ทุกหน้า)</a></sc-if>
+            <sc-if value="{{ dvOnePage }}" hint-placeholder-val="{{ false }}"><div style="flex:none;padding:10px 16px;font:500 13.5px/1.5 'Anuphan';color:#8a7d6f;text-align:center">บน iPhone จะเห็นแค่หน้าแรก — ซิงก์ไฟล์ขึ้นคลาวด์ก่อน แล้วจะมีปุ่มเปิดดูได้ทุกหน้า</div></sc-if>
             <iframe src="{{ dvUrl }}" style="flex:1;width:100%;border:0;background:#e8e2d6"></iframe>
           </sc-if>
           <sc-if value="{{ dvIsImg }}" hint-placeholder-val="{{ false }}">
@@ -2285,6 +2289,9 @@
                 </div>
               </sc-if>
             </div>
+          </sc-if>
+          <sc-if value="{{ dvAway }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:30px 24px;text-align:center;font:500 15.5px/1.6 'Anuphan';color:#8a7d6f">ไฟล์นี้ยังไม่ขึ้นคลาวด์ — เปิด Vela ในเครื่องที่แนบไฟล์ไว้ แล้วกดซิงก์</div>
           </sc-if>
           <sc-if value="{{ dvNoFile }}" hint-placeholder-val="{{ true }}">
             <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 24px;text-align:center">
@@ -4331,6 +4338,7 @@ class Component extends DCLogic {
     for (const r of refs) {
       const d = await this.idbGet(r.slice(4));
       if (d && d.indexOf('data:image') === 0) { dataOfRef[r] = d; found.add(d); }
+      else if (d && d.indexOf('data:') === 0) continue;   // ไฟล์เอกสาร (PDF) — hoistDocs เป็นคนอัป ไม่ใช่ "หาไฟล์ไม่เจอ"
       else missRef++;   /* ⚠ ตัวชี้ที่หาไฟล์ในเครื่องนี้ไม่เจอ — เดิมข้ามเงียบ แล้วไปรายงานว่า "สำเร็จ" */
     }
     // เนื้อตอนที่แยกเก็บใน IDB (idb:h...) — รูป base64 ฝังในเนื้อก็ต้องยกขึ้นด้วย ไม่งั้นก้อนซิงก์บวม
@@ -4380,10 +4388,11 @@ class Component extends DCLogic {
     this._applyingCloud = true;
     try {
       keys.forEach(k => {
-        let nv = raw[k];
+        const cur = localStorage.getItem(k); if (cur == null) return;   // อ่านสดหลังอัปเสร็จ — ของที่เพิ่ม/แก้ระหว่างอัปต้องไม่ถูกฉบับก่อนอัปทับ
+        let nv = cur;
         Object.keys(dataOfRef).forEach(r => { const u = urlFor[dataOfRef[r]]; if (u) nv = nv.split(r).join(u); });   // ref → ลิงก์คลาวด์
         found.forEach(d => { if (urlFor[d]) nv = nv.split(d).join(urlFor[d]); });
-        if (nv !== raw[k]) { try { localStorage.setItem(k, nv); } catch (e) {} }
+        if (nv !== cur) { try { localStorage.setItem(k, nv); } catch (e) {} }
       });
       for (const id of Object.keys(bodyOf)) {                          // เนื้อตอนใน IDB: แทนรูปเป็นลิงก์คลาวด์แล้วเขียนกลับ
         let nv = bodyOf[id];
@@ -4468,7 +4477,7 @@ class Component extends DCLogic {
         for (const r of refs) {
           const d = await this.idbGet(r.slice(4));
           const where = k.indexOf('photopick:') === 0 ? 'รูปปก/รูปที่เลือก' : (LBL[k] || k);
-          out.push({ where, name: nameIn(v, r), here: !!(d && String(d).indexOf('data:image') === 0) });
+          out.push({ where, name: nameIn(v, r), here: !!(d && String(d).indexOf('data:') === 0) });
         }
       }
     } catch (e) {}
@@ -4489,7 +4498,7 @@ class Component extends DCLogic {
       this.showToast(left
         ? ('ยังเหลือรูป ' + left + ' ใบที่ยังไม่ขึ้นคลาวด์'
             + (away ? (' · ' + away + ' ใบไม่มีไฟล์ในเครื่องนี้') : '')
-            + (hs && hs.lastErr ? (' · ' + hs.lastErr) : ''))
+            + ((hs && hs.lastErr) || this._docErr ? (' · ' + ((hs && hs.lastErr) || this._docErr)) : ''))
         : '✓ รูปขึ้นคลาวด์ครบแล้ว');
     } catch (e) {
       this.showToast('ลองอัปไม่สำเร็จ: ' + ((e && (e.code || e.message)) || String(e)));
@@ -4512,26 +4521,33 @@ class Component extends DCLogic {
       if (t === 'image/heic' || t === 'image/heif') return '.jpg';
       return '.jpg';
     };
+    // ไฟล์อาจเป็น data: (ของเก่า) หรือ idb:p… (ตั้งแต่ 24 ธ.ค. 69) · อัปทีละไฟล์ แล้วเขียนกลับเฉพาะช่อง url ของชิ้นนั้น
+    // ⚠ ต้องอ่าน wtn-docs สดหลังอัปเสร็จ — อัป PDF ใช้เวลาหลายวินาที เขียนทับด้วยฉบับก่อนอัป = ของที่แก้ระหว่างนั้นหาย
     let changed = false;
+    this._docErr = '';
     for (const tid of Object.keys(all)) {
-      const list = all[tid];
-      if (!Array.isArray(list)) continue;
-      for (let i = 0; i < list.length; i++) {
-        const d = list[i];
-        if (!d || typeof d !== 'object') continue;
-        const u = d.url || '';
-        if (typeof u !== 'string' || u.indexOf('data:') !== 0) continue;
-        if (u.length > 12e6) continue;                       // ใหญ่เกิน ~9MB — ข้ามไว้ ไม่ให้ค้าง
-        const nm = String(d.name || 'doc').replace(/[^\w.\-]/g, '_').slice(0, 40) + extOf(u);
+      for (const d of (Array.isArray(all[tid]) ? all[tid] : [])) {
+        const u = d && typeof d === 'object' && typeof d.url === 'string' ? d.url : '';
+        const isRef = u.indexOf('idb:p') === 0;
+        if (!isRef && u.indexOf('data:') !== 0) continue;
+        const data = isRef ? await this.idbGet(u.slice(4)) : u;
+        if (!data || data.length > 16.8e6) continue;         // ไม่มีไฟล์ในเครื่องนี้ / เกิน 12 MB ที่เซิร์ฟเวอร์รับ
+        const nm = String(d.name || 'doc').replace(/[^\w.\-]/g, '_').slice(0, 40) + extOf(data);
+        let url = null;
+        try { url = await be.uploadImage(data, nm); }
+        catch (e) { this._docErr = (e && (e.message || e.code)) || String(e); if (e && e.quota) { this._pendPhotosRefresh(); return; } }   // คงไฟล์ไว้ในเครื่อง รอบหน้าลองใหม่
+        if (!url) continue;
+        this._applyingCloud = true;
         try {
-          const url = await be.uploadImage(u, nm);
-          if (url) { list[i] = { ...d, url, _m: Date.now() }; changed = true; }
-        } catch (e) { /* อัพไม่ได้ก็คงไฟล์ไว้ในเครื่อง รอบหน้าค่อยลองใหม่ */ }
+          const now = JSON.parse(localStorage.getItem('wtn-docs') || '{}');
+          // idb: ไม่ต้องแตะ _m (ฉบับที่มีตัวชี้น้อยกว่าชนะอยู่แล้ว · ดู _pickNewer) กันไปทับชื่อที่เพิ่งแก้จากอีกเครื่อง
+          now[tid] = (now[tid] || []).map(x => x && x.id === d.id && x.url === u ? { ...x, url, ...(isRef ? {} : { _m: Date.now() }) } : x);
+          localStorage.setItem('wtn-docs', JSON.stringify(now)); changed = true;
+        } catch (e) { this._docErr = (e && e.message) || String(e); } finally { this._applyingCloud = false; }
       }
     }
     if (!changed) return;
-    this._applyingCloud = true;
-    try { localStorage.setItem('wtn-docs', JSON.stringify(all)); } catch (e) {} finally { this._applyingCloud = false; }
+    this._pendPhotosRefresh();
     this.forceUpdate();
   }
   localHasData() {
@@ -5481,7 +5497,7 @@ class Component extends DCLogic {
     if (!window.WTN_EN) {
       await new Promise(res => {
         const sc = document.createElement('script');
-        sc.src = './i18n-en.js?v=2026.12.23b'; sc.onload = res; sc.onerror = res;
+        sc.src = './i18n-en.js?v=2026.12.24c'; sc.onload = res; sc.onerror = res;
         document.head.appendChild(sc);
       });
     }
@@ -9062,6 +9078,76 @@ class Component extends DCLogic {
     }
     return null;
   }
+  // ── อุณหภูมิ "ตอนนี้" ของเมืองในทริป บนการ์ดหน้าแผนของฉัน (24 ธ.ค. 2569) ──
+  //   ช่อง "เมือง" → พิกัด (หาครั้งเดียว จำถาวร · 0 = หาไม่เจอ) → Open-Meteo ถามรวมทุกเมืองคำขอเดียว จำ 1 ชม.
+  //   คีย์ vela- = ของเครื่องนี้ ไม่ซิงก์ · ใส่หลายเมือง ("เนเปิลส์ · โรม") ใช้เมืองแรก · ทริปที่ผ่านมาไม่โชว์
+  _cwLoad(k) { return this._rvMemo(k, () => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }); }
+  _cwPut(k, key, v) { try { const c = JSON.parse(localStorage.getItem(k) || '{}') || {}; c[key] = v; localStorage.setItem(k, JSON.stringify(c)); } catch (e) {} }
+  _cwCity(t) { return String((t && t.city) || '').split(/[,·/→+&\n]|\s[-–]\s/).map(x => x.trim()).filter(Boolean)[0] || ''; }
+  _cwKey(t) { const c = this._cwCity(t); return c ? (c + '|' + String(t.country || '').trim()).toLowerCase() : ''; }
+  cityTemp(t) {   // '' = ไม่มีค่าให้โชว์ (ห้ามเดา)
+    const k = this._cwKey(t); if (!k) return '';
+    const w = this._cwLoad('vela-city-wx')[k];
+    return w && Date.now() - w.at < 3 * 3600000 ? w.t + '°' : '';   // เก่าเกิน 3 ชม. ไม่ใช่ "ตอนนี้" แล้ว
+  }
+  cityNotFound(t) { const k = this._cwKey(t); return !!k && this._cwLoad('vela-city-geo')[k] === 0; }
+  // ประเทศที่พิมพ์ไว้ ("China" · "จีน" · "เยอรมัน" · "นามิเบีย, ซิมบับเว") ตรงกับผลค้นไหม: 2 = ตรง · 1 = ขึ้นต้นเหมือนกัน (เยอรมัน/เยอรมนี) · 0 = ไม่ตรง
+  _countryHit(country, x) {
+    const cl = v => String(v || '').trim().toLowerCase().replace(/^(ประเทศ|สาธารณรัฐ)/, '').replace(/ฯ$/, '');
+    const names = [cl(x.country)];
+    ['en', 'th'].forEach(l => { try { names.push(cl(new Intl.DisplayNames([l], { type: 'region' }).of(x.country_code))); } catch (e) {} });
+    let best = 0;
+    String(country).split(/[,/·&]/).map(cl).filter(Boolean).forEach(c => names.filter(Boolean).forEach(n => {
+      if (c === n) best = 2;
+      else if (!best && c.length >= 5 && /[\u0E00-\u0E7F]/.test(c) && c.slice(0, 5) === n.slice(0, 5)) best = 1;
+    }));
+    return best;
+  }
+  // [lat, lng] · 0 = ไม่มีเมืองนี้ · ถามไม่สำเร็จ = โยน error รอบหน้าลองใหม่ (ห้ามจำว่า "หาไม่เจอ")
+  //   Open-Meteo รู้จักชื่อไทยเยอะกว่า แต่ต้องคัดประเทศเอง (Santiago ได้ชิลีก่อนสเปน) · ไม่เจอค่อยถาม OpenStreetMap
+  async _cityGeo(city, country) {
+    const get = async u => { const r = await fetch(u); if (!r.ok) throw new Error('geo ' + r.status); return r.json(); };
+    const rnd = n => Number(Number(n).toFixed(3)), en = (this.AIR[city.toLowerCase()] || [])[1];
+    for (const nm of [city, en].filter(Boolean)) {
+      const j = await get('https://geocoding-api.open-meteo.com/v1/search?count=10&language=th&name=' + encodeURIComponent(nm));
+      const list = (j.results || []).filter(x => /^PPL/.test(x.feature_code || ''));
+      const hit = country ? (list.find(x => this._countryHit(country, x) === 2) || list.find(x => this._countryHit(country, x) === 1)) : list[0];
+      if (hit) return [rnd(hit.latitude), rnd(hit.longitude)];
+    }
+    const o = await get('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&featureType=settlement&accept-language=th&q=' + encodeURIComponent([city, country].filter(Boolean).join(', ')));
+    return o && o[0] ? [rnd(o[0].lat), rnd(o[0].lon)] : 0;
+  }
+  // เรียกได้ทุกเรนเดอร์ — ทำงานจริงไม่เกินรอบละ 1 นาที และไม่ซ้อนกัน
+  cityWxEnsure() {
+    if (this._cwBusy || navigator.onLine === false || document.hidden || Date.now() - (this._cwAt || 0) < 60000) return;
+    this._cwBusy = true;
+    setTimeout(() => this._cityWxRun().catch(e => console.warn('[wtn] city wx', e)).then(() => { this._cwBusy = false; this._cwAt = Date.now(); }), 0);
+  }
+  async _cityWxRun() {
+    const want = {};
+    this.userTrips.forEach(t => { const k = this._cwKey(t); if (k && !this.tripPhaseInfo(t).past) want[k] = t; });
+    const read = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+    const fill = async () => {
+      const geo = read('vela-city-geo'), wx = read('vela-city-wx');
+      const ks = Object.keys(want).filter(k => geo[k] && !(wx[k] && Date.now() - wx[k].at < 3600000));
+      if (!ks.length) return;
+      const r = await fetch('https://api.open-meteo.com/v1/forecast?current=temperature_2m&latitude=' + ks.map(k => geo[k][0]).join(',') + '&longitude=' + ks.map(k => geo[k][1]).join(','));
+      if (!r.ok) return;
+      const j = await r.json(), list = Array.isArray(j) ? j : [j];   // เมืองเดียวได้ object · หลายเมืองได้ array ตามลำดับที่ถาม
+      ks.forEach((k, i) => { const v = ((list[i] || {}).current || {}).temperature_2m; if (typeof v === 'number') this._cwPut('vela-city-wx', k, { t: Math.round(v) || 0, at: Date.now() }); });
+      this.forceUpdate();
+    };
+    await fill();                                                    // เมืองที่รู้พิกัดแล้วขึ้นก่อน ไม่ต้องรอเมืองใหม่
+    let first = true, added = false;
+    for (const k of Object.keys(want)) {
+      if (read('vela-city-geo')[k] !== undefined) continue;
+      if (!first) await new Promise(r => setTimeout(r, 1100));       // กติกา Nominatim: ไม่เกิน 1 ครั้ง/วินาที
+      first = false;
+      let g = null; try { g = await this._cityGeo(this._cwCity(want[k]), String(want[k].country || '').trim()); } catch (e) {}
+      if (g !== null) { this._cwPut('vela-city-geo', k, g); added = true; }
+    }
+    if (added) { await fill(); this.forceUpdate(); }
+  }
   // เติมชื่อสถานที่ + ภูมิอากาศให้โมเมนต์เก่าที่มีแต่พิกัด — ทีละอัน เว้นจังหวะตามกติกา Nominatim (1 req/วินาที)
   async backfillPlaces() {
     if (this._bfRun || navigator.onLine === false) return;
@@ -9739,16 +9825,43 @@ class Component extends DCLogic {
   }
   get openDoc() { return this.docs.find(d => d.id === this.state.openDocId) || null; }
   openDocument(d) { if (d.kind === 'flight' && this.state.trip === 'kazakh' && !d.url) { this.setState({ openDocId: d.id }); this.go('ticket'); return; } this.setState({ openDocId: d.id, dnEdit: d.kind === 'note' && !String(d.text || '').trim() }); this.go('docView'); }
-  _readDoc(f, cb) { if (f.type.startsWith('image/')) this.shrinkToUrl(f, 1600, cb); else { const rd = new FileReader(); rd.onload = () => cb(rd.result); rd.readAsDataURL(f); } }
+  // ไฟล์แนบเก็บใน IndexedDB แล้วจดแค่ตัวชี้ idb:p… (24 ธ.ค. 2569)
+  //   ⚠ เดิมยัด PDF เป็น data: ลง localStorage (ทั้งเว็บจุ ~5 MB) → "พื้นที่เก็บเต็มจริงๆ" · ตัวย้ายหนีตอนเต็มก็ย้ายแต่รูป
+  DOC_MAX = 12 * 1024 * 1024;   // ตรงกับเพดานของ Worker vela-media
+  _isPdfFile(f) { return /pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || ''); }
+  _readDoc(f, cb) {
+    const pdf = this._isPdfFile(f);
+    if (!pdf && !(f.type || '').startsWith('image/')) { alert('แนบได้เฉพาะ PDF หรือรูปภาพ'); return; }
+    if (pdf && f.size > this.DOC_MAX) { alert('ไฟล์ใหญ่เกิน 12 MB — ลองย่อไฟล์ PDF แล้วแนบใหม่'); return; }
+    const keep = async data => cb(await this.stashPhoto(data), pdf ? { mime: 'application/pdf', sub: 'PDF' } : { mime: 'image/jpeg', sub: 'รูปภาพ' });
+    if (!pdf) { this.shrinkToUrl(f, 1600, keep); return; }
+    const rd = new FileReader();
+    rd.onload = () => keep(String(rd.result).replace(/^data:[^,]*,/, 'data:application/pdf;base64,'));   // บางเครื่องไม่บอกชนิดไฟล์มา
+    rd.onerror = () => alert('อ่านไฟล์นี้ไม่ได้ — ลองเลือกไฟล์อีกครั้ง');
+    rd.readAsDataURL(f);
+  }
   addDocFile(ev) {
     const f = (ev.target.files || [])[0]; ev.target.value = '';
     if (!f) return;
-    this._readDoc(f, url => { const list = this.docs.slice(); list.push({ id: 'doc' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), sub: /pdf/i.test(f.type) ? 'PDF' : 'รูปภาพ', kind: 'file', url, mime: f.type }); this.saveDocs(list); });
+    this._readDoc(f, (url, t) => { const list = this.docs.slice(); list.push({ id: 'doc' + Date.now(), name: f.name.replace(/\.[^.]+$/, ''), kind: 'file', url, ...t }); this.saveDocs(list); });
   }
   attachDocFile(ev) {
     const f = (ev.target.files || [])[0]; ev.target.value = '';
     const id = this.state.openDocId; if (!f || !id) return;
-    this._readDoc(f, url => this.saveDocs(this.docs.map(d => d.id === id ? { ...d, url, mime: f.type, sub: /pdf/i.test(f.type) ? 'PDF' : 'รูปภาพ' } : d)));
+    this._readDoc(f, (url, t) => this.saveDocs(this.docs.map(d => d.id === id ? { ...d, url, ...t } : d)));
+  }
+  // ที่อยู่ไฟล์สำหรับเปิดดู: '' = กำลังอ่านจากเครื่อง · null = เครื่องนี้ไม่มีไฟล์ (แนบจากเครื่องอื่น ยังไม่ขึ้นคลาวด์)
+  docSrc(u) {
+    if (typeof u !== 'string' || u.indexOf('idb:') !== 0) return u || '';
+    const c = this._docSrcC || (this._docSrcC = {});
+    if (c[u] === undefined) {
+      c[u] = '';
+      this.idbGet(u.slice(4)).then(async v => {
+        try { c[u] = v ? URL.createObjectURL(await (await fetch(v)).blob()) : null; } catch (e) { c[u] = v || null; }
+        this.forceUpdate();
+      });
+    }
+    return c[u];
   }
   renameDoc(id) {
     const d = this.docs.find(x => x.id === id); if (!d) return;
@@ -10264,7 +10377,7 @@ class Component extends DCLogic {
       const when = new Date().toLocaleTimeString(this.LC, { hour: '2-digit', minute: '2-digit' });
       alert(pending
         ? ('ซิงก์ข้อมูลสำเร็จ ✓ (' + when + ') — ' + what + '\nแต่ยังมีรูป ' + pending + ' ใบที่ยังไม่ขึ้นคลาวด์ — ยังอยู่ในเครื่องนี้ครบ ไม่หาย\nเครื่องอื่นจะเห็นเป็นกรอบว่างจนกว่าจะอัปขึ้นได้\n⚠ ซ่อมได้จากเครื่องนี้เท่านั้น (เครื่องที่มีไฟล์จริง) — กด "ลองอัปรูปที่ค้างอีกครั้ง" ในหน้านี้เมื่อเน็ตดีขึ้น'
-            + (hs && hs.lastErr ? ('\n\n(' + hs.lastErr + ')') : ''))
+            + ((hs && hs.lastErr) || this._docErr ? ('\n\n(' + ((hs && hs.lastErr) || this._docErr) + ')') : ''))
         : ('ซิงก์สำเร็จ ✓ (' + when + ')\n' + what));
     } catch (e) {
       console.warn('[wtn] syncNow', e);
@@ -16564,8 +16677,11 @@ class Component extends DCLogic {
             dvDelLabel: 'ลบโน้ต', deleteDocFn: () => this.askConfirm('ลบโน้ต “' + (d.name || 'โน้ต') + '”?', () => this.deleteDoc(d.id)) };
         }
         const isPdf = /pdf/i.test(d.mime || '') || /\.pdf($|\?)/i.test(d.url || '');
-        return { dvName: d.name, dvUrl: d.url || '', dvHasFile: !!d.url, dvNoFile: !d.url, dvIsNote: false, dvDelLabel: 'ลบเอกสาร',
-          dvIsPdf: !!d.url && isPdf, dvIsImg: !!d.url && !isPdf,
+        const src = this.docSrc(d.url);
+        return { dvName: d.name, dvUrl: src || '', dvHasFile: !!d.url, dvNoFile: !d.url, dvAway: src === null, dvIsNote: false, dvDelLabel: 'ลบเอกสาร',
+          // ⚠ iOS แสดง PDF ใน iframe แค่หน้าแรก (ข้อจำกัดของ WebKit) → ต้องมีปุ่มเปิดไฟล์เต็มในตัวอ่านของเครื่อง
+          dvFull: isPdf && /^https:/.test(src || ''), dvOnePage: isPdf && /^(blob|data):/.test(src || '') && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)),
+          dvIsPdf: !!src && isPdf, dvIsImg: !!src && !isPdf,
           attachDocFile: e => this.attachDocFile(e), deleteDocFn: () => this.deleteDoc(d.id) };
       })(),
       goHome: () => this.setTab('plan'),
@@ -16579,7 +16695,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.23b',
+      appVersion: '2026.12.24c',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
@@ -17445,6 +17561,7 @@ class Component extends DCLogic {
       impErr: this.state.impErr || '', impHasErr: !!this.state.impErr,
       ncName: this.state.ncName ?? '', setNcName: e => this.setState({ ncName: e.target.value }),
       ncCountry: this.state.ncCountry ?? '', setNcCountry: e => this.setState({ ncCountry: e.target.value }),
+      ncCityMiss: this.cityNotFound({ city: this.state.ncCity, country: this.state.ncCountry }),
       ncCity: this.state.ncCity ?? '', setNcCity: e => this.setState({ ncCity: e.target.value }),
       ncStart: this.state.ncStart ?? '', setNcStart: e => this.setState({ ncStart: e.target.value }),
       ncEnd: this.state.ncEnd ?? '', setNcEnd: e => this.setState({ ncEnd: e.target.value }),
@@ -17456,6 +17573,7 @@ class Component extends DCLogic {
       ncDayNote: (() => { const d = this.dayCount(this.state.ncStart, this.state.ncEnd); const r = this.fmtRange(this.state.ncStart, this.state.ncEnd); return d > 0 ? ('ทริปนี้ ' + d + ' วัน' + (r ? ' · ' + r : '')) : ''; })(),
       saveTrip: () => this.saveTrip(), deleteTrip: () => this.deleteTrip(),
       myTrips: (() => {
+        if (sc === 'myplans') this.cityWxEnsure();
         const ph = t => { const p = this.tripPhaseInfo(t); return p.past ? 2 : (p.live ? 0 : 1); };
         const secNames = ['กำลังเที่ยว', 'เร็วๆ นี้', 'ทริปที่ผ่านมา'];
         let lastPh = -1;
@@ -17470,6 +17588,7 @@ class Component extends DCLogic {
         id: t.id, name: t.name || 'ทริปใหม่', coverId: 'wtn-cover-' + t.id,
         cover: t.cover || 'default-cover.jpg', badge: this.tripPhaseInfo(t).status || t.badge || '', hasBadge: !!(this.tripPhaseInfo(t).status || t.badge),
         meta: t.metaOverride || ([t.country, this.fmtRange(t.start, t.end), (t.budget ? '~฿' + Number(t.budget).toLocaleString() : '')].filter(Boolean).join(' · ') || 'ยังไม่ระบุรายละเอียด'),
+        ...(() => { const temp = this.tripPhaseInfo(t).past ? '' : this.cityTemp(t); return { temp, hasTemp: !!temp }; })(),
         open: () => this.openTrip(t.id),
         edit: e => { if (e && e.stopPropagation) e.stopPropagation(); this.openCreate(t.id); },
         del: e => { if (e && e.stopPropagation) e.stopPropagation(); if (confirm('ลบทริป “' + (t.name || '') + '”?')) this.saveUserTrips(this.userTrips.filter(x => x.id !== t.id)); } }));
