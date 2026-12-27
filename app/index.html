@@ -9934,7 +9934,7 @@ class Component extends DCLogic {
   //   คนละอย่างกับแท็บ "แรงบันดาลใจ" เดิมที่ถอดไป 2026.10.08a (อันนั้นเก็บเรื่องเล่าจากฟีดสาธารณะ)
   //   เก็บใน wtn-inspo = array มี id → ตัวรวมข้อมูลรวมรายชิ้น (ARR ใน _mergeVal) · ลบ = ใบสั่งลบ wtn-tombs
   //   รูปเก็บเป็น idb: → hoistImages อัปขึ้นคลาวด์เอง (ห้ามเขียนโค้ดอัปซ้ำ)
-  INSPO_KINDS = ['กิน', 'ที่เที่ยว', 'ที่พัก', 'ช้อป'];
+  INSPO_KINDS = ['กิน', 'ที่เที่ยว', 'ที่พัก', 'ช้อป', 'อื่นๆ'];
   INSPO_MAX_PHOTOS = 6;
   get inspo() { return this._rvMemo('inspo', () => { try { const a = JSON.parse(localStorage.getItem('wtn-inspo') || '[]'); return Array.isArray(a) ? a.filter(x => x && x.id) : []; } catch (e) { return []; } }); }
   _saveInspo(list) {
@@ -10177,7 +10177,7 @@ class Component extends DCLogic {
     out.plansSegTripsLabel = (tl.loading || tl.failed) ? 'ทริป' : 'ทริป · ' + trips.length;   // ยังไม่รู้จำนวนจริง ห้ามโชว์ 0
     out.plansSegInspoLabel = 'แรงบันดาลใจ · ' + all.length;
     const tName = id => { const t = trips.find(x => x.id === id); return t ? (t.name || t.city || 'ทริป') : ''; };
-    const PH = { 'กิน': '#e7c6a8', 'ที่เที่ยว': '#c9d6c0', 'ที่พัก': '#c8d3df', 'ช้อป': '#e0cbdc' };
+    const PH = { 'กิน': '#e7c6a8', 'ที่เที่ยว': '#c9d6c0', 'ที่พัก': '#c8d3df', 'ช้อป': '#e0cbdc', 'อื่นๆ': '#e4dccf' };
     const card = it => {
       const ph = it.photos && it.photos[0];
       return {
