@@ -842,15 +842,6 @@
             <sc-if value="{{ inEdHasSrc }}" hint-placeholder-val="{{ false }}"><div style="margin-top:7px;font:600 12.5px 'Anuphan';color:#a4482a">{{ inEdSrc }}</div></sc-if>
             <div style="margin-top:6px;font:500 12.5px/1.5 'Anuphan';color:#a99e8e">วางลิงก์อย่างเดียวก็เก็บได้ — ที่เหลือมาเติมทีหลัง</div>
           </div>
-          <div style="background:#fbf3e6;border:1px solid rgba(192,95,57,.18);border-radius:14px;padding:13px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px">
-              <div style="font:600 14px 'Anuphan';color:#8a7d6f">ข้อความจากโพสต์</div>
-              <span style="font:700 11.5px 'Anuphan';color:#fff;background:#c05f39;border-radius:7px;padding:2px 8px">พรีเมียม</span>
-            </div>
-            <textarea value="{{ inEdCap }}" onInput="{{ setInCap }}" rows="4" placeholder="คัดลอกแคปชันของโพสต์มาวางตรงนี้ แล้วให้ AI กรอกชื่อ ประเทศ เมือง ประเภท และโน้ตให้" style="width:100%;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px/1.55 'Anuphan';color:#2b241f;outline:none;resize:vertical"></textarea>
-            <button onClick="{{ inAiFill }}" style="{{ inAiStyle }}">{{ inAiLabel }}</button>
-            <div style="margin-top:7px;font:500 12.5px/1.5 'Anuphan';color:#a99e8e">AI เติมเฉพาะช่องที่ยังว่าง ช่องที่คุณพิมพ์ไว้แล้วไม่ถูกแตะ · ตรวจก่อนกดเก็บ</div>
-          </div>
           <div>
             <div style="font:600 14px 'Anuphan';color:#8a7d6f;margin-bottom:7px">ชื่อร้าน / สถานที่</div>
             <input value="{{ inEdTitle }}" onInput="{{ setInTitle }}" placeholder="เช่น ร้านทาโกะยากิริมคลอง" style="width:100%;height:47px;box-sizing:border-box;border:1px solid rgba(43,36,32,.12);background:#fff;border-radius:11px;padding:12px 13px;font:500 16px 'Anuphan';color:#2b241f;outline:none">
@@ -16694,7 +16685,7 @@ class Component extends DCLogic {
       a2hsInstall: () => this.a2hsInstall(),
       a2hsLater: () => this.a2hsClose(false),
       a2hsDismiss: () => this.a2hsClose(true),
-      appVersion: '2026.12.24c',
+      appVersion: '2026.12.27a',
       kbDoneShow: !!this.state.kbUp && !this.isAndroidApp,
       kbDone: () => {
         try { const a = document.activeElement; if (a && a.blur) a.blur(); } catch (e) {}
